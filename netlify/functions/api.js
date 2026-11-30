@@ -1313,7 +1313,7 @@ app.post('/api/subscription/checkout', async (req, res) => {
   if (!user) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
   if (subIsActive(await userSubscription(db, user)))
     return res.status(400).json({ error: 'Je hebt al een lopend abonnement.' });
-  const session = await createSubscriptionCheckout({ email: user.email, userId: user.id, baseUrl: SITE_URL });
+  const session = await createSubscriptionCheckout({ email: user.email, userId: user.id, baseUrl: SITE_URL, returnPath: req.body?.return });
   res.json({ url: session.url });
 });
 
@@ -2177,6 +2177,11 @@ app.post('/api/admin/run-daily', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
   res.json(await require('./daily-whatsapp').runDaily({ dryRun: !!req.body?.dryRun }));
 });
+
+// ── 30 dagen-coaching (lib/challenge.js) ─────────────────────────────────────
+{ const ch = require('../../lib/challenge');
+  ch.registerChallengeRoutes(app, { userId: req => req.auth?.userId, paid: async req => hasSubscriptionAccess(await loadDB(), req),
+    context: companionContext, store: ch.blobsStore() }); }
 
 // ── Foutafhandelaar ─────────────────────────────────────────────────────────────
 // Vangt alle doorgestuurde fouten op (arity 4 → Express herkent dit als error-handler).

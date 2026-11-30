@@ -40,6 +40,15 @@
   schedule = "0 10,11 * * *"
 
 # ── Schone portal- en cadeau-URL's (geen .html) ──────────────────────────────
+# Nieuwe app (hash-routing, één pagina). /portaal blijft voorlopig het oude dashboard.
+[[redirects]]
+  from = "/app"
+  to = "/szinn-portal/app/index.html"
+  status = 200
+[[redirects]]
+  from = "/app/*"
+  to = "/szinn-portal/app/index.html"
+  status = 200
 [[redirects]]
   from = "/portaal"
   to = "/szinn-portal/pages/dashboard.html"

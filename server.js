@@ -1224,7 +1224,7 @@ app.post('/api/subscription/checkout', async (req, res) => {
     return res.status(400).json({ error: 'Je hebt al een lopend abonnement.' });
   const baseUrl = process.env.SITE_URL || `${req.protocol}://${req.get('host')}`;
   try {
-    const session = await createSubscriptionCheckout({ email: user.email, userId: user.id, baseUrl });
+    const session = await createSubscriptionCheckout({ email: user.email, userId: user.id, baseUrl, returnPath: req.body?.return });
     res.json({ url: session.url });
   } catch (e) {
     console.error('abonnement-checkout mislukt:', e.message);
@@ -1873,6 +1873,11 @@ app.post('/api/admin/user/:userId/reset-intake', (req, res) => {
   db.prepare('UPDATE users SET intake_grant = 1, created_at = ? WHERE id = ?').run(new Date().toISOString(), user.id);
   res.json({ ok: true, removed: changes });
 });
+
+// ── 30 dagen-coaching (lib/challenge.js) ─────────────────────────────────────
+{ const ch = require('./lib/challenge');
+  ch.registerChallengeRoutes(app, { userId: req => req.session.userId, paid: req => hasSubscriptionAccess(req),
+    context: companionContext, store: ch.sqliteStore(db) }); }
 
 // Serve admin page
 app.get('/admin', (req, res) => {

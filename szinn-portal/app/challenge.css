@@ -1,0 +1,7 @@
+/* 30-dagen-challenge: alleen laad- en foutstaten; de rest komt uit app.css (prototype-klassen). */
+.chload{display:flex;align-items:center;gap:12px;color:var(--soft,#7A6A55)}
+.chspin{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(201,169,110,.35);border-top-color:#C9A96E;animation:chspin .9s linear infinite}
+@keyframes chspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.chspin{animation-duration:2.4s}}
+.chfail p{margin:0 0 10px}
+.mlist>.chload,.mlist>.chfail{grid-column:1/-1}
