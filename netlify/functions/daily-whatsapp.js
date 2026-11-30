@@ -107,6 +107,8 @@ async function runDaily({ dryRun = false } = {}) {
 
 exports.runDaily = runDaily;
 exports.handler = async (event) => {
+  // Staging zet geplande taken uit, zodat er geen echte klanten berichten krijgen.
+  if (process.env.SCHEDULED_OFF) return { statusCode: 200, body: 'uit (SCHEDULED_OFF)' };
   // Klassieke Lambda-handler: zonder connectLambda geen Netlify Blobs → loadDB
   // faalt en gaat er niemand iets uit (oorzaak gemiste 12:00-run 28-09-2026).
   try { connectLambda(event); } catch (e) { console.error('connectLambda:', e.message); }
