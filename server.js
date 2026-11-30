@@ -393,6 +393,7 @@ app.get('/szinn-portal/blueprints/:filename', (req, res, next) => {
 // ── Schone URL's (geen .html) ─────────────────────────────────────────────────
 // Vaste, nette aliassen naar de portal- en cadeaupagina's.
 const PAGE_ALIASES = {
+  '/app': 'szinn-portal/app/index.html', // zoals de /app-redirect in netlify.toml
   '/portaal': 'szinn-portal/pages/dashboard.html',
   '/portaal/inloggen': 'szinn-portal/pages/login.html',
   '/portaal/vragenlijst': 'szinn-portal/pages/questionnaire.html',

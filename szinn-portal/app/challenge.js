@@ -84,7 +84,7 @@ SZ.addT({
   dayof: ['Day {d} of 30', 'Dag {d} van 30'], ends_on: ['Day 30: {d}', 'Dag 30: {d}'], t_m: ['Morning', 'Ochtend'], t_e: ['Evening', 'Avond'], my_goal: ['My goal', 'Mijn doel'],
   think: ['How to think', 'Hoe te denken'], act: ['How to act', 'Hoe te handelen'], feel: ['How to feel', 'Hoe te voelen'], done_step: ['Done', 'Gedaan'], gd_tap: ['Tap to open', 'Tik om te openen'], gd_close: ['Tap to close', 'Tik om te sluiten'],
   intention: ['My intention for today', 'Mijn intentie voor vandaag'], save_m: ['Save my morning', 'Bewaar mijn ochtend'], start_day: ['Take this into my day', 'Neem dit mee in mijn dag'],
-  ground: ['Grounding practice', 'Grounding practice'], ins_t: ['Insight of the day', 'Inzicht van vandaag'], go_deeper: ['Go deeper, {n}', 'Ga dieper, {n}'], done_short: ['done', 'gedaan'], prac_done: ['I did it today', 'Ik heb het vandaag gedaan'],
+  ground: ['Grounding practice', 'Aardingsoefening'], ins_t: ['Insight of the day', 'Inzicht van vandaag'], go_deeper: ['Go deeper, {n}', 'Ga dieper, {n}'], done_short: ['done', 'gedaan'], prac_done: ['I did it today', 'Ik heb het vandaag gedaan'],
   step_t: ['My step today', 'Mijn stap vandaag'], e_q1: ['Did you take your step today?', 'Heb je vandaag je stap gezet?'], e_q2: ['How aligned did you feel today?', 'Hoe afgestemd voelde je je vandaag?'], e_q3: ['One line about today', 'Eén zin over vandaag'],
   yes: ['Yes', 'Ja'], partly: ['Partly', 'Deels'], notyet: ['Not yet', 'Nog niet'], close_day: ['Close my day', 'Sluit mijn dag af'], moon_now: ['The moon now', 'De maan nu'],
   sleep_t: ['{n}, complete your day<br>with gratitude and joy', '{n}, sluit je dag af<br>met dankbaarheid en vreugde'], sleep_s: ['A short exercise before you fall asleep', 'Een korte oefening voor je in slaap valt'], sleep_end: ['Go to sleep with the feeling<br>that everything is already there.', 'Ga slapen met het gevoel<br>dat alles er al is.'],
@@ -94,7 +94,7 @@ SZ.addT({
   overview: ['Overview', 'Overzicht'], calendar: ['Calendar', 'Kalender'], insights: ['Insights', 'Inzichten'], ofdays: ['{d} of 30 days', '{d} van 30 dagen'], wdays: ['{a} of {b} days', '{a} van {b} dagen'], you_here: ['you are here', 'hier ben je nu'],
   cal_moon: ['Moon phase', 'Maanstand'], j_morning: ['Morning', 'Ochtend'], j_evening: ['Evening', 'Avond'], cal_tap: ['Tap a day you have done to see what you did.', 'Tik op een dag die je gedaan hebt om te zien wat je deed.'],
   align_n: ['alignment {n}/5', 'alignment {n}/5'], no_note: ['no note', 'geen notitie'], mornings: ['Mornings done', 'Ochtenden gedaan'], evenings: ['Evenings done', 'Avonden gedaan'], steps_t: ['Steps taken', 'Stappen gezet'], avg_al: ['Average alignment', 'Gemiddelde afstemming'], what_did: ['What I have done', 'Wat ik gedaan heb'], nothing_yet: ['Nothing yet. Your first morning will appear here.', 'Nog niets. Je eerste ochtend verschijnt hier.'],
-  ms_row: ['My milestones', 'Mijn mijlpalen'], ms_togo1: ['1 more day to your next gift', 'Nog 1 dag tot je volgende cadeau'], ms_togo: ['{n} more days to your next gift', 'Nog {n} dagen tot je volgende cadeau'], ms_all: ['All six gifts opened', 'Alle zes cadeaus geopend'],
+  ms_row: ['My milestones', 'Mijn mijlpalen'], ms_togo1: ['1 more day to your next gift', 'Nog 1 dag tot je volgende cadeau'], ms_togo: ['{n} more days to your next gift', 'Nog {n} dagen tot je volgende cadeau'], ms_all: ['All six gifts opened', 'Alle zes cadeaus geopend'], ch_ms_open: ['Tap a gift to open it', 'Tik op een cadeau om het te openen'],
   ms_reached: ['You reached {n} days!', 'Je hebt {n} dagen gehaald!'], ms_open: ['Open my gift', 'Open mijn cadeau'], ms_gift: ['Your gift', 'Jouw cadeau'], ms_prog: ['{d} of 30 days done · {s} steps taken', '{d} van 30 dagen gedaan · {s} stappen gezet'], ms_close: ['{p}% of the way to your goal', '{p}% van de weg naar je doel'],
   ms_sign: ['I sign this', 'Ik onderteken dit'], ms_signed: ['Signed', 'Ondertekend'], ms_score: ['How close do you feel to your goal now?', 'Hoe dichtbij voel je je doel nu?'], ms_moved: ['What has moved since day 1?', 'Wat is er in beweging gekomen sinds dag 1?'], ms_ans: ['My answer', 'Mijn antwoord'], ms_half_was: ['Halfway you gave yourself a {n}.', 'Halverwege gaf je jezelf een {n}.'],
   ms_ext: ['Extend my goal', 'Mijn doel verlengen'], ms_ext_s: ['Another 30 days with the same goal.', 'Nog 30 dagen met hetzelfde doel.'], ms_new: ['Choose a new goal', 'Een nieuw doel kiezen'], ms_new_s: ['Start again with a new goal.', 'Opnieuw beginnen met een nieuw doel.'],
@@ -202,8 +202,9 @@ const tile = (go, img, icon, label) => `<button class="ptile" data-c="go" data-t
 const compTile = () => `<button class="ptile" data-c="comp" style="background-image:url(${IMG('milky')})">[[spark]]<b>${t('companion')}</b></button>`;
 
 function msRow() {
-  const d = (S.st && S.st.doneDays) || 0, nx = nextMilestone(d);
-  return `<div class="msrow"><div class="lbl" style="color:#D9BE86">${t('ms_row')}</div><div class="msd">${MSN.map(n => `<button class="ms ${d >= n ? 'on' : ''}" ${d >= n ? `data-c="ms" data-n="${n}"` : 'disabled'} aria-label="${n}">${d >= n ? '[[gift]]' : ''}<b>${n}</b></button>`).join('')}</div><div class="note" style="color:#BFAF92">${nx ? (nx - d === 1 ? t('ms_togo1') : t('ms_togo', { n: nx - d })) : t('ms_all')}</div></div>`;
+  const d = (S.st && S.st.doneDays) || 0, nx = nextMilestone(d), ms = (S.st && S.st.milestones) || {};
+  const all = MSN.every(n => ms[n] && ms[n].seen);
+  return `<div class="msrow"><div class="lbl" style="color:#D9BE86">${t('ms_row')}</div><div class="msd">${MSN.map(n => `<button class="ms ${d >= n ? 'on' : ''}" ${d >= n ? `data-c="ms" data-n="${n}"` : 'disabled'} aria-label="${n}">${d >= n ? '[[gift]]' : ''}<b>${n}</b></button>`).join('')}</div><div class="note" style="color:#BFAF92">${nx ? (nx - d === 1 ? t('ms_togo1') : t('ms_togo', { n: nx - d })) : all ? t('ms_all') : t('ch_ms_open')}</div></div>`;
 }
 
 /* ---------- Schermen ---------- */
@@ -239,7 +240,7 @@ function start30() {
 
 function goalScreen() {
   const g = (S.st && S.st.goal) || {}, busy = S.busy === 'goal';
-  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar('today')}</div><h2 class="t">${t('goal_t')}</h2></div><div class="pad"><p class="note">${t('ch_goal_tx')}</p>
+  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar(S.st && S.st.status !== 'none' ? 'today' : undefined)}</div><h2 class="t">${t('goal_t')}</h2></div><div class="pad"><p class="lead" style="color:#E4D6BC;margin:0 0 var(--s2)">${t('ch_goal_tx')}</p>
    ${['q1', 'q2', 'q3'].map(q => `<div class="card"><label class="lbl" for="${q}" style="display:block;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">${t(q)}</label><textarea id="${q}" rows="2" style="margin-top:8px" ${busy ? 'disabled' : ''}>${esc(g[q] || '')}</textarea></div>`).join('')}
    <div class="err" id="cherr" role="alert">${S.goalErr || ''}</div>
    <button class="btn" data-c="goal" ${busy ? 'disabled' : ''}>${busy ? t('ch_making') : t('start_d1') + ' →'}</button>${busy ? loadingCard(t('ch_making')) : ''}</div></div>`;
@@ -292,11 +293,10 @@ function todayScreen() {
   const d = dayData(n), de = S.dayErr[dkey(n)];
   const list = d ? (tb === 'e' ? eveningList(n, d) : morningList(n, d)) : de ? errorCard(de, 'dayretry') : loadingCard(t('ch_day_loading'));
   return `<div class="light full" style="--bg:url(${IMG(h < 17 ? 'welcome' : 'world')});--h:470px">${topbar()}<div class="pad">
-   <div style="height:110px"></div><div class="row" style="margin-top:6px"><div style="flex:1"><div style="font-family:var(--serif);font-size:34px;line-height:1.05;color:#FFF6E6">${t('dayof', { d: n })}</div><div class="note" style="color:#BFAF92;margin-top:4px">${dLong(n)} · Week ${wi + 1} · ${weekTheme(wi)}</div><div class="note" style="color:#BFAF92">${t('ends_on', { d: dLong(30) })} · ${moonIco(new Date())} ${moon()}</div></div><div class="ring2" style="--p:${Math.round(100 * n / 30)}"><b>${n}/30</b></div></div>
+   <div style="height:110px"></div><div class="row" style="margin-top:6px"><div style="flex:1"><div style="font-family:var(--serif);font-size:34px;line-height:1.05;color:#FFF6E6">${t('dayof', { d: n })}</div><div class="note" style="color:#BFAF92;margin-top:4px">${dLong(n)} · Week ${wi + 1} · ${weekTheme(wi)}</div><div class="note" style="color:#BFAF92">${t('ends_on', { d: dLong(30) })} · ${moonIco(new Date())}${moon()}</div></div><div class="ring2" style="--p:${Math.round(100 * n / 30)}"><b>${n}/30</b></div></div>
    <div class="dots">${dots}</div>
    <div class="seg tseg">${[['m', 'sun', 't_m'], ['e', 'moon', 't_e']].map(x => `<button data-c="tab" data-v="${x[0]}" class="${tb === x[0] ? 'on' : ''}">[[${x[1]}]] ${t(x[2])}</button>`).join('')}</div>
    <div class="cardc row" style="padding:12px 14px"><span style="color:var(--gold2)">[[target]]</span><span style="flex:1"><b>${t('my_goal')}</b><small style="display:block;color:var(--soft)">${goalText()}</small></span><button class="ib" data-c="editgoal" aria-label="${t('goal_t')}" style="color:var(--gold2)">[[pen]]</button></div>
-   ${msRow()}
    <div class="mlist tb-${tb}">${list}</div>
    <div class="grid2" style="margin-top:14px">${tile('bp', 'pyramid', 'book', t('my_bp'))}${tile('rhythm', 'sundial', 'chart', t('my_prog'))}<a class="ptile" href="/portaal/mandala" style="background-image:url(${IMG('flower')});text-decoration:none">[[mandala]]<b>${t('my_mandala')} ↗</b></a>${compTile()}</div></div></div>`;
 }
@@ -323,7 +323,7 @@ function rhythmScreen() {
 
 /* ---------- Sheets ---------- */
 const sheet = h => SZ.sheet(ic(h));
-const closeBtn = (k) => `<button class="btn dk" data-c="close">${t(k || 'close')}</button>`;
+const closeBtn = (k) => `<button class="btn dk" style="margin-top:var(--s3)" data-c="close">${t(k || 'close')}</button>`;
 
 function msSheet(n) {
   const m = MS[n]; if (!m) return;
@@ -539,6 +539,9 @@ if (sid) {
       SZ.go(S.st && S.st.paid ? (S.st.status === 'none' ? 'goal' : 'today') : 'start30');
     });
 }
+
+// App 's nachts open laten staan: bij terugkomen verse staat, anders gaat opslaan naar de dag van gisteren.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && SZ.me) load(true); });
 
 // Als de schil al een van onze schermen toonde vóór dit script laadde: opnieuw tonen.
 if (MINE.includes(curName())) SZ.go(curName());

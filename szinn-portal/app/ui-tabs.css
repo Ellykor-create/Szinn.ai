@@ -1,0 +1,62 @@
+/* Gratis tabbladen: Blueprint (.scr-bp), Ontdek (.scr-disc), Meer (.scr-more). Alleen schermspecifiek. */
+
+/* ── Blueprint ─────────────────────────────────────────────────────────────── */
+/* Open tegel pakt de volle breedte; dense vult het gat dat dan ontstaat. */
+.scr-bp .bptg{grid-auto-flow:row dense}
+body:not(.desk) .scr-bp .bptg:has(.bpt[open]) .bpt:last-child:nth-child(odd):not([open]){grid-column:auto}
+.scr-bp .bpt summary:focus-visible{outline:2px solid var(--gold2);outline-offset:4px;border-radius:12px}
+/* Lange AI-teksten: rustige maat, geen overlopende woorden. */
+.scr-bp .bpt .bx{font-size:15.5px;line-height:1.6;overflow-wrap:break-word}
+.scr-bp .bpt .bx p{margin:0 0 12px;text-wrap:pretty}
+.scr-bp .bpt .bx p:first-child{margin-top:4px}
+.scr-bp .bpt .bx p:last-child{margin-bottom:4px}
+.scr-bp .bpt .bx b{font-weight:600}
+.scr-bp .tqcard{margin:14px 0 4px}
+.scr-bp .pad>.c .link{min-height:44px}
+/* Desktop: 6-koloms raster; aantal tegels (n1..n5) komt uit de render, zo geen lege kolom. */
+body.desk .scr-bp .bptg{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.desk .scr-bp .bptg .bpt.bpt{grid-column:span 2}
+body.desk .scr-bp .n5 .bpt.bpt:nth-child(n+4),body.desk .scr-bp .n4 .bpt.bpt,body.desk .scr-bp .n2 .bpt.bpt{grid-column:span 3}
+body.desk .scr-bp .n1 .bpt.bpt{grid-column:1/-1}
+/* Eén tegel open: die over de volle breedte, de rest twee per rij. */
+body.desk .scr-bp .bptg.bptg:has(.bpt[open]) .bpt.bpt{grid-column:span 3}
+body.desk .scr-bp .bptg.bptg:has(.bpt[open]) .bpt.bpt[open]{grid-column:1/-1}
+body.desk .scr-bp .bpt[open] .bx{columns:2;column-gap:40px;padding:10px 10px 0}
+
+/* ── Ontdek ────────────────────────────────────────────────────────────────── */
+/* Oneven aantal tegels (zonder Grounding): laatste tegel over de hele breedte. */
+.scr-disc .g5>:last-child:nth-child(odd){grid-column:1/-1}
+body.desk .scr-disc .g5>:last-child:nth-child(odd){grid-column:auto}
+/* Desktop 5 kolommen, 9 tegels: eerste tegel breed, zo 2 volle rijen. */
+body.desk .scr-disc .g5>:first-child:nth-last-child(9){grid-column:span 2}
+.scr-disc .ptile b{text-wrap:balance}
+
+/* ── Meer ──────────────────────────────────────────────────────────────────── */
+.scr-more .card.list{padding-top:4px;padding-bottom:4px}
+.scr-more .list .li{min-height:48px;padding-top:12px;padding-bottom:12px}
+.scr-more .list .li .sv,.scr-more .list .li .qi{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;color:inherit}
+.scr-more .opts button{min-height:44px}
+.scr-more .plink{display:flex;width:fit-content;align-items:center;min-height:44px;margin:0;padding:0;text-decoration:none;color:#7A5C22;font-size:14px}
+.scr-more .plink:hover{text-decoration:underline}
+.scr-more .card .note{overflow-wrap:anywhere}
+
+/* Vervangt inline styles uit de renders (tokens van agent A). */
+.scr-bp h3.parts{margin:var(--s5) 0 var(--s1)}
+.scr-bp .bplbl{text-align:center;margin:var(--s2) 0}
+.scr-bp .bpbook{margin-top:var(--s2)}
+.scr-bp .mlist,body.desk .scr-bp .mlist{display:block}
+body.desk .scr-bp .mlist .mcard{flex-direction:row;align-items:center;margin:10px 0;padding:8px}
+body.desk .scr-bp .mlist .mcard .mi{width:96px;height:66px}
+.scr-disc .dpad{text-align:center}
+.scr-disc .dstep{color:#D9BE86;letter-spacing:.3em}
+.scr-disc .dsp{height:150px}
+.scr-disc h1.t{font-size:36px;margin-top:var(--s2)}
+.scr-disc .g5{margin-top:var(--s3)}
+.scr-more .remtx{margin:var(--s1) 0}
+.scr-more .remsave{margin-top:var(--s1)}
+.scr-more .thumb.av{display:flex;align-items:center;justify-content:center;width:56px;height:56px;background:#F1E4C8;color:#7A5C22;font-family:var(--serif);font-size:24px}
+/* Lange titel op een smal scherm: kleiner, op één regel. */
+@media (max-width:440px){.scr-bp .bigbtn{font-size:17px;padding-left:var(--s4);padding-right:var(--s4)}}
+/* btn.dk is voor donkere vlakken; op de lichte kaart onzichtbaar. */
+.scr-more .card .btn.dk:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.scr-more #remerr:empty{display:none}

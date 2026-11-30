@@ -674,7 +674,7 @@ addEventListener('hashchange', () => show(location.hash.slice(1)));
 // ── Schermen ─────────────────────────────────────────────────────────────────
 const S = SZ.screens;
 
-S.land = { render: () => `<div class="dark full" style="--bg:url(${SZ.img('milky')});--h:560px">${topbar()}<div class="pad" style="text-align:center">
+S.land = { render: () => `<div class="dark full scr-land" style="--bg:url(${SZ.img('milky')});--h:560px">${topbar()}<div class="pad" style="text-align:center">
    <div class="lbl" style="color:#D9BE86;letter-spacing:.3em">1 · DISCOVER</div>
    <div class="vland">[[gift]] ${t('vb_land')}</div>
    <h1 class="t" style="font-size:36px;margin-top:8px">${t('welcome_t')}</h1><p class="it" style="margin:0 0 18px">${t('gift_rec')}</p>
@@ -685,7 +685,7 @@ S.land = { render: () => `<div class="dark full" style="--bg:url(${SZ.img('milky
    <p class="note" style="color:#EBD9AE;margin-top:14px">${t('have_acc')} <button class="link" data-go="acc">${t('login')}</button></p></div></div>` };
 
 S.code = {
-  render: p => `<div class="light full" style="--bg:url(${SZ.img('pyramid')});--h:640px;--pos:center 20%">${topbar(SZ.me ? 'more' : 'land')}<div class="pad" style="text-align:center">
+  render: p => `<div class="light full scr-code" style="--bg:url(${SZ.img('pyramid')});--h:640px;--pos:center 20%">${topbar(SZ.me ? 'more' : 'land')}<div class="pad" style="text-align:center">
    <div class="lbl" style="color:#D9BE86;letter-spacing:.3em">2 · ACTIVATE</div>
    <h1 class="t" style="font-size:38px;margin-top:8px">${t('world_t')}</h1>
    <div class="spc" style="height:250px"></div>
@@ -715,7 +715,7 @@ S.code = {
 };
 
 S.acc = {
-  render: () => `<div class="light"><div class="hero" style="height:230px;background-image:url(${SZ.img('terrace')})"><div class="topabs">${topbar('land')}</div><h2 class="t">${t('acc_login_t')}</h2></div><div class="pad"><p class="lead">${t('acc_login_tx')}</p>
+  render: () => `<div class="light scr-acc"><div class="hero" style="height:230px;background-image:url(${SZ.img('terrace')})"><div class="topabs">${topbar('land')}</div><h2 class="t">${t('acc_login_t')}</h2></div><div class="pad"><p class="lead">${t('acc_login_tx')}</p>
    <form id="loginf" novalidate>
    <div class="field"><input id="am" type="email" placeholder="${t('f_mail')}" aria-label="${t('f_mail')}" autocomplete="email"></div>
    <div class="field"><input id="ap" type="password" placeholder="${t('f_pw')}" aria-label="${t('f_pw')}" autocomplete="current-password"></div>
@@ -754,7 +754,7 @@ SZ.actions.forgot = () => {
 S.birth = { render: p => {
   const code = p.code || sessionStorage.getItem('szinn_code') || '';
   const row = (ic, k) => `<div class="feat"><i>[[${ic}]]</i><span>${t(k)}</span></div>`;
-  return `<div class="light"><div class="hero" style="height:240px;background-image:url(${SZ.img('starpyr')})"><div class="topabs">${topbar('code')}</div><h2 class="t">${t('birth_t')}</h2></div><div class="pad"><p class="lead">${t('birth_tx')}</p>
+  return `<div class="light scr-birth"><div class="hero" style="height:240px;background-image:url(${SZ.img('starpyr')})"><div class="topabs">${topbar('code')}</div><h2 class="t">${t('birth_t')}</h2></div><div class="pad"><p class="lead">${t('birth_tx')}</p>
    <div class="card">${row('user', 'f_full')}${row('cal', 'f_date')}${row('moon', 'f_time')}${row('pin', 'f_place')}</div>
    <p class="note">${t('birth_hand')}</p>
    <details class="disc"><summary>${t('dz_s')}</summary><p>${t('dz1')}</p><p>${t('dz2')}</p><p>${t('dz3')}</p><p>${t('dz4')}</p></details>
@@ -778,7 +778,7 @@ S.making = {
        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pgw"><i id="pg"></i></div><div id="mk" class="note" style="color:#EBD9AE;text-align:center;min-height:22px" aria-live="polite"></div>
        <p class="note c" style="color:#CDBB98;margin:6px 0 0">${t('making_tx')}</p>`);
     }
-    return `<div class="bgimg mk" style="background-image:url(${SZ.img('ready')})">${topbar()}<div class="pad mkp">${body}
+    return `<div class="bgimg mk scr-making" style="background-image:url(${SZ.img('ready')})">${topbar()}<div class="pad mkp">${body}
       <div class="c" style="margin-top:18px"><button class="link" data-act="logout">${t('logout')}</button></div></div></div>`;
   },
   mount() {
@@ -811,7 +811,7 @@ S.ready = {
   render: () => {
     const n = esc(SZ.firstName()), x = t('ready_t');
     const title = n ? x.replace('{n}', n) : x.replace(/\{n\}, ?/, '').replace(/^./, c => c.toUpperCase());
-    return `<div class="light full" style="--bg:url(${SZ.img('bookcover')});--h:470px;--pos:center 30%">${topbar()}<div class="pad" style="text-align:center">
+    return `<div class="light full scr-ready" style="--bg:url(${SZ.img('bookcover')});--h:470px;--pos:center 30%">${topbar()}<div class="pad" style="text-align:center">
    <div class="lbl rdlbl" style="color:#D9BE86;letter-spacing:.3em">3 · DEEPEN</div>
    <p class="it" style="margin:8px 0 0">${title}</p>
    <div class="spc" style="height:120px"></div>
@@ -826,16 +826,18 @@ S.book = {
     const u = new URL(BOOK_LINK);
     if (SZ.me && SZ.me.email) u.searchParams.set('prefilled_email', SZ.me.email);
     if (SZ.lang === 'en') u.searchParams.set('locale', 'en');
-    return `<div class="light"><div class="hero" style="height:220px;background-image:url(${SZ.img('stairs')})"><div class="topabs">${topbar(SZ.hasBlueprint() ? 'bp' : 'land')}</div><h2 class="t">${t('book_t')}</h2></div><div class="pad"><p class="lead">${t('bk_real_tx')} ${t('bk_inv')}</p>
-   <div class="bkimgs" style="border-radius:18px;margin:14px 0" role="img" aria-label="${t('bk_eyebrow')}"><span style="background-image:url(${SZ.img('mockA4')})"></span><span style="background-image:url(${SZ.img('mockA5')})"></span></div>
-   <div class="bksum"><span class="lbl">${t('bk_eyebrow')}</span><b>${t('bk_price')}</b><span class="note">${t('bk_pay_s')}</span></div>
+    const back = SZ.hasBlueprint() ? 'bp' : 'land';
+    return `<div class="light scr-book"><div class="hero" style="height:220px;background-image:url(${SZ.img('stairs')})"><div class="topabs">${topbar(back)}</div><h2 class="t">${t('book_t')}</h2></div><div class="pad"><p class="lead">${t('bk_real_tx')}</p>
+   <div class="lbl" style="margin:16px 0 0">${t('bk_eyebrow')}</div>
+   <div class="bkgrid"><div class="bkopt on"><div class="bkhead"><span class="mock" role="img" aria-label="${t('bk_eyebrow')}" style="background-image:url(${SZ.img('mockA4')})"></span><span class="bkinfo"><b>SZINN Alignment Blueprint</b><small>${t('bk_inv')}</small><span class="bkpr">${t('bk_price')}</span></span></div></div></div>
+   <div class="bksum"><span class="lbl">${t('my_choice')}</span><div class="bkline tot"><span>1 × Alignment Blueprint</span><span>${t('bk_price')}</span></div><span class="note">${t('bk_pay_s')}</span></div>
    <div class="feat"><span class="thumb" style="background-image:url(${SZ.img('flower')})"></span>${t('b2')}</div><div class="feat"><span class="thumb" style="background-image:url(${SZ.img('desert')})"></span>${t('b3')}</div>
-   <a class="btn" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${SZ.hasBlueprint() ? 'bp' : 'land'}">${t('book_skip')}</button></div></div></div>`;
+   <a class="btn" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
   },
 };
 
 S.welcome = {
-  render: () => `<div class="light"><div class="hero" style="height:300px;background-image:url(${SZ.img('pyramid')});background-position:center 30%"><div class="topabs" style="color:#FFF8EC">${topbar()}</div>
+  render: () => `<div class="light scr-welcome"><div class="hero" style="height:300px;background-image:url(${SZ.img('pyramid')});background-position:center 30%"><div class="topabs" style="color:#FFF8EC">${topbar()}</div>
    <h2 class="t" style="font-size:36px">${t('glad')},<br>${esc(SZ.firstName())}</h2><p class="it" style="margin:0">${t('activated')}</p></div><div class="pad">
    <div class="card" style="margin-top:-30px;position:relative"><div class="row" style="align-items:flex-start"><a href="/portaal/journey/" aria-label="${t('start_intro')}" style="width:96px;height:96px;border-radius:12px;background:url(${SZ.img('welcome')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></a>
     <div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:23px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div>
@@ -885,18 +887,18 @@ S.bp = {
     else {
       const sec = bpSections(d);
       const keys = ['astro', 'numer', 'tikkun', 'patterns', 'insights'].filter(k => sec[k].html);
-      inner = `<h3 class="parts">${t('explore_parts')}</h3><div class="lbl" style="margin:8px 0">${t('key_ins')}</div>
-       <div class="bptg">${keys.map(k => `<details class="bpt"><summary><span class="bi" style="background-image:url(${SZ.img(IMGSEC[k])})"></span><span class="bt"><b>${t(k)}</b><small>${sec[k].key ? esc(sec[k].key) + ' · ' : ''}${t(k + '_s')}</small><em class="rm"><span class="o">${t('read_more')}</span><span class="c">${t('close')}</span> ⌄</em></span></summary><div class="bx">${sec[k].html}</div></details>`).join('')}</div>`;
+      inner = !keys.length ? '' : `<h3 class="parts">${t('explore_parts')}</h3><div class="lbl bplbl">${t('key_ins')}</div>
+       <div class="bptg n${keys.length}">${keys.map(k => `<details class="bpt" name="bpx"><summary><span class="bi" style="background-image:url(${SZ.img(IMGSEC[k])})"></span><span class="bt"><b>${t(k)}</b><small>${sec[k].key ? esc(sec[k].key) + ' · ' : ''}${t(k + '_s')}</small><em class="rm"><span class="o">${t('read_more')}</span><span class="c">${t('close')}</span> ⌄</em></span></summary><div class="bx">${sec[k].html}</div></details>`).join('')}</div>`;
     }
     const tq = d && !d.birthTime ? `<div class="card tqcard"><div class="lbl">${t('tq_card_l')}</div><p>${t('tq_card_u')}</p></div>` : '';
     const pdf = d && d.pdfAvailable && tok ? `<a class="mcard" href="/api/orders/${encodeURIComponent(tok)}/pdf?lang=${SZ.lang}"><span class="mi" style="background-image:url(${SZ.img('bookcover')})"><span>[[download]]</span></span><span><b>${t('pdf_dl')}</b><small>${t('pdf_dl_s')}</small></span></a>` : '';
-    return `<div class="light"><div class="hero" style="height:400px;background-image:url(${SZ.img('pyramid')});background-position:center 25%"><div class="topabs">${topbar()}</div><div class="lbl">${t('bp_lbl')}</div><h2 class="t" style="font-size:38px">${t('bp_t')}</h2><p class="it" style="margin:0 0 12px">Discover. Align. Integrate.</p><a class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC" href="/portaal/journey/">[[play]] ${t('watch')} →</a></div>
+    return `<div class="light scr-bp"><div class="hero" style="height:400px;background-image:url(${SZ.img('pyramid')});background-position:center 25%"><div class="topabs">${topbar()}</div><div class="lbl">${t('bp_lbl')}</div><h2 class="t" style="font-size:38px">${t('bp_t')}</h2><p class="it" style="margin:0 0 12px">Discover. Align. Integrate.</p><a class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC" href="/portaal/journey/">[[play]] ${t('watch')} →</a></div>
   <div class="pad" style="position:relative">${tok ? `<a class="btn bigbtn" href="/portaal/blueprint?t=${encodeURIComponent(tok)}${lq}">${t('open_pdf')} →</a>` : ''}${tq}${inner}
    <div class="mlist">
    <a class="mcard" href="/portaal/mandala"><span class="mi" style="background-image:url(${SZ.img('flower')})"><span>[[mandala]]</span></span><span><b>${t('my_mandala')} ↗</b><small>${SZ.lang === 'nl' ? 'Je geboortekaart als levende 3D-mandala' : 'Your birth chart as a living 3D mandala'}</small></span></a>
    <a class="mcard" href="/portaal/journey/"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[compass]]</span></span><span><b>${t('journey_t')} ↗</b><small>${t('journey_s')}</small></span></a>
    ${pdf}</div>
-   <div class="c" style="margin-top:8px"><button class="link" data-go="book">${t('pref_book')}</button></div></div></div>`;
+   <div class="c bpbook"><button class="link" data-go="book">${t('pref_book')}</button></div></div></div>`;
   },
   mount() {
     if (SZ.bp) return;
@@ -925,9 +927,9 @@ S.disc = { render: () => {
     ['pbook', '[[book]]', t('bk_price'), 'pyramid'], ['centers', '[[pin]]', t('inner'), 'terrace'], ['events', '[[cal]]', t('online_live'), 'coast']];
   if (SZ.actions.prac) it.splice(3, 0, ['ground', '[[leaf]]', t('ground_ds'), 'stairs']);
   const ttl = k => k === 'journey' ? t('journey_t') : t(k);
-  return `<div class="dark full" style="--bg:url(${SZ.img('starpyr')});--h:520px">${topbar()}<div class="pad" style="text-align:center"><div class="lbl" style="color:#D9BE86;letter-spacing:.3em">5 · EXPAND</div><div style="height:150px"></div><h1 class="t" style="font-size:36px;margin-top:8px">${t('disc_t')}</h1><div class="grid2 g5" style="margin-top:14px">${it.map(x => {
+  return `<div class="dark full scr-disc" style="--bg:url(${SZ.img('starpyr')});--h:520px">${topbar()}<div class="pad dpad"><div class="lbl dstep">5 · EXPAND</div><div class="dsp"></div><h1 class="t">${t('disc_t')}</h1><div class="grid2 g5">${it.map(x => {
     const st = `style="background-image:url(${SZ.img(x[3])});box-shadow:0 0 0 1px rgba(201,169,110,.45),0 8px 24px rgba(0,0,0,.4)"`;
-    const inner = `${x[1]}<b>${ttl(x[0])}</b><small>${x[2]}${LK[x[0]] ? ' ↗' : ''}</small>`;
+    const inner = `${x[1]}<b>${ttl(x[0])}</b><small>${x[2]}${LK[x[0]] ? '\u00a0↗' : ''}</small>`;
     if (LK[x[0]]) return `<a class="ptile tall xt" href="${LK[x[0]]}" ${st}>${inner}</a>`;
     const act = x[0] === 'ground' ? 'data-act="prac"' : x[0] === 'pbook' ? 'data-go="book"' : `data-disc="${x[0]}"`;
     return `<button class="ptile tall xt" ${act} ${st}>${inner}</button>`;
@@ -938,20 +940,20 @@ S.more = {
   render: () => {
     const me = SZ.me || {}, r = SZ._notif;
     const ch = r ? r.channel : null;
-    const remBody = !r ? `<p class="note">${t('loading')}</p>`
-      : `<p class="note" style="margin:6px 0 4px">${t('rem_daily')}</p><div class="opts" role="radiogroup" aria-label="${t('reminders')}">${[['whatsapp', 'rem_wa'], ['email', 'rem_mail'], ['off', 'rem_off']].map(x => `<button role="radio" aria-checked="${ch === x[0]}" data-rem="${x[0]}" class="${ch === x[0] ? 'on' : ''}">${t(x[1])}</button>`).join('')}</div>
+    const remBody = !r ? `<p class="note">${SZ._notifErr ? t('net_err') : t('loading')}</p>`
+      : `<p class="note remtx">${t('rem_daily')}</p><div class="opts" role="radiogroup" aria-label="${t('reminders')}">${[['whatsapp', 'rem_wa'], ['email', 'rem_mail'], ['off', 'rem_off']].map(x => `<button role="radio" aria-checked="${ch === x[0]}" data-rem="${x[0]}" class="${ch === x[0] ? 'on' : ''}">${t(x[1])}</button>`).join('')}</div>
         <div class="field" id="remph" style="${ch === 'whatsapp' ? '' : 'display:none'}"><input id="remphone" type="tel" inputmode="tel" placeholder="${t('rem_phone')}" aria-label="${t('rem_phone')}" value="${esc(r.phone || '')}" autocomplete="tel"></div>
-        <div class="err" id="remerr" role="alert"></div><button class="btn dk" data-act="remsave" style="margin-top:4px">${t('save')}</button>`;
-    return `<div class="light"><div class="hero" style="height:200px;background-image:url(${SZ.img('coast')})"><div class="topabs">${topbar()}</div><h2 class="t">${t('more_t')}</h2></div><div class="pad">
-   <div class="card row"><span class="thumb" style="display:flex;align-items:center;justify-content:center;background:#F1E4C8;color:#7A5C22;font-family:var(--serif);font-size:24px;width:56px;height:56px">${esc((me.name || '?')[0].toUpperCase())}</span><span style="flex:1"><span class="lbl">${t('account')}</span><b style="display:block;font-size:17px;margin-top:2px">${esc(me.name || '')}</b><span class="note">${esc(me.email || '')}</span><br><button class="link" style="padding:6px 0" data-act="pwsheet">${t('pw_change')} →</button></span></div>
+        <div class="err" id="remerr" role="alert"></div><button class="btn dk remsave" data-act="remsave">${t('save')}</button>`;
+    return `<div class="light scr-more"><div class="hero" style="height:200px;background-image:url(${SZ.img('coast')})"><div class="topabs">${topbar()}</div><h2 class="t">${t('more_t')}</h2></div><div class="pad">
+   <div class="card row"><span class="thumb av" aria-hidden="true">${esc((me.name || '?')[0].toUpperCase())}</span><span style="flex:1"><span class="lbl">${t('account')}</span><b style="display:block;font-size:17px;margin-top:2px">${esc(me.name || '')}</b><span class="note">${esc(me.email || '')}</span><button class="link plink" data-act="pwsheet">${t('pw_change')} →</button></span></div>
    <div class="card"><div class="lbl">${t('f_lang')}</div><div class="opts"><button data-lang="en" class="${SZ.lang === 'en' ? 'on' : ''}" aria-pressed="${SZ.lang === 'en'}">English</button><button data-lang="nl" class="${SZ.lang === 'nl' ? 'on' : ''}" aria-pressed="${SZ.lang === 'nl'}">Nederlands</button></div></div>
    <div class="card"><div class="lbl">${t('reminders')}</div>${remBody}</div>
    <div class="card list"><div class="li" data-go="code" role="button" tabindex="0">[[gift]] ${t('vb_more')}<span class="chev">›</span></div></div>
-   <div class="card list"><div class="li" data-act="comp" role="button" tabindex="0">[[spark]] ${t('companion')}<span class="chev">›</span></div><a class="li" href="${SZ.lang === 'en' ? '/en/faq' : '/faq'}" style="color:inherit;text-decoration:none">? ${t('faq')}<span class="chev">›</span></a><a class="li" href="${SZ.lang === 'en' ? '/gift' : '/nl/cadeau'}" style="color:inherit;text-decoration:none">[[gift]] ${t('give')}<span class="chev">›</span></a><div class="li" data-act="logout" role="button" tabindex="0">[[out]] ${t('logout')}<span class="chev">›</span></div></div></div></div>`;
+   <div class="card list"><div class="li" data-act="comp" role="button" tabindex="0">[[spark]] ${t('companion')}<span class="chev">›</span></div><a class="li" href="${SZ.lang === 'en' ? '/en/faq' : '/faq'}" style="color:inherit;text-decoration:none"><span class="qi" aria-hidden="true">?</span> ${t('faq')}<span class="chev">›</span></a><a class="li" href="${SZ.lang === 'en' ? '/gift' : '/nl/cadeau'}" style="color:inherit;text-decoration:none">[[gift]] ${t('give')}<span class="chev">›</span></a><div class="li" data-act="logout" role="button" tabindex="0">[[out]] ${t('logout')}<span class="chev">›</span></div></div></div></div>`;
   },
   mount() {
     if (SZ._notif) return;
-    SZ.api('/api/settings/notifications').then(d => { SZ._notif = d; if (SZ.route === 'more') { const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc; } }).catch(() => {});
+    SZ.api('/api/settings/notifications').then(d => { SZ._notif = d; if (SZ.route === 'more') { const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc; } }).catch(() => { SZ._notifErr = true; if (SZ.route === 'more') { const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc; } });
   },
 };
 

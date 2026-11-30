@@ -1,0 +1,16 @@
+/* Inlogroute (land, code, acc, birth, making, ready, book, welcome): schermspecifieke correcties. */
+
+/* Cadeaubalk boven land: duwt de topbalk echt omlaag i.p.v. erover te schuiven (op mobiel overlapte "1 · DISCOVER" het logo). */
+body.desk:not(.inapp) .scr-land>.vbar~.pad{padding-top:150px}
+
+/* Welkom: italic subtitel vrij van de opschuivende kaart (-30px). */
+.scr-welcome .hero{padding-bottom:calc(30px + var(--s3,12px))}
+body.desk .scr-welcome .hero{padding-bottom:calc(30px + var(--s5,24px))}
+
+/* Boek: één product in de kaartstijl van het prototype, op desktop volle breedte. */
+.scr-book .bkgrid,body.desk .scr-book .bkgrid{grid-template-columns:1fr}
+.scr-book .bkhead{cursor:default;align-items:flex-start}
+.scr-book .bkhead .mock{margin:0;transform:none}
+.scr-book .bkinfo{gap:var(--s1,4px)}
+.scr-book .bksum .bkline.tot{border-top:0;padding-top:0;margin:var(--s1,4px) 0 var(--s2,8px)}
+body.desk .scr-book .bkhead .mock{width:140px;height:140px}

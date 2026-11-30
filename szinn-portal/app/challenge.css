@@ -5,3 +5,13 @@
 @media (prefers-reduced-motion: reduce){.chspin{animation-duration:2.4s}}
 .chfail p{margin:0 0 10px}
 .mlist>.chload,.mlist>.chfail{grid-column:1/-1}
+/* Dagkop: maan-icoon met eigen ruimte i.p.v. een losse spatie. */
+.mico{margin-right:var(--s1,4px)}
+/* Mijlpaal-schaal 1-10: twee rijen van vijf, alle knoppen even groot. */
+.opts.msc{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2,8px)}
+.opts.msc button{padding:9px 0;min-width:0}
+/* Dag-30-keuzeknoppen: titel boven uitleg, niet ernaast. */
+.msend .btn{flex-direction:column;gap:2px;text-align:center}
+/* Avond "Heb je je stap gezet?": drie even brede knoppen, net als de 1-5-schaal. */
+.tb-e .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2,8px)}
+.tb-e .opts button{padding:9px 4px}
