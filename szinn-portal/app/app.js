@@ -1081,6 +1081,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (code) sessionStorage.setItem('szinn_code', code.trim().toUpperCase());
   $('scr').innerHTML = loading();
   await SZ.refreshMe();
+  // Net terug van de intake (#making): het verse account is soms een paar tellen nog
+  // niet leesbaar (Blobs is eventually consistent). Even opnieuw proberen i.p.v. het welkomscherm.
+  for (let i = 0; !SZ.me && location.hash === '#making' && i < 6; i++) { await new Promise(r => setTimeout(r, 1500)); await SZ.refreshMe(); }
   // Terug van Stripe (abonnement): bestaande bevestiging.
   const sub = q.get('sub_session');
   if (sub && SZ.me) {
