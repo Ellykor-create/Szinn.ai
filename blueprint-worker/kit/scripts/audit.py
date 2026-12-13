@@ -10,6 +10,9 @@ Gebruik:
   --facts     facts.json van de datalaag; nodig voor de geboortetijdnoot-controle van v4.9 B (veld 'tijdnoot')
   --kalender  JJJJ-MM, startmaand van de kalender (zonder: afgeleid uit de eerste maandkaart)
   --tz        IANA-tijdzone van de WOONPLAATS voor de kalendercontrole (zonder: Europe/Amsterdam, met waarschuwing)
+  --pdf       de PDF van deze editie (paginatal, boek ÷ 4, paginanummers in de inhoudsopgave)
+  --editie    digitaal|boek (v7.1 §7.1: boek compleet, digitaal schoon)
+  --edities   de _print.html van alle vier de edities: de kerntekst moet woord voor woord gelijk zijn (v7.1 §15)
 Eindigt op 'OK, klaar voor oplevering' of op het aantal problemen. Bij problemen: niet opleveren, bron aanpassen, opnieuw bouwen."""
 import sys, os, json, re, html, argparse, glob, unicodedata, subprocess, itertools
 import swisseph as swe
@@ -20,7 +23,8 @@ from szinn_taal import LANG, t as label, nm as vertaal, MAANDEN as _MND
 HERE=os.path.dirname(os.path.abspath(__file__)); swe.set_ephe_path(os.path.join(HERE,'..','assets','ephe'))
 ap=argparse.ArgumentParser(); ap.add_argument('chart'); ap.add_argument('html'); ap.add_argument('naam'); ap.add_argument('d',type=int); ap.add_argument('m',type=int); ap.add_argument('j',type=int)
 ap.add_argument('--andere'); ap.add_argument('--intake'); ap.add_argument('--voornaam', default=''); ap.add_argument('--schrijftekst')
-ap.add_argument('--facts'); ap.add_argument('--kalender'); ap.add_argument('--tz'); a=ap.parse_args()
+ap.add_argument('--facts'); ap.add_argument('--kalender'); ap.add_argument('--tz')
+ap.add_argument('--pdf'); ap.add_argument('--editie', choices=('digitaal','boek')); ap.add_argument('--edities', nargs='+'); a=ap.parse_args()
 ch=json.load(open(a.chart)); H=open(a.html).read(); H=re.sub(r'data:[^)"]+','',H); H=re.sub(r'<style.*?</style>','',H,flags=re.S)  # CSS (paginavoet, fontpaden) is geen documenttekst
 def plain(x): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',x)))
 T=plain(H); fout=[]
@@ -34,7 +38,7 @@ AI=teksten(json.load(open(a.schrijftekst))) if a.schrijftekst else None   # alle
 EN=LANG=='en'
 NOOT_LAB='Birth time note' if EN else 'Geboortetijdnoot'
 # lopende tekst: zonder kalender-transits (eigen controle 1f, huis = transithuis) en zonder geboortetijdnoot (andere huizen mogen daar)
-H_lopend=re.sub(r'<hr><div class="lab">[^<]*</div><p>.*?</p>','',H,flags=re.S)
+H_lopend=re.sub(r'<div class="mr"><div class="lab">[^<]*</div><p>.*?</p>','',H,flags=re.S)
 H_lopend=re.sub(r'<p[^>]*>(?:(?!</p>).)*?'+NOOT_LAB+r'(?:(?!</p>).)*</p>','',H_lopend,flags=re.S)
 T_lopend=plain(re.sub(r'<svg.*?</svg>','',H_lopend,flags=re.S))
 ORDW=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth']
@@ -74,7 +78,7 @@ else:
 # 1d · elke graad, elk huis, elk aspect in de tekst tegen de datalaag
 def f(l): d=l%30; return f"{int(d)}°{int((d-int(d))*60):02d}'"
 ok={f(v['lon']) for v in ch['pos'].values()}|{f(ch['asc']),f(ch['mc']),f(ch['sn'])}|{f(x) for x in ch['cusps']}
-g=re.findall(r"\d{1,2}°\d{2}'",T); bad=sorted(set(x for x in g if x not in ok))
+g=re.findall(r"\d{1,2}°\d{2}'",re.sub(r"(positie als|position such as) \d{1,2}°\d{2}'",'',T)); bad=sorted(set(x for x in g if x not in ok))
 print(f'1d graden in de tekst: {len(g)} vermeldingen'); bad and fail(f'graden die niet in de datalaag staan: {bad}')
 # huizen (v4.9 C4): elke "planeet … huis N" in de lopende tekst, ook opsommingen ("Zon, Mercurius en Neptunus in huis 11")
 # en reeksen ("huis 10 en 11": elke genoemde planeet moet in een van die huizen staan). Kalender en geboortetijdnoot tellen niet mee.
@@ -121,7 +125,7 @@ print(f'   aspecten in de lopende tekst gecontroleerd: {no}')
 for x in dict.fromkeys(ob): fail(f'aspect buiten de orbgrens: {x}')
 # 1f · kalender tegen een nieuwe run van transits.py (v4.9 A en C1): elke datum, elk "exact" en elk huis
 MND=[x.lower() for x in _MND[LANG]]; MRX='|'.join(MND)
-kaarten=re.findall(r'border-top-color:[^"]*"><div class="lab">([^<]+)</div>.*?<hr><div class="lab">[^<]*</div><p>(.*?)</p>',H,flags=re.S)
+kaarten=re.findall(r'<div class="mk"[^>]*><div class="ml"><div class="lab">([^<]+)</div>.*?<div class="mr"><div class="lab">[^<]*</div><p>(.*?)</p>',H,flags=re.S)
 if kaarten:
     if a.kalender: y0,m0=map(int,a.kalender.split('-'))
     else:
@@ -144,7 +148,9 @@ if kaarten:
     TP_RX='|'.join(map(re.escape,sorted(TP,key=len,reverse=True))); NP_RX='|'.join(map(re.escape,sorted(NP,key=len,reverse=True)))
     ASPW={'conjunct':'conjunct','conjunctie':'conjunct','conjunction':'conjunct','conjuncts':'conjunct','meets':'conjunct',
           'sextiel':'sextiel','sextile':'sextiel','sextiles':'sextiel','vierkant':'vierkant','square':'vierkant','squares':'vierkant',
-          'driehoek':'driehoek','trine':'driehoek','trines':'driehoek','oppositie':'oppositie','tegenover':'oppositie','opposes':'oppositie','opposition':'oppositie','opposite':'oppositie'}
+          'driehoek':'driehoek','trine':'driehoek','trines':'driehoek','oppositie':'oppositie','tegenover':'oppositie','opposes':'oppositie','opposition':'oppositie','opposite':'oppositie',
+          # v7.1 §4.3: de kalender gebruikt woorden, geen aspectnamen
+          'valt samen':'conjunct','samen met':'conjunct','steunt':('sextiel','driehoek'),'schuurt':'vierkant','supports':('sextiel','driehoek'),'rubs against':'vierkant'}
     DATUM=(r'\b(\d{1,2}) ('+MRX+r')\b|\b('+MRX+r') (\d{1,2})\b') if EN else (r'\b(\d{1,2}) ('+MRX+r')\b')
     def jaar(mo): return y0 if mo>=m0 else y0+1   # ponytail: kalender is korter dan 12 maanden, dus dag+maand wijst één datum aan
     def nl_d(d): return f"{d[2]} {MND[d[1]-1]}"
@@ -185,8 +191,8 @@ if kaarten:
             volgende=zs[i+1].lower() if i+1<len(zs) else ''
             if dm and not re.search(HEDGE,zl) and not (volgende and not re.search(DATUM,volgende) and re.search(HEDGE,volgende)):
                 fail(f'kalender: transit {vertaal(tn)} → {vertaal(nn)} {nl_d(d)} zonder korte betekenis-zin erbij in {q}')
-            kand=[x for x in TR if x[1]==tn and x[3]==nn and (asp is None or x[2]==asp)]
-            naam=f'{vertaal(tn)} {vertaal(asp) if asp else "→"} {vertaal(nn)}'
+            kand=[x for x in TR if x[1]==tn and x[3]==nn and (asp is None or x[2] in (asp if isinstance(asp,tuple) else (asp,)))]
+            naam=f'{vertaal(tn)} {"/".join(map(vertaal,asp)) if isinstance(asp,tuple) else vertaal(asp) if asp else "→"} {vertaal(nn)}'
             if not kand: fail(f'kalender: {naam} staat niet in de uitvoer van transits.py in {q}'); continue
             hit=[x for x in kand if x[0]==d]
             if not hit: fail(f'kalender: {naam} op {nl_d(d)}, transits.py zegt {" / ".join(nl_d(x[0]) for x in kand)} in {q}')
@@ -212,7 +218,7 @@ def getal_woorden(n):
     if n<20: return {e[n],'één'} if n==1 else {e[n]}
     u=e[n%10]; return {(u+('ën' if u.endswith('e') else 'en') if n%10 else '')+['','','twintig','dertig','veertig','vijftig'][n//10]}
 if FACTS and 'tijdnoot' in FACTS:
-    tn_=FACTS['tijdnoot']; mn=re.search(r'<p[^>]*>((?:(?!</p>).)*?'+NOOT_LAB+r'(?:(?!</p>).)*)</p>',H,flags=re.S); noot=plain(mn.group(1)) if mn else ''
+    tn_=FACTS['tijdnoot']; mn=re.search(r'<p[^>]*>((?:(?!</p>).)*?'+NOOT_LAB+r':(?:(?!</p>).)*)</p>',H,flags=re.S); noot=plain(mn.group(1)) if mn else ''   # met dubbele punt: niet de technische regel onder de titel
     print(f"1g geboortetijdnoot: zekerheid {tn_.get('zekerheid')} · nodig {tn_.get('nodig')} · wissels {len(tn_.get('wissels') or [])} · noot {'aanwezig' if noot else 'ontbreekt'}")
     for w in tn_.get('wissels') or []: print(f"   {w['wat']} {w['soort']} {w['van']} → {w['naar']} bij {w['minuten']} min {w.get('richting','')}"+(f" · chartheerser {w['chartheerser_van']} → {w['chartheerser_naar']}" if w.get('chartheerser_naar') else ''))
     if tn_.get('nodig') and not noot: fail('geboortetijdnoot ontbreekt, terwijl de datalaag hem verplicht stelt (v4.9 B)')
@@ -222,7 +228,8 @@ if FACTS and 'tijdnoot' in FACTS:
             mins=r'\b('+'|'.join([str(w['minuten'])]+sorted(getal_woorden(w['minuten'])))+r')\s*(minuten|minuut|min|minutes|minute)\b'
             mist=[]
             if not zin: mist.append(pn)
-            if w['soort']=='huis' and not re.search(r'\b(huis|house) '+str(w['naar'])+r'\b|\b'+ORDW[w['naar']-1]+r' house\b',zin): mist.append(f"huis {w['naar']}")
+            RANG_NL=['eerste','tweede','derde','vierde','vijfde','zesde','zevende','achtste','negende','tiende','elfde','twaalfde']   # v7.1: "je zevende huis"
+            if w['soort']=='huis' and not re.search(r'\b(huis|house) '+str(w['naar'])+r'\b|\b'+ORDW[w['naar']-1]+r' house\b|\b'+RANG_NL[w['naar']-1]+r' huis\b',zin): mist.append(f"huis {w['naar']}")
             if w['soort']=='teken' and not re.search(r'\b'+re.escape(vertaal(w['naar']))+r'\b',zin): mist.append(vertaal(w['naar']))
             if w.get('chartheerser_naar') and w['chartheerser_naar']!=w.get('chartheerser_van') and not re.search(r'\b'+re.escape(vertaal(w['chartheerser_naar']))+r'\b',noot): mist.append(f"chartheerser {vertaal(w['chartheerser_naar'])}")
             if not re.search(mins,zin.lower()): mist.append(f"{w['minuten']} minuten")
@@ -310,7 +317,8 @@ print(f'   voornaam klant: {eerste} · komt {T.count(eerste)} keer voor')
 sectie('RONDE 3 · NIETS VERZONNEN')
 cit=[c for c in re.findall(r'["“]([^"”]{6,200})["”]',T)]
 vastcit=set(re.findall(r'["“]([^"”]{6,200})["”]',' '.join(plain(getattr(szinn_vast,k)) for k in dir(szinn_vast) if isinstance(getattr(szinn_vast,k),str))))
-eigen_cit=[c for c in cit if c not in vastcit and not c.startswith(eerste) and not (a.voornaam and c.startswith(a.voornaam)) and 'Remember who you are' not in c]
+ROEP=(FACTS or {}).get('roepnaam') or a.voornaam
+eigen_cit=[c for c in cit if c not in vastcit and not c.startswith(eerste) and not (a.voornaam and c.startswith(a.voornaam)) and not (ROEP and c.startswith(ROEP)) and 'Remember who you are' not in c]
 if a.intake:
     it=re.sub(r'\s+',' ',open(a.intake).read())
     for c in eigen_cit:
@@ -423,10 +431,75 @@ if LANG=='en':   # dezelfde controles, Engelse woorden
         ('percentages/frequentie',r'\b\d+ ?(percent|%) of (all|the) (people|charts)')]
 for lab,rx in tx:
     n=len(re.findall(rx,T_eigen if lab in ('medisch','zeldzaam/uniek','causaal','percentages/frequentie') else T)); print(f'   {lab}: {n}'); n and fail(f'{lab}: {n}×')
-cnt={'praktijken':H.count(label('Praktijk 0')),'prompts':H.count('class="prompt"'),'kalendermaanden':H.count('border-top-color:'),'Inner Permissions':H.count('class="perm"')}
-print('   aantallen:',cnt,'(verwacht 7 · 6 · 6 · 8)')
-for k,v in zip(cnt,(7,6,6,8)):
-    cnt[k]!=v and fail(f'{k}: {cnt[k]} in plaats van {v}')
+# v7.1 §8: vaste aantallen (data-n en klassen uit build_blueprint.py)
+VAST_N={'karakter':('data-n="karakter"',6),'valkuilen':('data-n="valkuil"',6),'talenten':('data-n="talent"',6),'elementkaarten':('data-n="element"',4),
+        'schaduwkaarten':('class="note sh"',3),'praktijken':('data-n="praktijk"',7),'prompts':('class="prompt"',6),'reflectievragen':('data-n="reflectie"',10),
+        'kalendermaanden':('data-n="maand"',6),'Inner Permissions':('class="perm"',8)}
+cnt={k:H.count(m) for k,(m,_) in VAST_N.items()}
+print('   aantallen (§8):',' · '.join(f'{k} {v}' for k,v in cnt.items()))
+for k,(_,n) in VAST_N.items():
+    cnt[k]!=n and fail(f'{k}: {cnt[k]} in plaats van {n}')
+
+# ============ RONDE 4 · EDITIES, INHOUDSOPGAVE, GEEN QR (v7.1 §7, §15) ============
+sectie('RONDE 4 · EDITIES, INHOUDSOPGAVE, GEEN QR')
+# geen QR, nergens; "QR-code van jouw ziel" is beeldspraak in de vaste mandalatekst (§19)
+T_qr=T
+for z in zinnen(plain(MANDALA_P2)): T_qr=T_qr.replace(z,'')
+n_qr=len(re.findall(r'\bQR\b',T_qr))+len(re.findall(r'<img[^>]+(qr|QR)',H))
+print(f'   QR-codes: {n_qr}'); n_qr and fail(f'QR-code of verwijzing naar een QR-code in het document ({n_qr}×)')
+# inhoudsopgave: elk anker bestaat precies één keer (§7.4)
+toc=re.search(r'<table class="toc">.*?</table>',H,flags=re.S)
+ankers=re.findall(r'<a href="#([^"]+)"',toc.group(0)) if toc else []
+print(f'   inhoudsopgave: {len(ankers)} regels met paginanummer'); toc or fail('inhoudsopgave ontbreekt')
+for x in ankers:
+    k=len(re.findall(rf'\bid="{re.escape(x)}"',H)); k!=1 and fail(f'inhoudsopgave: anker "{x}" komt {k} keer voor')
+boek='<section class="brief' in H if a.editie is None else a.editie=='boek'
+refl_regel=any(plain(r).strip()=='Reflections' for r in re.findall(r'<tr>.*?</tr>',toc.group(0) if toc else '',flags=re.S))
+if boek:
+    nb=H.count('<section class="brief'); nd=H.count('<section class="refl bk"'); nr=H.count('<section class="refl bk rl"')
+    print(f'   boek: brief {nb} · schrijfpagina\'s Deel I/II {nd-1} · Reflections aan het eind {1+nr}')
+    nb!=1 and fail('boek: welkomstbrief ontbreekt'); nd!=5 and fail(f'boek: {nd-1} schrijfpagina\'s na Deel I en II in plaats van 4')
+    nr+1<3 and fail(f'boek: {1+nr} Reflections-pagina\'s aan het eind, minimaal 3'); refl_regel or fail('boek: inhoudsopgave mist de regel Reflections')
+else:
+    SCHRIJF=r'schrijf hieronder|op de lijnen|in dit boek (op)?schrijven|write below|on the lines|write (it )?in this book'
+    vuil=[x for x,c in (('welkomstbrief','<section class="brief' in H),('schrijfpagina\'s','class="refl' in H),('regel Reflections',refl_regel),
+                        ('verwijzing naar schrijven in het boek',bool(re.search(SCHRIJF,T,flags=re.I)))) if c]
+    print(f'   digitaal schoon: {"ja" if not vuil else ", ".join(vuil)}')
+    for x in vuil: fail(f'digitaal: {x} hoort alleen in het boek')
+cv=re.search(r'<section class="cover".*?</section>',H,flags=re.S); cvt=plain(cv.group(0)) if cv else ''
+print(f'   voorkant: {cvt[:90].strip()}…')
+cv or fail('voorkant ontbreekt')
+if cv:
+    '°' in cvt and fail('voorkant: graden op de voorkant (v7.1 §10.3: zonder graden)')
+    re.search(r'SZINN Alignment Blueprint\s+\S',cvt) or fail('voorkant: "SZINN Alignment Blueprint" staat niet boven de naam')
+    travel='class="travel' in H
+    ('TRAVEL EDITION' in cvt)!=travel and fail('voorkant: label TRAVEL EDITION ' + ('ontbreekt op A5' if travel else 'hoort niet op A4'))
+if a.pdf:
+    import pymupdf
+    D=pymupdf.open(a.pdf); n=D.page_count
+    print(f'   PDF: {n} pagina\'s')
+    boek and n%4 and fail(f'boek: {n} pagina\'s, niet deelbaar door 4')
+    tp=next((p for p in D if label('Wat je in dit document vindt') in p.get_text() or KOP['inhoud_titel'] in p.get_text()),None)
+    if tp:
+        w=tp.get_text('words'); nums=[int(x[4]) for x in sorted(w,key=lambda x:(round(x[1]),x[0])) if x[4].isdigit() and x[0]>tp.rect.width*0.8 and x[1]<tp.rect.height*0.92]
+        print(f'   paginanummers inhoudsopgave: {nums}')
+        len(nums)!=len(ankers) and fail(f'inhoudsopgave: {len(nums)} paginanummers voor {len(ankers)} regels')
+        any(b<a_ for a_,b in zip(nums,nums[1:])) and fail(f'inhoudsopgave: paginanummers lopen niet op: {nums}')
+        any(x>n for x in nums) and fail('inhoudsopgave: paginanummer voorbij het einde')
+    else: fail('inhoudsopgave niet gevonden in de PDF')
+if a.edities:   # §15: kerntekst van de vier edities woord voor woord gelijk (brief, schrijfpagina's, Reflections, inhoudsopgave tellen niet)
+    def kern(fp):
+        x=open(fp).read()
+        x=re.sub(r'<style.*?</style>|<svg.*?</svg>|<table class="toc">.*?</table>|<section class="(refl|brief) bk.*?</section>|<div class="travel-label">.*?</div>','',x,flags=re.S)
+        return plain(x).split()
+    ref=kern(a.edities[0]); verschil=[]
+    for fp in a.edities[1:]:
+        k=kern(fp)
+        if k!=ref:
+            i=next((j for j,(p,q) in enumerate(zip(ref,k)) if p!=q),min(len(ref),len(k)))
+            verschil.append(f'{os.path.basename(fp)} wijkt af bij woord {i}: "{" ".join(ref[i:i+8])}" / "{" ".join(k[i:i+8])}"')
+    print(f'   edities gelijk: {len(a.edities)} vergeleken, {len(ref)} woorden' + (f', {len(verschil)} verschil(len)' if verschil else ''))
+    for v in verschil: fail(f'edities niet gelijk: {v}')
 
 print('\n'+('RESULTAAT: OK, klaar voor oplevering' if not fout else f'RESULTAAT: {len(fout)} probleem/problemen · NIET opleveren'))
 # logboek: elke controle wordt vastgelegd, per versie van het document

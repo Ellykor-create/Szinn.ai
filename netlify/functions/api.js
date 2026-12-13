@@ -1379,6 +1379,7 @@ app.post('/api/subscription/confirm', async (req, res) => {
   const user = db.users.find(u => u.id === req.auth.userId);
   if (!user) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
   user.subscription = summarizeSub(sub);
+  user.sub_checkout = null;
   await saveDB(db);
   res.json({ ok: true, active: subIsActive(user.subscription) });
 });
@@ -2283,7 +2284,17 @@ app.all('/api/followup/stop', async (req, res) => {
 
 // ── 30 dagen-coaching (lib/challenge.js) ─────────────────────────────────────
 { const ch = require('../../lib/challenge');
-  ch.registerChallengeRoutes(app, { userId: req => req.auth?.userId, paid: async req => hasSubscriptionAccess(await loadDB(), req),
+  ch.registerChallengeRoutes(app, { userId: req => req.auth?.userId, paid: async req => {
+      const db = await loadDB();
+      // Betaald maar het tabblad gesloten vóór de terugkeer van Stripe: bij het openen
+      // van de app alsnog koppelen via de bewaarde checkout-sessie (geen webhook).
+      const u = db.users.find(u => u.id === req.auth?.userId);
+      if (u?.sub_checkout && !subIsActive(u.subscription)) {
+        try { if (await require('../../lib/followup').healSubscription(u)) await saveDB(db); }
+        catch (e) { console.error('abonnement nakijken mislukt:', e.message); }
+      }
+      return hasSubscriptionAccess(db, req);
+    },
     context: companionContext, store: ch.blobsStore(),
     isAdmin: req => !!req.auth?.isAdmin, participants: async () => (await loadDB()).users }); }
 

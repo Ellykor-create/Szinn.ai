@@ -1,34 +1,59 @@
 # -*- coding: utf-8 -*-
-"""SZINN Alignment Blueprint · generiek bouwscript (opbouw en opmaak van build_voorbeeld_marc.py, drie-delen-indeling).
-Leest uit de klantmap (omgevingsvariabele BP_JOB):
-  klant_chart.json  datalaag van chart.py
-  facts.json        getallen en rekenstappen (datalaag.py)
-  content.json      alle persoonlijke tekst (schrijflaag)
-De schrijflaag berekent niets: elke graad, elk huis, elke orb en elk getal hieronder komt uit facts/chart.
-Gebruik: BP_JOB=map python3 build_blueprint.py   of   BP_JOB=map python3 book.py build_blueprint.py [rug_mm]"""
-import sys, os, json, math, re, html as _html
+"""SZINN Alignment Blueprint · bouwscript standaard v7.1 (masterprompt v7.1 §7–§13). Eén build, vier edities:
+  SZINN_FORMAAT=A4|A5           A5 = Travel Edition (label op de voorkant, gespiegelde marges, eigen maten)
+  SZINN_EDITIE=digitaal|boek    boek = welkomstbrief, schrijfpagina's na Deel I en II, Reflections tot het totaal ÷ 4
+  BLUEPRINT_LANG=nl|en          taal van de vaste tekst en de labels (szinn_vast / szinn_vast_en)
+Leest uit de klantmap BP_JOB: facts.json (datalaag.py), content.json (schrijflaag, contract kit/CONTENT_V71.md) en
+klant_chart.json (chart.py). Schrijft in de huidige map <base>_print.html en <base>.pdf, met
+base = SZINN_Alignment_Blueprint_<Voornaam>_<Achternaam>_v7_<editie> (§7.2).
+De schrijflaag rekent niets: elke graad, elk huis en elk getal hieronder komt uit facts/chart."""
+import sys, os, json, math, re, unicodedata, html as _html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from szinn_common import *
-from szinn_vast import *
+from szinn_common import css, sec, full, quotepage, cards, h3, pull, IMG, LOGO, COVER_BG, COVER_PAD
+from szinn_vast import *  # noqa: F401,F403  (vaste tekst v7.1, taal via BLUEPRINT_LANG)
+import szinn_schaduw as SCH
+import szinn_bijlage_verdieping as BIJ
 import mandala
-from szinn_taal import t, nm, LANG
+from szinn_taal import nm, LANG
+
+FORMAAT = os.environ.get('SZINN_FORMAAT', 'A4').upper()
+EDITIE = os.environ.get('SZINN_EDITIE', 'digitaal').lower()
+assert FORMAAT in ('A4', 'A5') and EDITIE in ('digitaal', 'boek'), (FORMAAT, EDITIE)
+TRAVEL = FORMAAT == 'A5'
+BOEK = EDITIE == 'boek'
+EN = LANG == 'en'
 
 JOB = os.environ['BP_JOB']
 F = json.load(open(os.path.join(JOB, 'facts.json')))
 C = json.load(open(os.path.join(JOB, 'content.json')))
 CH = json.load(open(os.path.join(JOB, 'klant_chart.json')))
 
-NAAM = F['naam']; VOORNAAM = F['voornaam']
-FOOT = f'SZINN · Alignment Blueprint · {NAAM} · '
-MAAND_JAAR = F['oplevering']
+# Labels van het bouwscript die niet in szinn_vast staan (gelijk in de v7.1-voorbeelden)
+X = dict(
+    jaren='Your years: the {pj} of {j1}, the {pj2} of {j2}' if EN else 'Jouw jaren: de {pj} van {j1}, de {pj2} van {j2}',
+    meester='· master number' if EN else '· meestergetal', of=' or ' if EN else ' of ', en=' and ' if EN else ' en ',
+    grondtoon='keynote' if EN else 'grondtoon', geen='None' if EN else 'Geen', tijd_onbekend='Birth time unknown' if EN else 'Geboortetijd onbekend',
+    mandala_open='{plaats}, {datum}, {tijd}.' if EN else '{plaats}, {datum}, {tijd} uur.', mandala_open_onbekend='{plaats}, {datum}.',
+    kal_een='{roepnaam}, during these six months you are in your Personal Year {pj}.' if EN else '{roepnaam}, in deze zes maanden loop je in je Persoonlijk Jaar {pj}.',
+    ondertoon=('Beneath your Life Path {lp} sounds a {getal}: adding up all the digits of your birth date in one go ({som}) gives the master number {getal}, {naam}.'
+               if EN else 'Onder je Levenspad {lp} klinkt een {getal}: wie alle cijfers van je geboortedatum in één keer optelt ({som}), vindt het meestergetal {getal}, {naam}.'),
+    rx=', retrograde', zon_in='Sun in' if EN else 'Zon in', maan_in='Moon in' if EN else 'Maan in', asc_in='Ascendant in',
+    regio='Dutch time' if EN else 'Nederlandse tijd', lokaal='local time' if EN else 'lokale tijd',
+)
+PJ_THEMA = ({1: 'new beginnings', 2: 'cooperation', 3: 'expression', 4: 'building', 5: 'movement', 6: 'care', 7: 'reflection', 8: 'harvest',
+             9: 'completion', 11: 'insight', 22: 'building', 33: 'service'} if EN else
+            {1: 'beginnen', 2: 'samenwerken', 3: 'expressie', 4: 'opbouw', 5: 'beweging', 6: 'zorg', 7: 'inkeer', 8: 'oogst', 9: 'afronden',
+             11: 'inzicht', 22: 'bouwen', 33: 'dienstbaarheid'})
+EL_NAAM = dict(zip(('vuur', 'lucht', 'aarde', 'water'), KOP['ip_elementen']))
+KLEUR = ['#B8862B', '#6E7B5A', '#8B5E3C', '#5B6E8A', '#7A4E6B', '#4E7A6E']
 V = '︎'
-PL = F['planeten']; ASC = F['asc']; MC = F['mc']; ZK = F['zuidknoop']; NK = PL['Noordknoop']
-GLYPH = {'Zon': '☉', 'Maan': '☽', 'Mercurius': '☿', 'Venus': '♀', 'Mars': '♂', 'Jupiter': '♃', 'Saturnus': '♄',
-         'Uranus': '♅', 'Neptunus': '♆', 'Pluto': '♇', 'Noordknoop': '☊', 'Chiron': '⚷'}
+GLYPH = {'Zon': '☉', 'Maan': '☽', 'Mercurius': '☿', 'Venus': '♀', 'Mars': '♂', 'Jupiter': '♃', 'Saturnus': '♄', 'Uranus': '♅',
+         'Neptunus': '♆', 'Pluto': '♇', 'Noordknoop': '☊', 'Zuidknoop': '☋', 'Chiron': '⚷'}
+TIEN = ['Zon', 'Maan', 'Mercurius', 'Venus', 'Mars', 'Jupiter', 'Saturnus', 'Uranus', 'Neptunus', 'Pluto']
 
 
 def e(t):
-    """Persoonlijke tekst veilig in HTML zetten (aanhalingstekens blijven staan voor de citatencontrole)."""
+    """Persoonlijke tekst veilig in HTML (platte tekst volgens het contract)."""
     return _html.escape(str(t or '').strip(), quote=False)
 
 
@@ -36,275 +61,392 @@ def ps(alineas):
     return ''.join(f'<p>{e(a)}</p>' for a in alineas if str(a).strip())
 
 
+def gl(n):
+    return f'<span class="g">{GLYPH[n]}</span>'   # zonder U+FE0E: daarmee valt WeasyPrint/Pango voor ♀ en ♂ terug op een emoji-font
+
+
+def bron(tekst, b):
+    return e(tekst) + (f' ({e(b)})' if str(b or '').strip() else '')
+
+
+# ---------- naam en kerngegevens ----------
+def weergavenaam(naam):
+    """Voornaam + achternaam (tussenvoegsels mee), zonder de tweede voornamen: "Sanne Lotte Verbeek" -> "Sanne Verbeek"."""
+    w = naam.split()
+    if len(w) < 3:
+        return naam
+    i = next((k for k in range(1, len(w)) if w[k].islower()), len(w) - 1)
+    return ' '.join([w[0]] + w[i:])
+
+
+NAAM = weergavenaam(F['naam'])
+R = F['roepnaam']
+ONB = bool(F.get('tijd_onbekend'))
+PL, ASC, MC, ZK = F['planeten'], F['asc'], F['mc'], F['zuidknoop']
+NK = PL['Noordknoop']
+MW = F.get('maan_wissel') or {}
+MAAN_TEKEN = X['of'].join(MW['tekens']) if ONB and MW.get('tekens') else PL['Maan']['teken']
+FOOT = f'SZINN · Alignment Blueprint · {NAAM} · '
+AMS = (F.get('woonplaats_tz') or 'Europe/Amsterdam') == 'Europe/Amsterdam'
+M0, M5 = F['maanden'][0], F['maanden'][-1]
+TWEE_JAREN = M5['jaar'] != M0['jaar']
+
+
+def tz_tekst():
+    tz = F['tz']; u = f"UTC{'+' if tz >= 0 else '-'}{abs(tz):g}"
+    if F.get('zomertijd'):
+        return f'{u}, {"summer time" if EN else "zomertijd"}'
+    if tz != 1:
+        return u
+    if F['jaar'] < 1977:   # ponytail: NL-regel (zomertijd pas sinds 1977); voor andere CET-landen klopt het jaar niet altijd
+        return f'{u}, {"no summer time in " + str(F["jaar"]) if EN else "in " + str(F["jaar"]) + " zonder zomertijd"}'
+    return f'{u}, {"Central European Time" if EN else "Midden-Europese tijd"}'
+
+
 parts = []
 
-# ---------- cover ----------
-naamregels = NAAM.split()
-knip = len(naamregels) - 1          # achternaam op de tweede regel, tussenvoegsels (kleine letter) gaan mee
-while knip > 1 and naamregels[knip - 1].islower():
+
+def add(html, boek_alleen=False):
+    if BOEK or not boek_alleen:
+        parts.append(html)
+
+
+# ---------- [B] schrijfpagina's (§10.5, §10.6) ----------
+LIJNEN = dict(deel=(17, 20) if TRAVEL else (22, 27), eind=17 if TRAVEL else 24, vol=20 if TRAVEL else 27)
+
+
+def lijnen(n):
+    return '<div class="lijnen">' + '<div></div>' * n + '</div>'
+
+
+def schrijfpaginas(kicker, vraag, id=None):
+    i = f' id="{id}"' if id else ''
+    return (f'<section class="refl bk"{i}><div class="kicker">{kicker}</div><h1>{KOP["refl_titel"]}</h1><p class="rv">{vraag}</p>{lijnen(LIJNEN["deel"][0])}</section>'
+            f'<section class="refl bk">{lijnen(LIJNEN["deel"][1])}</section>')
+
+
+LIJNPAGINA = f'<section class="refl bk rl">{lijnen(LIJNEN["vol"])}</section>'
+
+# ---------- 1 · voorkant (§10.3) ----------
+from PIL import Image  # noqa: E402  (pixelcontrole §10.3)
+_w, _h = Image.open(COVER_PAD).size
+assert _w >= 2480 and _h >= 3508, f'hoofdbeeld te klein: {_w}x{_h} (minimaal 2480x3508)'
+nw = NAAM.split()
+knip = len(nw) - 1                  # achternaam op regel 2, tussenvoegsels (kleine letter) gaan mee
+while knip > 1 and nw[knip - 1].islower():
     knip -= 1
-h1 = ' '.join(naamregels[:knip]) + '<br>' + ' '.join(naamregels[knip:]) if len(naamregels) > 1 else NAAM
-parts.append(f"""
-<section class="cover" style="background-image:url({COVER_BG})">
-<div class="clogo"><img src="{LOGO}" alt="SZINN"><div class="cl">szinn.ai</div></div><div class="vl"></div>
-<div class="cpanel"><div class="k">Alignment Blueprint</div>
-<h1>{h1}</h1>
-<div class="rw">Remember who you are</div>
-<div class="meta"><b>{F['geboortedatum']} · {F['geboortetijd']} · {e(F['geboorteplaats'])}</b><br>
-{nm('Zon')} {PL['Zon']['teken']} {PL['Zon']['graad']} · {nm('Maan')} {PL['Maan']['teken']} {PL['Maan']['graad']} · Ascendant {ASC['teken']} {ASC['graad']}<br>
-{t('Levenspad')} {F['levenspad']} · {t('Geboortedag')} {F['geboortedag']} · {t('Persoonlijk Jaar')} {F['pj']} ({F['pj_jaar']})</div>
-<div class="fac">{t('Gefaciliteerd door')} Elly Elizabeth Korving · SZINN · szinn.ai · {MAAND_JAAR}</div>
-</div></section>""")
+naam_h = ' '.join(nw[:knip]) + '<br>' + ' '.join(nw[knip:]) if len(nw) > 1 else NAAM
+regel1 = f"{F['geboortedatum']} · {X['tijd_onbekend']}" if ONB else f"{F['geboortedatum']} · {F['geboortetijd']} · {e(F['geboorteplaats'])}"
+regel2 = f"{X['zon_in']} {PL['Zon']['teken']} · {X['maan_in']} {MAAN_TEKEN}" + ('' if ONB else f" · {X['asc_in']} {ASC['teken']}")
+regel3 = f"{KOP['levenspad']} {F['levenspad']} · {KOP['geboortedag']} {F['geboortedag']} · {KOP['persoonlijk_jaar']} {F['pj']} ({F['pj_jaar']})"
+add(f"""<section class="cover" style="background-image:url('{COVER_BG}')">
+{'<div class="travel-label"><span>TRAVEL EDITION</span></div>' if TRAVEL else ''}
+<div class="ck">{KOP['cover_boven']}</div><div class="cn">{naam_h}</div><div class="rw">{KOP['cover_onder']}</div><div class="cl"></div>
+<div class="cm"><b>{regel1}</b><br>{regel2}<br>{regel3}</div><div class="cd">{F['oplevering']}</div></section>""")
 
-parts.append(quotepage(IMG['voor'], t('Voor {naam}', naam=VOORNAAM), f"{e(C['voor'])} <b>{t('Dit ben jij.')}</b> {t('Deze Blueprint is je spiegel daarbij.')}"))
+# ---------- 2 · [B] welkomstbrief (§10.4) ----------
+titel = BRIEF_TITEL.replace('. ', '.<br>', 1)
+add(f"""<section class="brief bk"><div class="bk-top"><img src="{LOGO}" alt="SZINN"><div class="bl">{BRIEF_LOGO}</div><div class="bt">{BRIEF_TAGLINE}</div></div>
+<div class="bk-body"><h1>{titel}</h1><p class="ba">{BRIEF_AANHEF.format(roepnaam=R)}</p>{BRIEF_OPENING}{BRIEF_ALINEAS}<p class="bn">{BRIEF_PERSOONLIJK.format(roepnaam=R)}</p>{BRIEF_AFSLUITING}</div>
+<div class="bk-bot"><hr><p class="bs">{BRIEF_SLOT}</p><div class="bl">{BRIEF_LOGO}</div><div class="bt">{BRIEF_TAGLINE}</div></div></section>""", boek_alleen=True)
 
-toc_rows = [
- ('part','Voordat je begint'),('·','Leeswijzer'),('01','Visie &amp; Missie'),
- ('part','Deel I · Herkenning · Wie ben ik?'),('·','De elementen: het recept'),('·','Karakter: wie je bent in balans'),('·','Valkuilen: uit balans'),('·','Talenten: wat je meebrengt'),('02','Introductie'),
- ('part','Deel II · Helderheid · Wat wil ik? Waar komt het vandaan?'),('04','Astrologie'),('05','Noord- &amp; Zuidknoop'),('06','Numerologie'),('07','Kabbalah / Tikkun'),('08','Sacred Geometry · De Mandala'),('09','Overzicht &amp; Samenvatting'),
- ('part','Deel III · Integratie · Waar ga ik heen? Hoe leef ik dit?'),('03','Leven vanuit flow'),('10','Reflectievragen'),('11','Werken met de energie'),('12','Integratie'),
- ('sub','Schaduwkanten + ankers'),('sub','De zes gaven'),('sub','Daily Practices (7)'),('sub','AI-prompts (6)'),('sub','Persoonlijke kalender · 6 maanden'),('·','Inner Permissions'),('13','Verdieping'),
-]
-toc = f'<section class="sec"><div class="kicker">{t("Inhoud")}</div><h1>{t("Wat je in dit document vindt")}</h1><table class="toc">'
-for n, lab in toc_rows:
-    lab = t(lab)
-    if n == 'part': toc += f'<tr><td class="part" colspan="2">{lab}</td></tr>'
-    elif n == 'sub': toc += f'<tr><td class="n"></td><td class="subi">{lab}</td></tr>'
-    else: toc += f'<tr><td class="n">{n}</td><td>{lab}</td></tr>'
-parts.append(toc + '</table></section>')
+# ---------- 3 · Voor [Roepnaam] ----------
+add(quotepage(IMG['voor'], KOP['voor'].format(roepnaam=R), f"{e(C['voor'])} <b>{VOOR_SLOT_2}</b>"))
 
-parts.append(sec(t('Voordat je begint'), t('Lees deze Blueprint als een spiegel'), None, LEESWIJZER))
+# ---------- 4 · inhoudsopgave (§7.4): ankers in dezelfde volgorde als INHOUD ----------
+ANKERS = ['', 'lw', 's01', 'd1', 'ka', 'va', 'ta', 'el', 's02', 'd2', 's03', 's04', 's05', 's06', 's07', 's08', 'd3', 's09', 's10', 's11',
+          's12', 'gav', 'dp', 'ai', 'kal', 'sch', 'ip', 's13', 'd30', 'bij', 'refl']
+assert len(ANKERS) == len(INHOUD), 'INHOUD en ANKERS lopen niet gelijk'
+toc = f'<section class="sec"><div class="kicker">{KOP["inhoud_kicker"]}</div><h1>{KOP["inhoud_titel"]}</h1><table class="toc">'
+for (nr, lab, soort), a in zip(INHOUD, ANKERS):
+    if soort == 'boek' and not BOEK:
+        continue
+    pg = f'<td class="pg"><a href="#{a}"></a></td>' if a else '<td class="pg"></td>'
+    if soort in ('kop', 'deel'):
+        toc += f'<tr><td class="part" colspan="2">{lab}</td>{pg}</tr>'
+    elif soort == 'sub':
+        toc += f'<tr><td class="n"></td><td class="subi">{lab}</td>{pg}</tr>'
+    else:
+        toc += f'<tr><td class="n">{nr}</td><td>{lab}</td>{pg}</tr>'
+add(toc + '</table></section>')
 
-parts.append(sec(t('01 — Visie &amp; Missie'), t('Jij bent <em>de blauwdruk.</em>'), None, VISIE_01 + KAARTJES_01))
+# ---------- 5 · Leeswijzer en 01 Visie & Missie ----------
+add(sec(KOP['leeswijzer_kicker'], KOP['leeswijzer_titel'], None, LEESWIJZER, id='lw'))
+add(sec(KOP['visie_kicker'], KOP['visie_titel'], None, VISIE_01 + KAARTJES_01, id='s01'))
 
-parts.append(full(IMG['deel1'], t('Deel I · Wie ben ik?'), t('Herkenning'),
- t('Het moment dat je een patroon ziet, niet als iets wat je overkomt maar als iets wat je draait. Dit deel begint bij de vier elementen en bij wie jij bent als je gewoon jezelf bent: in balans, uit balans, en wat je meebrengt. Daarna volgt de persoonlijke introductie. Alles wat hier staat is een spiegel, geen oordeel. Wat resoneert, neem je mee. Wat niet klopt, laat je los.')))
+# ---------- 6 · Deel I · Herkenning ----------
+add(full(IMG['deel1'], KOP['deel1_kicker'], KOP['deel1_titel'], DEEL1_TEKST, e(C['deel1_quote']), id='d1'))
 
-# ---------- Herkenning · elementen ----------
-def elcard(name, tag, pct, who, text):
-    return (f'<div class="cardhead"><h3>{name}</h3><span class="lab">{tag}</span></div><div class="bar"><i style="width:{pct}%"></i></div>'
-            f'<p class="small">{who}</p><p>{text}</p>')
+
+def stukken(lijst, soort, kolommen=True):
+    s = [f'<div class="stuk" data-n="{soort}">{h3(e(x["titel"]), e(x["label"]))}<p>{e(x["tekst"])}</p></div>' for x in lijst]
+    if not kolommen:
+        return ''.join(s)
+    return f'<div class="grid cols"><div>{"".join(s[:3])}</div><div>{"".join(s[3:])}</div></div>'
+
+
+add(sec(KOP['karakter_kicker'], KOP['karakter_titel'], KARAKTER_LEAD, stukken(C['karakter'], 'karakter'), id='ka'))
+add(sec(KOP['valkuilen_kicker'], KOP['valkuilen_titel'], VALKUILEN_LEAD,
+        stukken(C['valkuilen'], 'valkuil', kolommen=False) + pull(e(C['valkuilen_pull']), KOP['valkuilen_pull']), id='va'))
+talenten = [dict(x) for x in C['talenten']]
+talenten[-1]['titel'] = KOP['talent_laatste']
+add(sec(KOP['talenten_kicker'], KOP['talenten_titel'], e(C['talenten_intro']), stukken(talenten, 'talent'), id='ta'))
+
 EC = C['elementen']
 ektekst = {k['element']: k for k in EC['kaarten']}
-parts.append(sec(t('Herkenning · De elementen'), t('Het recept: ') + e(EC['titel']),
- F['el_lead'] + ' ' + e(EC['lead_slot']),
- cards([elcard(nm(k['element']).capitalize(), e(ektekst[k['element']]['tag']), k['pct'], k['wie'], e(ektekst[k['element']]['tekst'])) for k in F['el_kaarten']])
- + f'<h2>{t("Wat de verdeling zegt")}</h2>' + ps(EC['verdeling'])
- + pull(e(EC['pull']), t('De kern van je elementen'))))
+ekaarten = ''.join(
+    f'<div class="card" data-n="element"><div class="cardhead"><h3>{EL_NAAM[k["element"]]}</h3><span class="lab">{e(ektekst[k["element"]]["tag"])}</span></div>'
+    f'<div class="bar"><i style="width:{k["pct"]}%"></i></div><p class="small">{k["wie_v7"]}</p><p>{e(ektekst[k["element"]]["tekst"])}</p></div>'
+    for k in F['el_kaarten'])
+add(sec(KOP['elementen_kicker'], KOP['elementen_titel'] + e(EC['titel']), F['el_lead_v7'],
+        f'<div class="grid eq c2">{ekaarten}</div><h2>{KOP["elementen_verdeling"]}</h2>' + ps(EC['verdeling']) + pull(e(EC['pull']), KOP['elementen_pull']), id='el'))
+add(quotepage(IMG['herk'], KOP['herkenning_quote'], e(C['herkenning_quote'])))
+add(sec(KOP['intro_kicker'], KOP['intro_titel'], None, INTRO_02 + ps(C['introductie']) + NOTE_02, id='s02'))
+add(schrijfpaginas(KOP['refl_deel1_kicker'], REFLECTIONS_VRAAG_DEEL1), boek_alleen=True)
 
-def stukken(lijst):
-    return [h3(e(x['titel']), e(x['plaatsing'])) + f"<p>{e(x['tekst'])}</p>" for x in lijst]
+# ---------- 7 · Deel II · Helderheid ----------
+add(full(IMG['deel2'], KOP['deel2_kicker'], KOP['deel2_titel'], DEEL2_TEKST, e(C['deel2_quote']), id='d2'))
 
-k6 = stukken(C['karakter'])
-parts.append(sec(t('Herkenning · Karakter'), t('Wie je bent als je in balans bent'),
- t('Deze lezing werkt met drie lagen: wie je bent als je in balans bent, wat er gebeurt als je uit balans raakt, en wat je meebrengt dat de wereld nodig heeft. Dit is de eerste laag.'),
- cards([''.join(k6[:3]), ''.join(k6[3:])], cls='plain')))
+# 03 Astrologie
+noot = str(F.get('geboortetijdnoot_v7') or '').strip()
+if ONB:
+    tech = ASTRO_TECH_ONBEKEND.format(datum=F['geboortedatum'], tz_naam=X['regio'] if AMS else X['lokaal'], ut=F.get('ut_tijd', ''))
+else:
+    tech = ASTRO_TECH.format(datum=F['geboortedatum'], tijd=F['geboortetijd'], plaats=e(F['geboorteplaats']), tz=tz_tekst(), noot=ASTRO_TECH_NOOT if noot else '')
+kop = KOP['tabel_kop_onbekend'] if ONB else KOP['tabel_kop']
+rijen = []
+for n in TIEN + ['Noordknoop', 'Chiron']:
+    p = PL[n]
+    pos = (MAAN_TEKEN if (ONB and n == 'Maan') else p['txt']) + (f' {KOP["tabel_rx"]}' if p['rx'] and n != 'Noordknoop' else '')
+    rijen.append([f'{gl(n)} {nm(n)}', pos] + ([] if ONB else [str(p['huis'])]) + [e(C['planeten'][n])])
+if not ONB:
+    rijen += [[KOP['tabel_ac'], f"{ASC['teken']} {ASC['graad']}", '—', e(C['planeten']['Ascendant'])],
+              [KOP['tabel_mc'], f"{MC['teken']} {MC['graad']}", '—', e(C['planeten']['Midhemel'])]]
+breedte = ('15%', '22%', '52%') if ONB else ('15%', '20.5%', '7.5%', '57%')
+ptab = ('<div class="ptabw"><table class="ptab"><colgroup>' + ''.join(f'<col style="width:{b}">' for b in breedte) + '</colgroup><thead><tr>'
+        + ''.join(f'<th>{k}</th>' for k in kop) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rijen)
+        + '</tbody></table>' + (TABEL_NOOT_ONBEKEND if ONB else TABEL_NOOT) + '</div>')
+noot_html = ''
+if noot:
+    noot_html = f'<p class="small"><b>{KOP["geboortetijdnoot"]}:</b> {e(noot)}' + (f' {GEBOORTETIJDNOOT_SLOT_ONBEKEND}' if ONB else '') + '</p>'
+pkaarten = cards([f'<div class="lab">{e(x["label"])}</div>{h3(e(x["titel"]))}<p>{e(x["tekst"])}</p>' for x in C['patroonkaarten']], eq=True)
+add(sec(KOP['astro_kicker'], KOP['astro_titel'].format(naam=NAAM), tech,
+        ASTRO_INTRO + (TIJD_ONBEKEND_ZIN if ONB else f'<h2>{KOP["huizen_kop"]}</h2>' + HUIZEN) + ASPECT_INTRO + ptab
+        + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(C['opvalt']) + noot_html + pkaarten, id='s03'))
 
-parts.append(sec(t('Herkenning · Valkuilen'), t('Wat er gebeurt als je uit balans raakt'),
- t('Hier wordt het direct, maar nooit hard. Een valkuil is een talent dat te lang aan heeft gestaan.'),
- ''.join(stukken(C['valkuilen'])) + pull(e(C['valkuilen_pull']), t('De kern van je valkuilen'))))
-
-talenten = [dict(x) for x in C['talenten']]
-talenten[5].update(titel=t('Je gave is je richting'), plaatsing=t('Noordknoop in {teken}, huis {huis}', teken=NK['teken'], huis=NK['huis']))
-t6 = stukken(talenten)
-parts.append(sec(t('Herkenning · Talenten'), t('Wat je meebrengt dat de wereld nodig heeft'),
- t('Hier eindigt elke goede lezing, omdat je ziel dit niet voor niets heeft gekozen.'),
- cards([''.join(t6[:3]), ''.join(t6[3:])], cls='plain')))
-
-parts.append(quotepage(IMG['herk'], t('Herkenning'), e(C['herkenning_quote'])))
-
-INTRO_02 = t('INTRO_02') if LANG == 'en' else """
-<p>Dit SZINN Alignment Blueprint is geen waarheid. Het is een spiegel, een reflectie. Wat resoneert, neem het mee. Wat niet klopt, laat het los. Beschouw niets hier als absolute waarheid. Ga zelf op onderzoek. Jij bent altijd de enige expert op jouzelf.</p>
-<p>De meeste mensen leren zichzelf kennen via hoe anderen hen zien. Via hun rol in een familie, een baan, een vriendschap. Via wat er van hen verwacht wordt. SZINN gaat ervan uit dat er een dieper zelf is, niet gevormd door omstandigheden maar simpelweg aanwezig. En dat dat diepere zelf een handtekening heeft, zichtbaar in de momenten en patronen van je leven, als je weet waar je moet kijken.</p>
-"""
-NOTE_02 = t('NOTE_02') if LANG == 'en' else """
-<div class="note"><p>Lees deze sectie niet als een oordeel. Lees haar als een uitnodiging om met iets meer nieuwsgierigheid dan gewoonlijk naar jezelf te kijken. Wat resoneert, neem het mee. Wat niet klopt, laat het los.</p></div>
-"""
-parts.append(sec(t('02 — Introductie'), t('Een nieuw paradigma van zelfherkenning.'), None, INTRO_02 + ps(C['introductie']) + NOTE_02))
-
-parts.append(full(IMG['deel2'], t('Deel II · Wat wil ik? Waar komt het vandaan?'), t('Helderheid'),
- t('Niet de helderheid van alle antwoorden weten, maar de helderheid van weten wie je bent. Hier staat de techniek: je geboortekaart met de berekeningen, je knopen, je getallen, je zielstaak en je mandala. Alles wat je in deel I hebt herkend, komt hier vandaan. Lees het niet in één keer. Eén sectie tegelijk is genoeg.')))
-
-# ---------- 04 Astrologie ----------
-planet_rows = []
-for n in ['Zon', 'Maan', 'Mercurius', 'Venus', 'Mars', 'Jupiter', 'Saturnus', 'Uranus', 'Neptunus', 'Pluto', 'Noordknoop', 'Chiron']:
-    p = PL[n]; rx = ' Rx' if p['rx'] and n != 'Noordknoop' else ''
-    planet_rows.append((f'{GLYPH[n]}{V} {nm(n)}{rx}', p['txt'], str(p['huis']),
-                        t('{teken} in huis {huis}', teken=p['teken'], huis=p['huis']) + (t(', retrograde') if rx else '') + f" · {e(C['planeten'][n])}"))
-planet_rows += [(t('AC Ascendant'), f"{ASC['teken']} {ASC['graad']}", '—', e(C['planeten']['Ascendant'])),
-                (t('MC Midhemel'), f"{MC['teken']} {MC['graad']}", '—', e(C['planeten']['Midhemel']))]
-ptab = f'<table><tr><th>{t("Planeet")}</th><th>{t("Positie")}</th><th>{t("Huis")}</th><th>{t("Kwaliteit")}</th></tr>' + ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in planet_rows) + '</table>'
-tz_txt = f"UTC{'+' if F['tz'] >= 0 else ''}{F['tz']:g}"
-noot = f'<p class="small">{t("Geboortetijdnoot: ")}{e(C["geboortetijdnoot"])}</p>' if str(C.get('geboortetijdnoot') or '').strip() else ''
-parts.append(sec(t('04 — Astrologie'), t('De <em>geboortekaart</em> van {naam}', naam=NAAM),
- t('Placidus huizensysteem · Swiss Ephemeris · Ware knoop · Berekend vanuit {datum}, {tijd}, {plaats} ({tz}) · Boogminuten afgekapt', datum=F['geboortedatum'], tijd=F['geboortetijd'], plaats=e(F['geboorteplaats']), tz=tz_txt),
- ASTRO_INTRO + f'<h2>{t("De twaalf huizen")}</h2>' + HUIZEN + ptab
- + f'<h2>{t("Opvallende patronen in jouw kaart")}</h2>' + ps(C['patronen']) + noot
- + cards([f"<div class=\"lab\">{e(x['label'])}</div>{h3(e(x['titel']))}<p>{e(x['tekst'])}</p>" for x in C['patroonkaarten']])))
-
-# ---------- 05 Knopen ----------
+# 04 Noord- & Zuidknoop
 CHI = PL['Chiron']
-parts.append(sec(t('05 — Noord- &amp; Zuidknoop'), t('Van <em>{zk}</em> naar {nk}', zk=ZK['teken'], nk=NK['teken']), None, KNOPEN_INTRO + ps(C['knopen'])
- + cards([f"<div class=\"lab\">{t('Zuidknoop · oorsprong')}</div>{h3(ZK['teken'] + t(' · Huis ') + str(ZK['huis']))}<p>{e(C['zuidknoop_kaart'])}</p>",
-          f"<div class=\"lab\">{t('Noordknoop · groeirichting')}</div>{h3(NK['teken'] + t(' · Huis ') + str(NK['huis']))}<p>{e(C['noordknoop_kaart'])}</p>"])
- + f"<h2>{t('Chiron in {teken} in huis {huis}', teken=CHI['teken'], huis=CHI['huis'])}</h2><p>{e(C['chiron'])}</p>"))
+add(sec(KOP['knopen_kicker'], KOP['knopen_titel'].format(zk=ZK['teken'], nk=NK['teken']), None, KNOPEN_INTRO + ps(C['knopen'])
+        + cards([f'<div class="lab">{KOP["zk_lab"]}</div>{h3(e(C["zuidknoop_label"]))}<p>{e(C["zuidknoop_kaart"])}</p>',
+                 f'<div class="lab">{KOP["nk_lab"]}</div>{h3(e(C["noordknoop_label"]))}<p>{e(C["noordknoop_kaart"])}</p>'], eq=True)
+        + f'<h2>{KOP["chiron_kop"].format(teken=CHI["teken"])}</h2><p>{CHIRON_INTRO} {e(C["chiron"])}</p>', id='s04'))
 
-parts.append(full(IMG['getallen'], t('Deel II · Helderheid'), '', t('Getallen liegen niet. Ze spiegelen.')))
+# tussenbeeld getallen
+add(quotepage(IMG['getallen'], KOP['getallen_kicker'], f'{GETALLEN_QUOTE}</p><p class="gz">{e(C["getal_quote"])}'))
 
-# ---------- 06 Numerologie ----------
-N = C['num']; NG = F['naamgetallen']; G = F['groei']
+# 05 Numerologie
+N, NG, G = C['num'], F['naamgetallen'], F['groei']
 kern = cards([
- f"<div class=\"lab\">{t('Levenspad')}</div><div class=\"num\">{F['levenspad']}</div><p class=\"small\">{F['lp_stappen']}</p>",
- f"<div class=\"lab\">{t('Persoonlijk Jaar {jaar}', jaar=F['pj_jaar'])}</div><div class=\"num\">{F['pj']}</div><p class=\"small\">{F['pj_stappen']}</p>",
- f"<div class=\"lab\">{t('Geboortedag')}</div><div class=\"num\">{F['geboortedag']}</div><p class=\"small\">{F['gd_stappen']}</p>",
- f"<div class=\"lab\">{t('Persoonlijk Jaar {jaar}', jaar=F['pj2_jaar'])}</div><div class=\"num\">{F['pj2']}</div><p class=\"small\">{F['pj2_stappen']}</p>"])
-OT = F['ondertoon']
-ONDERTOON = (f"<p class=\"gold\" style=\"font-family:'Cormorant Garamond';font-style:italic;font-size:13pt\">"
-             + t('Onder je {lp} klinkt een {getal}. Wie alle cijfers van je geboortedatum in één keer optelt ({som}), vindt het meestergetal van {naam}: {tekst}, als ondertoon onder je Levenspad.',
-                 lp=F['levenspad'], getal=OT['getal'], som=OT['som'], naam=OT['naam'], tekst=e(N['ondertoon'])) + '</p>') if OT else ''
-naam = cards([f"<div class=\"lab\">{t(lab)}</div><div class=\"num\">{NG[w]['getal']}</div><p class=\"small\">{(t('Klinkers · ') if w == 'zielenurge' else t('Medeklinkers · ') if w == 'persoonlijkheid' else '') + NG[w]['stappen']}</p><p>{e(N[w])}</p>"
-              for w, lab in (('uitdrukking', 'Uitdrukking'), ('zielenurge', 'Zielenurge'), ('persoonlijkheid', 'Persoonlijkheid'))], 3)
-KL = {'geboortedag': t('Geboortedag'), 'levenspad': t('Levenspad'), 'uitdrukking': t('Uitdrukking'), 'zielenurge': t('Zielenurge'), 'persoonlijkheid': t('Persoonlijkheid')}
-ret_kop = t(' en ').join(f"{v}{t(' · in je ')}{KL[k]}" for k, v in G['returning'].items()) or t('Geen')
-voor_stap = ' · '.join(f"{KL[k]} {v}" for k, v in G['samengesteld'].items())
-voor_stap = voor_stap[0].lower() + voor_stap[1:]
-key = ' en '.join(map(str, G['keynote']))
-GROEI = GROEI_INTRO + f'<h2>{t("Wat dit voor jou betekent")}</h2>' + cards([
- f'<div class="lab">{t("Returning numbers")}</div>' + h3(ret_kop) + f"<p>{e(N['returning'])}</p><p class=\"small\">{t('Vóór de laatste stap: ')}{voor_stap}.</p>",
- f'<div class="lab">{t("Jouw keynote")}</div>' + h3(f"{key} · {e(N['keynote_woord'])}") + f"<p>{e(N['keynote'])}</p>",
- f'<div class="lab">{t("Untrained muscles")}</div>' + h3(' · '.join(map(str, G['missing'])) or t('Geen')) + f"<p>{e(N['untrained'])}</p>"], 3) + f"<p>{e(N['groei_samen'])}</p>"
-parts.append(sec(t('06 — Numerologie'), t('De <em>getallen</em> van {naam}', naam=NAAM),
- t('Pythagorisch systeem · Berekend vanuit {datum} en de geboortenaam {naam} · Meestergetallen niet gereduceerd', datum=F['geboortedatum'], naam=e(F['geboortenaam'])),
- NUM_INTRO + NUMCARDS + NUM_MEESTER + kern + ONDERTOON + f'<h2>{t("De drie naamgetallen")}</h2>' + naam + GROEI
- + f"<h2>{t('Levenspad {lp} · {titel}', lp=F['levenspad'], titel=LP_NAAM[F['levenspad']])}</h2>" + ps(N['lp'])
- + f"<h2>{t('Persoonlijk Jaar {pj} ({jaar}) en {kop}', pj=F['pj'], jaar=F['pj_jaar'], kop=e(N['pj_kop']))}</h2>" + ps(N['pj'])
- + f"<div class=\"note t\"><div class=\"lab\">{t('De cyclus van dit half jaar')}</div><h3>{e(N['cyclus_titel'])}</h3><p>{e(N['cyclus'])}</p></div>"))
+    f'<div class="lab">{KOP["levenspad"]}</div><div class="num">{F["levenspad"]}</div><p class="small">{F["lp_stappen"]}</p>',
+    f'<div class="lab">{KOP["persoonlijk_jaar"]} {F["pj_jaar"]}</div><div class="num">{F["pj"]}</div><p class="small">{F["pj_stappen"]}</p>',
+    f'<div class="lab">{KOP["geboortedag"]}</div><div class="num">{F["geboortedag"]}</div><p class="small">{F["gd_stappen"]}</p>',
+    f'<div class="lab">{KOP["persoonlijk_jaar"]} {F["pj2_jaar"]}</div><div class="num">{F["pj2"]}</div><p class="small">{F["pj2_stappen"]}</p>'], eq=True)
+cijfers = f"{F['dag']:02d}{F['maand']:02d}{F['jaar']}"
+lp_controle = f'<p class="small">{LP_CONTROLE.format(datum=f"{F["dag"]:02d}-{F["maand"]:02d}-{F["jaar"]}", som=sum(map(int, cijfers)), lp=F["levenspad"])}</p>'
+OT = F.get('ondertoon')
+ondertoon = f'<p class="small">{X["ondertoon"].format(lp=F["levenspad"], getal=OT["getal"], som=OT["som"], naam=OT["naam"])}</p>' if OT else ''
+from szinn_numerologie import normaliseer, som as lettersom, naamdelen  # noqa: E402
+totaal = lettersom(normaliseer(''.join(naamdelen(F['geboortenaam']))))
+ncards = cards([f'<div class="lab">{KOP[w]}</div><div class="num">{NG[w]["getal"]}</div><p class="small">'
+                + (f'{KOP["klinkers"]} · ' if w == 'zielenurge' else f'{KOP["medeklinkers"]} · ' if w == 'persoonlijkheid' else '')
+                + f'{NG[w]["stappen"]}</p><p>{KOP[w + "_zin"]} {e(N[w])}</p>' for w in ('uitdrukking', 'zielenurge', 'persoonlijkheid')], 3)
+KL = {k: KOP[k] for k in ('geboortedag', 'levenspad', 'uitdrukking', 'zielenurge', 'persoonlijkheid')}
+ret_kop = X['en'].join(str(v) for v in G['returning'].values()) or X['geen']
+voor_stap = ' · '.join(f'{KL[k]} {v}' for k, v in G['samengesteld'].items())
+key = X['en'].join(map(str, G['keynote']))
+key_naam = X['en'].join(LP_NAAM[k].lower() for k in G['keynote'] if k in LP_NAAM)
+gcards = cards([
+    f'<div class="lab">{KOP["groei_returning"]}</div>{h3(ret_kop)}<p>{e(N["returning"])}</p><p class="small">{KOP["groei_voor_laatste"]} {voor_stap}.</p>',
+    f'<div class="lab">{KOP["groei_keynote"]}</div>{h3(f"{key} · {key_naam}")}<p>{e(N["keynote"])}</p>',
+    f'<div class="lab">{KOP["groei_untrained"]}</div>{h3(X["en"].join(map(str, G["missing"])) + " · " + e(N["untrained_kop"]) if G["missing"] else X["geen"])}<p>{e(N["untrained"])}</p>'], 3)
+add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(datum=F['geboortedatum'], geboortenaam=e(F['geboortenaam'])),
+        NUM_INTRO + NUMCARDS + NUM_MEESTER + kern + lp_controle + ondertoon
+        + f'<h2>{KOP["naamgetallen_kop"]}</h2><p>{NAAM_REKEN.format(geboortenaam=e(F["geboortenaam"]), totaal=totaal)}</p>' + ncards
+        + GROEI_INTRO + f'<h2>{KOP["groei_kop"]}</h2>' + gcards + f'<p>{e(N["samengevat"])}</p>'
+        + f'<h2>{KOP["levenspad_kop"].format(n=F["levenspad"], titel=F.get("lp_titel") or LP_NAAM[F["levenspad"]])}</h2>' + ps(N['lp'])
+        + f'<h2>{X["jaren"].format(pj=F["pj"], j1=F["pj_jaar"], pj2=F["pj2"], j2=F["pj2_jaar"])}</h2>' + ps(N['pj'])
+        + f'<div class="note t"><div class="lab">{KOP["cyclus_lab"]}</div><h3>{e(N["cyclus_titel"])}</h3><p>{e(N["cyclus"])}</p></div>', id='s05'))
 
-# ---------- 07 Tikkun ----------
-tk = ''.join(f"<div class=\"note t\"><div class=\"lab\">{lab}</div><h3>{e(x['titel'])}</h3><p>{e(x['tekst'])}</p></div>"
-             for lab, x in zip((t('Kernthema'), t('Herhalingspatroon'), t('Groei'), t('Zielstaak')), C['tikkun']))
-parts.append(sec(t('07 — Kabbalah &amp; Tikkun'), t('De <em>zielstaak</em> van {naam}', naam=NAAM), None, TIKKUN_INTRO + tk
- + f"<h2>{t('Retrograde planeten: innerlijke verwerking')}</h2><p>{e(C['retrograde'])}</p>"))
+# 06 Kabbalah & Tikkun
+tk = ''.join(f'<div class="note t"><div class="lab">{lab}</div><h3>{e(x["titel"])}</h3><p>{e(x["tekst"])}</p></div>'
+             for lab, x in zip(KOP['tikkun_labels'], C['tikkun']))
+add(sec(KOP['tikkun_kicker'], KOP['tikkun_titel'].format(naam=NAAM), None, TIKKUN_INTRO_ZONDER_INTAKE + tk
+        + f'<h2>{KOP["retro_kop"]}</h2><p>{e(C["retrograde"])}</p>', id='s06'))
 
-# ---------- 08 Mandala ----------
+# 07 Sacred Geometry · De Mandala (§4.4)
 mandala.ch = CH
-mandala.ch['pos']['Noordknoop']['rx'] = False
-mandala.pos = CH['pos']; mandala.cusps = CH['cusps']; mandala.ASC = CH['asc']; mandala.MC = CH['mc']; mandala.SN = CH['sn']
-svg_print, coords = mandala.build(animate=False)
-leg = [(f'{GLYPH[n]}{V} {nm(n)}', f"{PL[n]['graad']} {PL[n]['teken']}" + (' Rx' if PL[n]['rx'] and n != 'Noordknoop' else ''))
-       for n in ['Zon', 'Maan', 'Mercurius', 'Venus', 'Mars', 'Jupiter', 'Saturnus', 'Uranus', 'Neptunus', 'Pluto', 'Noordknoop']]
-leg += [(f'☋{V} {nm("Zuidknoop")}', f"{ZK['graad']} {ZK['teken']}"), (f'⚷{V} Chiron', f"{CHI['graad']} {CHI['teken']}" + (' Rx' if CHI['rx'] else '')),
-        ('AC', f"{ASC['graad']} {ASC['teken']}"), ('MC', f"{MC['graad']} {MC['teken']}")]
-legend = ' '.join(f'<span><b>{a}</b> {b}</span>' for a, b in leg)
-parts.append(sec(t('08 — Sacred Geometry'), t('De <em>Mandala</em> van {naam}', naam=NAAM),
- t('Jouw volledige geboortekaart, gegenereerd vanuit jouw exacte geboortedata, met de planeten op hun precieze ecliptische graden. In het hart staat de Merkaba op de knopen-as: het gouden punt reikt naar jouw Noordknoop in {nk} ({nkg}), het amethist naar jouw Zuidknoop in {zk}.', nk=NK['teken'], nkg=NK['graad'], zk=ZK['teken']),
- f'<div class="mand">{svg_print}</div><div class="legend">{legend}</div>'
- f'<p class="small" style="text-align:center;margin-top:8pt">{t("Ascendant links, tekens tegen de klok in · Flower of Life en Metatron\'s Cube in de binnencirkel · Merkaba op de ware knoop")}</p>'))
-parts.append(sec(t('08 — Sacred Geometry'), t('Een <em>frequentie</em> om te herkennen'), None, MANDALA_P2))
+CH['pos']['Noordknoop']['rx'] = False
+mandala.pos, mandala.cusps, mandala.MC, mandala.SN = CH['pos'], CH['cusps'], CH['mc'], CH['sn']
+mandala.ASC = 0.0 if ONB else CH['asc']      # zonder geboortetijd: Ram links
+svg, coords = mandala.build(animate=False, aspecten=True, tijd_onbekend=ONB)
+mm_mand = 138 if (ONB and not TRAVEL) else (78 if TRAVEL else 150)
+svg = svg.replace('<svg ', f'<svg style="width:{mm_mand}mm;height:{mm_mand}mm" ', 1)
+leg = [(f'{gl(n)} {nm(n)}', (PL[n]['teken'] if ONB and n == 'Maan' else f"{PL[n]['graad']} {PL[n]['teken']}") + (X['rx'] if PL[n]['rx'] and n != 'Noordknoop' else ''))
+       for n in TIEN + ['Noordknoop']]
+leg += [(f'{gl("Zuidknoop")} {nm("Zuidknoop")}', f"{ZK['graad']} {ZK['teken']}"),
+        (f'{gl("Chiron")} Chiron', f"{CHI['graad']} {CHI['teken']}" + (X['rx'] if CHI['rx'] else ''))]
+if not ONB:
+    leg += [(KOP['tabel_ac'], f"{ASC['graad']} {ASC['teken']}"), (KOP['tabel_mc'], f"{MC['graad']} {MC['teken']}")]
+legend = ''.join(f'<span><b>{a}</b> {b}</span>' for a, b in leg)
+ond = MANDALA_ONDERSCHRIFT_ONBEKEND if ONB else MANDALA_ONDERSCHRIFT
+ond2 = re.sub(r'\b(rood|red)\b', r'<span class="rood">\1</span>', ond[1])
+ond2 = re.sub(r'\b(blauw|blue)\b', r'<span class="blauw">\1</span>', ond2)
+opening = (X['mandala_open_onbekend'] if ONB else X['mandala_open']).format(plaats=e(F['geboorteplaats']), datum=F['geboortedatum'], tijd=F['geboortetijd'])
+add(sec(KOP['mandala_kicker'], KOP['mandala_titel'].format(naam=NAAM),
+        opening + ' ' + (MANDALA_LEAD_ONBEKEND if ONB else MANDALA_LEAD).format(nk=NK['teken'], zk=ZK['teken']),
+        f'<div class="mand">{svg}</div><div class="legend">{legend}</div><p class="mo">{ond[0]}<br>{ond2}</p>', id='s07'))
+add(sec(KOP['mandala_kicker'], KOP['mandala2_titel'], None, MANDALA_P2))
 
-# ---------- 09 Overzicht ----------
+# 08 Overzicht & Samenvatting
 O = C['overzicht']
-def samengesteld(w):
-    c = G['samengesteld'][w]; v = NG[w]['getal']
-    return f'{c}/{v}' if G['returning'].get(w) == c else str(v)
-ov_labels = [
- (t('Elementen'), ' · '.join(f"{nm(k['element'])} {k['aantal']}" for k in F['el_kaarten'])),
- (t('Kernidentiteit'), f"{nm('Zon')} {PL['Zon']['teken']} H{PL['Zon']['huis']}"),
- (t('Emotioneel kompas'), f"{nm('Maan')} {PL['Maan']['teken']} H{PL['Maan']['huis']}"),
- (t('Zielrichting'), f"NN {NK['teken']} H{NK['huis']}"),
- (t('Levensthema'), f"{t('Levenspad')} {F['levenspad']}" + (f" ({OT['getal']})" if OT else '') + f" / PJ {F['pj']}"),
- (t('Naamgetallen'), f"{samengesteld('uitdrukking')} · {samengesteld('zielenurge')} · {samengesteld('persoonlijkheid')} · keynote {key}"),
- (t('Tikkun'), None),
- (t('Schaduwthema'), f"{t('ZN')} {ZK['teken']} H{ZK['huis']}")]
-ovt = '<table>' + ''.join(f'<tr><td class="k">{lab}' + (f'<br><span class="small">{sm}</span>' if sm else '') + f'</td><td>{e(txt)}</td></tr>'
-                          for (lab, sm), txt in zip(ov_labels, O['rijen'])) + '</table>'
-parts.append(sec(t('09 — Overzicht &amp; Samenvatting'), t('{naam} in <em>één zin</em>', naam=NAAM), None,
- f'<div class="note"><p>"{e(O["een_zin"])}"</p></div>' + OVERZICHT_P + ovt))
+NGv = {w: NG[w]['getal'] for w in NG}
+waarden = [
+    ' · '.join(f"{nm(k['element'])} {k['aantal']}" for k in F['el_kaarten']),
+    f"{nm('Zon')} {PL['Zon']['teken']}" + ('' if ONB else f" · Ascendant {ASC['teken']}"),
+    f"{nm('Maan')} {MAAN_TEKEN}",
+    f"{nm('Noordknoop')} {NK['teken']}",
+    f"{KOP['levenspad']} {F['levenspad']} · {KOP['persoonlijk_jaar']} {F['pj']}",
+    f"{NGv['uitdrukking']} · {NGv['zielenurge']} · {NGv['persoonlijkheid']} · {X['grondtoon']} {key}",
+    None, e(O['bijzonder_waarde']), None]
+ovt = '<table class="ovt">' + ''.join(
+    f'<tr><td class="k">{lab}' + (f'<br><span class="small">{w}</span>' if w else '') + f'</td><td>{e(txt)}</td></tr>'
+    for lab, w, txt in zip(KOP['overzicht_labels'], waarden, O['rijen']) if str(txt).strip()) + '</table>'
+add(sec(KOP['overzicht_kicker'], KOP['overzicht_titel'].format(naam=NAAM), None,
+        f'<div class="note"><p>"{e(O["een_zin"])}"</p></div>' + OVERZICHT_P + ovt, id='s08'))
+add(schrijfpaginas(KOP['refl_deel2_kicker'], REFLECTIONS_VRAAG_DEEL2), boek_alleen=True)
 
-parts.append(full(IMG['deel3'], t('Deel III · Waar ga ik heen? Hoe leef ik dit?'), t('Integratie'),
- t('Het sluitstuk en tegelijk het moeilijkste. Kennis is niet genoeg. Hier staat hoe je dit leeft: je flow, je reflectievragen, je ritme, je praktijken, je prompts, je kalender en de toestemming die je jezelf mag geven. Concreet, dagelijks, in jouw eigen tempo.')))
-
-# ---------- 03 Flow ----------
+# ---------- 8 · Deel III · Integratie ----------
+add(full(IMG['deel3'], KOP['deel3_kicker'], KOP['deel3_titel'], DEEL3_TEKST, e(C['deel3_quote']), id='d3'))
 FL = C['flow']
-parts.append(sec(t('03 — Leven vanuit flow'), 'Sin · Sinn · Zin', None, FLOW_INTRO + ps(FL['alineas'])
- + cards([f"<div class=\"lab\">{t(lab)}</div>{h3(e(x['plaatsing']))}<p>{e(x['tekst'])}</p>"
-          for lab, x in zip(('Sin · masculien', 'Sinn · feminien', 'Zin · creatie'), FL['kaarten'])], 3)
- + f'<h2>{t("Vijf reflectievragen over jouw flow")}</h2><ol class="q">' + ''.join(f'<li>{e(q)}</li>' for q in FL['vragen']) + '</ol>'))
+add(sec(KOP['flow_kicker'], KOP['flow_titel'], None, FLOW_INTRO + f'<p>{e(FL["alinea"])}</p>'
+        + cards([f'<div class="lab">{lab}</div>{h3(e(x["plaatsing"]))}<p>{e(x["tekst"])}</p>' for lab, x in zip(KOP['flow_labels'], FL['kaarten'])], 3, eq=True)
+        + f'<h2>{KOP["flow_vragen_kop"]}</h2><ol class="q">' + ''.join(f'<li>{e(q)}</li>' for q in FL['vragen']) + '</ol>', id='s09'))
+add(sec(KOP['refl10_kicker'], KOP['refl10_titel'], None, REFLECT_INTRO
+        + '<ol class="q">' + ''.join(f'<li data-n="reflectie">{e(q)}</li>' for q in C['reflectie']) + '</ol>', id='s10'))
+RT = C['ritme']
+add(sec(KOP['ritme_kicker'], KOP['ritme_titel'], RITME_LEAD, RITME_INTRO + RITME_P2 + f'<p>{e(RT["alinea"])}</p>'
+        + cards([f'<div class="lab">{lab}</div>{h3(e(x["titel"]))}<p>{bron(x["tekst"], x["bron"])}</p>' for lab, x in zip(KOP['ritme_labels'], RT['kaarten'])], 3),
+        id='s11'))
 
-parts.append(sec(t('10 — Reflectievragen'), t('10 journaling-vragen'), None, REFLECT_INTRO
- + '<ol class="q">' + ''.join(f'<li>{e(q)}</li>' for q in C['reflectie']) + '</ol>'))
-
-# ---------- 11 Ritme ----------
-R = C['ritme']
-parts.append(sec(t('11 — Werken met de energie'), t('Jouw <em>ritme</em>'), t('Jouw dagelijkse en seizoensritme op basis van jouw kaart.'), RITME_INTRO + RITME_P2
- + f"<p>{e(R['alinea'])}</p>"
- + cards([f"<div class=\"lab\">{t(lab)}</div>{h3(e(x['titel']))}<p>{e(x['tekst'])}</p>"
-          for lab, x in zip(('Ochtend', 'Werk &amp; focus', 'Lichaam &amp; ritme', 'Hart &amp; verbinding', 'Avond &amp; herstel', 'Seizoen'), R['kaarten'])], 3)))
-
-# ---------- 12 Integratie ----------
+# 12 Integratie
 I = C['integratie']
-gaven = cards([f"<div class=\"lab\">{t('Gave 0')}{i + 1}</div>{h3(t(gn))}<p>{e(tx)}</p>"
-               for i, (gn, tx) in enumerate(zip(('Intuïtie', 'Verbeeldingskracht', 'Geheugen', 'Redeneren', 'Perceptie', 'Wilskracht'), I['gaven']))], 2, cls='plain')
-practs = ''.join(f"<div class=\"avoid\"><div class=\"lab\">{t('Praktijk 0')}{i + 1}</div>{h3(e(x['titel']))}<p>{e(x['tekst'])}</p></div>" for i, x in enumerate(I['praktijken']))
-prom = ''.join(f"<div class=\"prompt\"><span class=\"lab\">{t('Prompt 0')}{i + 1} — {t('Astrologie') if i < 3 else t('Schaduwwerk')} · {e(x['onderwerp'])}</span>{e(x['tekst'])}<button class=\"copy\" data-copy>{t('Kopieer')}</button></div>"
+gaven = cards([f'<div class="lab">{KOP["gave_lab"].format(n=i + 1)}</div>{h3(naam)}<p>{bron(x["tekst"], x["bron"])}</p>'
+               for i, (naam, x) in enumerate(zip(KOP['gaven'], I['gaven']))], 2, cls='plain')
+practs = ''.join(f'<div class="avoid" data-n="praktijk"><div class="lab">{KOP["praktijk_lab"].format(n=i + 1)}</div>{h3(e(x["titel"]))}<p>{bron(x["tekst"], x["bron"])}</p></div>'
+                 for i, x in enumerate(I['praktijken']))
+prom = ''.join(f'<div class="prompt"><span class="lab">{KOP["prompt_lab"].format(n=i + 1, soort=KOP["prompt_astro"] if i < 3 else KOP["prompt_schaduw"], onderwerp=PROMPT_ONDERWERP.get(i + 1) or e(x["onderwerp"]))}</span>{e(x["tekst"])}</div>'
                for i, x in enumerate(I['prompts']))
-KLEUR = ['#B8862B', '#6E7B5A', '#8B5E3C', '#5B6E8A', '#7A4E6B', '#4E7A6E']
-months = []
+maanden = ''
 for i, (m, x) in enumerate(zip(F['maanden'], I['maanden'])):
-    lab = t('Persoonlijke maand {pm}', pm=m['pm']) + (t(' · nieuw Persoonlijk Jaar {pj}', pj=m['pj']) if m['nieuw_pj'] else '')
-    months.append((m['naam'], m['pm'], e(x['titel']), lab, e(x['tekst']), e(x['transits']), KLEUR[i]))
-cal = ''
-for i in range(0, 6, 3):
-    cal += '<div class="cal">' + ''.join(f'<div style="border-top-color:{c}"><div class="lab">{m}</div><div class="num" style="color:{c}">{n}</div><div class="mt">{ti}</div><div class="lab">{l}</div><p>{d}</p><hr><div class="lab">{t("Transits")}</div><p>{tr}</p></div>' for m, n, ti, l, d, tr, c in months[i:i + 3]) + '</div>'
-m0, m5 = F['maanden'][0], F['maanden'][-1]
-pj_zin = t('Je persoonlijke maandgetallen zijn berekend vanuit Persoonlijk Jaar {pj}', pj=m0['pj']) + (t(', en vanaf januari vanuit Persoonlijk Jaar {pj}', pj=m5['pj']) if m5['jaar'] != m0['jaar'] else '') + '.'
-mnd = (lambda m: m['naam'].lower()) if LANG == 'nl' else (lambda m: m['naam'])
-parts.append(sec(t('12 — Integratie'), t('Jouw persoonlijke <em>upgrade-plan</em>'), None,
- f"<div class=\"note t\"><div class=\"lab\">{t('Jouw vier lagen op dit moment')}</div><p>{e(I['lagen'])}</p></div>" + INTEGRATIE_VAST_A
- + f"<h2>{t('Jouw schaduwkanten zijn niet je vijanden')}</h2><p>{e(I['schaduw'])}</p>"
- + ZES_GAVEN + f'<h2>{t("Hoe jouw zes gaven oplichten in je kaart")}</h2>' + gaven
- + f"<h2>{t('De adem als sleutel')}</h2><p>{e(I['adem'])}</p>"
- + INTEGRATIE_VAST_B + f'<h2>{t("Dagelijkse praktijken")}</h2>' + practs + PROMPT_INTRO + prom
- + f"<h2>{t('Persoonlijke kalender · {m0} tot {m5}', m0=mnd(m0), m5=mnd(m5))}</h2>"
- + f"<p>{pj_zin}{t(' Elke maand draagt een eigen kleur van energie, en onder elke maand staan de transits die in die maand precies op jouw kaart vallen. Hoe bewuster je dit ritme volgt, hoe meer je meebeweegt met de stroom van je jaar.')}</p>"
- + KALENDER_HERINNERING + cal))
+    lab = KOP['kalender_maand'].format(n=m['pm']) + (' ' + KOP['kalender_nieuw_jaar'].format(n=m['pj']) if m.get('nieuw_pj') else '') + (f' {X["meester"]}' if m['pm'] in (11, 22) else '')
+    maanden += (f'<div class="mk" data-n="maand" style="border-top-color:{KLEUR[i % 6]}"><div class="ml"><div class="lab">{m["naam"]}</div>'
+                f'<div class="num" style="color:{KLEUR[i % 6]}">{m["pm"]}</div><div class="mt">{e(x["titel"])}</div><div class="lab">{lab}</div><p>{e(x["vraagt"])}</p></div>'
+                f'<div class="mr"><div class="lab">{KOP["kalender_transits"]}</div><p>{e(x["transits"])}</p></div></div>')
+mnd = (lambda m: m['naam'].lower()) if not EN else (lambda m: m['naam'])
+k1, k_rest = KALENDER_INTRO.split('. ', 1)
+kal_intro = ((k1 + '.') if TWEE_JAREN else X['kal_een']).format(roepnaam=R, pj=M0['pj'], pj_volgend=M5['pj']) + ' ' + \
+    k_rest.format(tijd=X['regio'] if AMS else X['lokaal'])
+add(sec(KOP['integratie_kicker'], KOP['integratie_titel'], None,
+        f'<div class="note t"><div class="lab">{KOP["vier_lagen_lab"]}</div><p>{e(I["lagen"])}</p></div>' + INTEGRATIE_VAST_A
+        + f'<div id="gav"></div>' + ZES_GAVEN + f'<h2>{KOP["gaven_kop"]}</h2>' + gaven
+        + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(I["adem"]["tekst"], I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
+        + f'<h2 id="dp">{KOP["praktijken_kop"]}</h2>' + practs + '<div id="ai"></div>' + PROMPT_INTRO + prom
+        + f'<div class="kal" id="kal"><h2>{KOP["kalender_kop"].format(van=mnd(M0), tot=mnd(M5))}</h2><p>{kal_intro}</p><div class="kh">{KALENDER_HERINNERING}</div>{maanden}</div>',
+        id='s12'))
 
-# ---------- Inner Permissions ----------
-ELEM8 = [t(x) for x in ('Vuur', 'Vuur', 'Lucht', 'Lucht', 'Aarde', 'Aarde', 'Water', 'Water')]
-permh = cards([f"<div class=\"lab\">{el}</div>{h3(e(x['tekst']))}<p class=\"small\">{e(x['uitleg'])}</p><div class=\"sig\"><span>{t('Handtekening')}</span><span>{t('Datum')}</span></div>"
-               for el, x in zip(ELEM8, C['permissions'])], 2, cls='perm')
-parts.append(sec(t('Integratie · Inner Permissions'), t('De toestemming die je jezelf mag geven'),
- t('Inner Permissions zijn briefjes waarop staat wat je jezelf mag toestaan, omdat niemand anders die toestemming gaat geven. Lees ze hardop. Onderteken degene die het meest schuurt.'),
- permh + f"<div class=\"note\"><div class=\"lab\">{t('De zin om mee te nemen')}</div><p>{e(C['zin'])}</p></div>"))
+# Schaduwkanten + ankers (§9.1)
+S_ = SCH._t(LANG)
+sch = ''.join(SCH.kaart(i + 1, e(x['titel']), e(x['eruitzien']), e(x['themas']), e(x['kracht']), e(x['anker'])) for i, x in enumerate(C['schaduw']))
+add(sec(S_['kicker'], S_['titel'], S_['lead'], sch + SCH.blok(e(C['patroon'])), id='sch'))
 
-parts.append(quotepage(IMG['integ'], t('Integratie'), e(C['integratie_quote'])))
+# Inner Permissions
+perm = cards([f'<div class="lab">{EL_NAAM[x["element"]]}</div>{h3(e(x["tekst"]))}<p class="small">{e(x["uitleg"])}</p>'
+              f'<div class="sig"><span>{KOP["ip_handtekening"]}</span><span>{KOP["ip_datum"]}</span></div>' for x in C['permissions']], 2, cls='perm')
+add(sec(KOP['ip_kicker'], KOP['ip_titel'], INNER_PERMISSIONS_INTRO,
+        perm + f'<div class="note"><div class="lab">{KOP["ip_zin_lab"]}</div><p>{e(C["zin_mee"])}</p></div>', id='ip'))
+add(quotepage(IMG['integ'], KOP['integratie_quote'], e(C['integratie_quote'])))
 
-# ---------- 13 Verdieping ----------
-PJ_THEMA = {1: 'nieuw begin', 2: 'samenwerking', 3: 'expressie', 4: 'opbouw', 5: 'verandering', 6: 'zorg en thuis',
-            7: 'inkeer', 8: 'oogst', 9: 'loslaten', 11: 'inzicht', 22: 'bouwen', 33: 'dienstbaarheid'}
-slot = [str(a).strip() for a in C['tot_slot'] if str(a).strip()]
-if not slot[-1].endswith('Remember who you are.'):
-    slot[-1] += ' Remember who you are.'
-parts.append(sec(t('13 — Verdieping'), t('Waar ga je <em>vanaf hier</em> naartoe?'), None,
- VERDIEPING_INTRO.replace(t('juist nu je in een jaar van oogst staat'), t('juist nu je in een jaar van {thema} staat', thema=t(PJ_THEMA[F['pj']])))
- + VERDIEPING_OPTIES + VERDIEPING_VIER + f'<h2>{t("Tot slot")}</h2>' + ps(slot) + BRONNEN))
+# 13 Verdieping
+BZ = C['bijzonderheden']
+punten = ''.join(f'<p><b>{e(x["kop"])}</b> {e(x["tekst"])}</p>' for x in BZ['punten'])
+jz = jaarzin(PJ_THEMA[M0['pj']], PJ_THEMA[M5['pj']] if TWEE_JAREN and M5['pj'] != M0['pj'] else None)
+add(sec(KOP['verdieping_kicker'], KOP['verdieping_titel'], None,
+        verdieping_intro(jz) + DERTIG_DAGEN + VERDIEPING_OPTIES + VERDIEPING_VIER
+        + f'<h2>{KOP["bijzonder_kop"]}</h2><p>{e(BZ["intro"])}</p>' + punten + f'<p>{BIJZONDER_SLOT}</p>'
+        + f'<div class="avoid"><h2>{KOP["tot_slot"]}</h2>' + ps(C['tot_slot']) + '</div>' + BRONNEN, id='s13'))
 
-parts.append(SLOT_QUOTE)
-parts.append(f"""<section class="back"><img src="{LOGO}" alt="SZINN"><div class="rq">"Remember who you are."</div>
-SZINN Alignment Blueprint™ · {NAAM} · {F['geboortedatum']} · {e(F['geboorteplaats'])}<br>{t('Gegenereerd')} {MAAND_JAAR} · {t('Gefaciliteerd door')} Elly Elizabeth Korving · SZINN · szinn.ai<br>© {MAAND_JAAR.split()[-1]} Elly Elizabeth Korving · Alterego BV · All rights reserved<br>
-{t('Dit document is persoonlijk en vertrouwelijk. De SZINN-methodologie en de opbouw van dit document zijn beschermd; niets uit dit document mag worden verveelvoudigd zonder de uitdrukkelijke schriftelijke toestemming van Alterego BV.')}</section>""")
+# ---------- 9 · Bijlage (§9.3): legenda alleen met woorden uit de tekst ervoor ----------
+voor_bijlage = re.sub(r'<svg.*?</svg>', '', '\n'.join(parts), flags=re.S)
+zinnen = dict(zip([r['naam'] for r in BIJ.INSPIRATIEBRONNEN if r['naam'] != 'David Emerald'], C['inspiratie']))
+add(sec(BIJ.BIJLAGE_KICKER, BIJ.BIJLAGE_TITEL, None, BIJ.BIJLAGE_INTRO
+        + f'<h2>{BIJ.LEGENDA_KOP}</h2><p>{BIJ.LEGENDA_INTRO}</p><div class="src">{BIJ.legenda(voor_bijlage)}</div>'
+        + f'<h2>{BIJ.INSPIRATIE_KOP}</h2><p class="inl">{BIJ.INSPIRATIE_INTRO}</p><div class="src">{BIJ.inspiratiebronnen({k: e(v) for k, v in zinnen.items()})}</div>'
+        + f'<h2>{BIJ.BIBLIO_KOP}</h2><p class="inl">{BIJ.BIBLIO_INTRO}</p><div class="src bib">{BIJ.bibliografie(ONB)}</div>' + BIJ.BIBLIO_SLOT, id='bij'))
 
-html_print = f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>SZINN Alignment Blueprint · {NAAM}</title><style>{CSS.replace("__FOOT__", FOOT)}</style></head><body>' + '\n'.join(parts) + '</body></html>'
-import unicodedata
-base = 'SZINN_Alignment_Blueprint_' + re.sub(r'[^A-Za-z0-9]+', '_', unicodedata.normalize('NFKD', NAAM).encode('ascii', 'ignore').decode()).strip('_') + '_3delen_v4.9'   # bestandsnaam volgens v4.9 punt 7
-open(base + '_print.html', 'w').write(html_print)
+# ---------- 10 · Tot slot (§9.4) ----------
+add(f'<section class="full" style="background-image:url(\'{IMG["slot"]}\')"><div class="ov q"><div class="fk">{KOP["tot_slot"]}</div>'
+    f'<p class="qt">{e(C["tot_slot_quote"])}</p><p class="lr">{TOT_SLOT_LEESREGEL}</p><p class="qt"><b>{SLOTREGEL}</b></p></div></section>')
+
+# ---------- 11 · [B] Reflections (§10.6): minimaal 3, aangevuld tot het totaal ÷ 4 ----------
+add(f'<section class="refl bk" id="refl"><div class="kicker">{KOP["refl_kicker"]}</div><h1>{KOP["refl_titel"]}</h1>{lijnen(LIJNEN["eind"])}</section>'
+    + LIJNPAGINA * 2 + '<!--EXTRA_REFL-->', boek_alleen=True)
+
+# ---------- 12 · colofon (§10.7) en 13 · achterkant (§10.8) ----------
+cf = COLOFON
+add(f'<section class="colofonpag"><div class="cf"><img src="{LOGO}" alt="SZINN"><p class="cq">{cf[0]}</p>'
+    f'<p class="ct">{cf[1].format(naam=NAAM, geboortedatum=F["geboortedatum"], plaats=e(F["geboorteplaats"]))}<br>{cf[2].format(maand_jaar=F["oplevering"])}<br>'
+    f'{cf[3].format(jaar=F["oplevering"].split()[-1])}<br>{cf[4]}</p></div></section>')
+ak = [str(a).strip() for a in C['achterkant'] if str(a).strip()]
+if ak and not ak[-1].endswith(ACHTERKANT_SLOT):
+    ak[-1] += ' ' + ACHTERKANT_SLOT
+add(f'<section class="back"><div class="fr"></div><div class="bi"><img src="{LOGO}" alt="SZINN"><div class="bl">{ACHTERKANT_KOP[0]}</div>'
+    f'<div class="bb">{ACHTERKANT_KOP[1]}</div><p class="bin">{ACHTERKANT_INTRO}</p><hr>' + ''.join(f'<p class="bv">{e(a)}</p>' for a in ak)
+    + f'<p class="br">{SLOTREGEL}</p></div><div class="bf">{ACHTERKANT_VOET.format(roepnaam=NAAM)}</div></section>')
+
+# ---------- HTML, controles en PDF ----------
+html_print = (f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>SZINN Alignment Blueprint · {NAAM}</title>'
+              f'<style>{css(TRAVEL, FOOT)}</style></head><body class="{"travel" if TRAVEL else "a4"} {EDITIE}">' + '\n'.join(parts) + '</body></html>')
+for a in re.findall(r'<a href="#([^"]+)"', html_print):   # §7.4: een anker dat niet bestaat stopt de build
+    n = len(re.findall(rf'\bid="{re.escape(a)}"', html_print))
+    if n != 1:
+        sys.exit(f'inhoudsopgave: anker "{a}" komt {n} keer voor (verwacht 1)')
 maxerr = 0
 for n, (x, y, rr) in coords.items():
     phi = math.degrees(math.atan2(-(y - mandala.CY), x - mandala.CX)); lon = (phi - 180 + mandala.ASC) % 360
     true = mandala.pos[n]['lon'] if n in mandala.pos else mandala.SN
     maxerr = max(maxerr, abs((lon - true + 180) % 360 - 180) / 360 * 2 * math.pi * rr)
-print('ok, mandala max px error', round(maxerr, 4))
-assert maxerr <= 2, 'mandala wijkt meer dan 2 px af'
-import weasyprint
-weasyprint.HTML(filename=base + '_print.html').write_pdf(base + '.pdf', presentational_hints=True)
-print('pdf ok', base)
+assert maxerr <= 2, f'mandala wijkt {maxerr:.2f} px af (max 2)'
+
+SUFFIX = {('A4', 'digitaal'): 'A4_Digitaal', ('A5', 'digitaal'): 'A5_Travel_Edition_Digitaal', ('A4', 'boek'): 'A4_Boek', ('A5', 'boek'): 'A5_Travel_Edition_Boek'}
+SUFFIX_EN = {('A4', 'digitaal'): 'A4_Digital_EN', ('A5', 'digitaal'): 'A5_Travel_Edition_Digital_EN', ('A4', 'boek'): 'A4_Book_EN', ('A5', 'boek'): 'A5_Travel_Edition_Book_EN'}
+STAM = 'SZINN_Alignment_Blueprint_' + re.sub(r'[^A-Za-z0-9]+', '_', unicodedata.normalize('NFKD', NAAM).encode('ascii', 'ignore').decode()).strip('_') + '_v7'
+base = f"{STAM}_{(SUFFIX_EN if EN else SUFFIX)[(FORMAAT, EDITIE)]}"
+
+if __name__ == '__main__':
+    import weasyprint
+
+    def render(h):
+        open(base + '_print.html', 'w').write(h)
+        return weasyprint.HTML(filename=base + '_print.html').render(presentational_hints=True)
+
+    doc = render(html_print)
+    n = len(doc.pages)
+    if BOEK:   # §10.6: render, tel, vul aan met lijnpagina's, render opnieuw
+        extra = (-n) % 4
+        if extra:
+            html_print = html_print.replace('<!--EXTRA_REFL-->', LIJNPAGINA * extra)
+            doc = render(html_print); n = len(doc.pages)
+        if n % 4:
+            sys.exit(f'boek: {n} pagina\'s, niet deelbaar door 4')
+    doc.write_pdf(base + '.pdf')
+    print(f'pdf ok {base} · {n} pagina\'s · mandala {maxerr:.3f} px')

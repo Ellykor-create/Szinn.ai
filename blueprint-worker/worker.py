@@ -136,7 +136,7 @@ def invoer(order):
     # Geboortenaam = de echte naam (achternaam op het account is vaak die van de partner): ook op omslag, rug en koppen
     return dict(naam=geboortenaam, voornaam=voornaam, geboortenaam=geboortenaam, datum=order['birth_date'], tijd=tijd.zfill(5),
                 plaats=plaats, lat=float(lat), lon=float(lon), tz=tz,
-                woonplaats_tz=raw.get('woonplaats_tijdzone'), tijd_status=tijd_status, plaats_dubbel=dubbel if len(dubbel) > 1 else []), raw
+                woonplaats_tz=raw.get('woonplaats_tijdzone'), tijd_status=tijd_status, roepnaam=str(raw.get('roepnaam') or '').strip(), plaats_dubbel=dubbel if len(dubbel) > 1 else []), raw
 
 
 # ---------- bouwen en controleren ----------
@@ -144,12 +144,28 @@ def run(cmd, cwd, env=None, timeout=900):
     return subprocess.run(cmd, cwd=cwd, env={**os.environ, **(env or {})}, capture_output=True, text=True, timeout=timeout)
 
 
+# v7.1 §7.1: vier edities (soort = sleutel in de return van genereer en in lib/kit-worker.js / kit-files.js)
+EDITIES = (('digitaal', 'A4', 'digitaal'), ('a5digitaal', 'A5', 'digitaal'), ('a4boek', 'A4', 'boek'), ('a5boek', 'A5', 'boek'))
+EINDE = {'digitaal': ('_v7_A4_Digitaal', '_v7_A4_Digital_EN'), 'a5digitaal': ('_v7_A5_Travel_Edition_Digitaal', '_v7_A5_Travel_Edition_Digital_EN'),
+         'a4boek': ('_v7_A4_Boek', '_v7_A4_Book_EN'), 'a5boek': ('_v7_A5_Travel_Edition_Boek', '_v7_A5_Travel_Edition_Book_EN')}
+
+
 def bouwen(job_dir, rug=None):
-    r = run([datalaag.py(), os.path.join(SCRIPTS, 'book.py'), os.path.join(SCRIPTS, 'build_blueprint.py')] + ([str(rug)] if rug else []),
-            job_dir, {'BP_JOB': job_dir})
+    """Bouwt de vier edities en de Print&Bind-bestanden van het A5 Boek (binnenwerk + omslag, §12.1).
+    Geeft {soort: pad zonder extensie} voor digitaal, a5digitaal, a4boek, a5boek, binnenwerk en omslag."""
+    uit = {}
+    for soort, fmt, ed in EDITIES:
+        r = run([datalaag.py(), os.path.join(SCRIPTS, 'build_blueprint.py')], job_dir, {'BP_JOB': job_dir, 'SZINN_FORMAAT': fmt, 'SZINN_EDITIE': ed})
+        if r.returncode:
+            raise RuntimeError(f'bouwen {soort} mislukt: {r.stderr[-1500:]}')
+        einde = EINDE[soort][os.environ.get('BLUEPRINT_LANG', 'nl').startswith('en')]   # rug-run: taal uit current.json
+        uit[soort] = max(glob.glob(os.path.join(job_dir, f'*{einde}_print.html')), key=os.path.getmtime)[:-len('_print.html')]
+    r = run([datalaag.py(), os.path.join(SCRIPTS, 'book.py')] + ([str(rug)] if rug else []), job_dir, {'BP_JOB': job_dir, 'SZINN_FORMAAT': 'A5'})
     if r.returncode:
-        raise RuntimeError(f'bouwen mislukt: {r.stderr[-1500:]}')
-    return max(glob.glob(os.path.join(job_dir, '*_3delen*_print.html')), key=os.path.getmtime)[:-len('_print.html')]
+        raise RuntimeError(f'drukbestanden mislukt: {r.stderr[-1500:]}')
+    stam = uit['a5boek'].split('_v7_')[0] + '_v7'
+    uit.update(binnenwerk=stam + '_BOEK_binnenwerk', omslag=stam + '_BOEK_omslag')
+    return uit
 
 
 def corpus_zonder(order_id, geboortenaam):
@@ -166,25 +182,33 @@ def corpus_zonder(order_id, geboortenaam):
     return tmp
 
 
-def audit(job_dir, base, f, order_id, heeft_intake):
-    """audit.py drie keer op dezelfde versie. Geeft (ok, fouten, uitvoer van de laatste ronde)."""
+def audit(job_dir, bestanden, f, order_id, heeft_intake):
+    """audit.py drie keer per editie op dezelfde versie (v7.1 §15). Geeft (ok, fouten, uitvoer per editie)."""
     andere = corpus_zonder(order_id, f['geboortenaam'])
-    cmd = [datalaag.py(), os.path.join(SCRIPTS, 'audit.py'), os.path.join(job_dir, 'klant_chart.json'), base + '_print.html',
-           f['geboortenaam'], str(f['dag']), str(f['maand']), str(f['jaar']), '--andere', andere, '--voornaam', f['voornaam'],
-           '--schrijftekst', os.path.join(job_dir, 'content.json'), '--facts', os.path.join(job_dir, 'facts.json'),
-           '--kalender', f"{f['maanden'][0]['jaar']}-{f['maanden'][0]['maand']:02d}"]
-    if f.get('woonplaats_tz'):   # v4.9 A: kalender in de tijdzone van de woonplaats (zelfde als datalaag.run_transits)
-        cmd += ['--tz', f['woonplaats_tz']]
-    if heeft_intake:
-        cmd += ['--intake', os.path.join(job_dir, 'intake.txt')]
+    edities = [bestanden[s] + '_print.html' for s, *_ in EDITIES]
+    fouten, uitvoer, ok = [], [], True
     try:
-        for _ in range(3):
-            r = run(cmd, SCRIPTS)
-            fouten = [l.strip()[2:] for l in r.stdout.splitlines() if l.strip().startswith('✗')]
-            if r.returncode or 'RESULTAAT: OK' not in r.stdout:
-                return False, fouten or [f'audit.py faalde: {r.stderr[-800:]}'], r.stdout
-        ok3 = re.search(r'is (\d+) keer OK gecontroleerd', r.stdout)
-        return bool(ok3 and int(ok3.group(1)) >= 3), [], r.stdout
+        for soort, _, ed in EDITIES:
+            b = bestanden[soort]
+            cmd = [datalaag.py(), os.path.join(SCRIPTS, 'audit.py'), os.path.join(job_dir, 'klant_chart.json'), b + '_print.html',
+                   f['geboortenaam'], str(f['dag']), str(f['maand']), str(f['jaar']), '--andere', andere, '--voornaam', f['voornaam'],
+                   '--schrijftekst', os.path.join(job_dir, 'content.json'), '--facts', os.path.join(job_dir, 'facts.json'),
+                   '--kalender', f"{f['maanden'][0]['jaar']}-{f['maanden'][0]['maand']:02d}", '--pdf', b + '.pdf', '--editie', ed, '--edities', *edities]
+            if f.get('woonplaats_tz'):   # v4.9 A: kalender in de tijdzone van de woonplaats (zelfde als datalaag.run_transits)
+                cmd += ['--tz', f['woonplaats_tz']]
+            if heeft_intake:
+                cmd += ['--intake', os.path.join(job_dir, 'intake.txt')]
+            for _ in range(3):
+                r = run(cmd, SCRIPTS)
+                if r.returncode or 'RESULTAAT: OK' not in r.stdout:
+                    break
+            uitvoer.append(f'### {os.path.basename(b)}.pdf\n{r.stdout.strip()}')
+            ok3 = re.search(r'is (\d+) keer OK gecontroleerd', r.stdout)
+            if r.returncode or 'RESULTAAT: OK' not in r.stdout or not (ok3 and int(ok3.group(1)) >= 3):
+                ok = False
+                regels = [l.strip()[2:] for l in r.stdout.splitlines() if l.strip().startswith('✗')]
+                fouten += [x for x in regels if x not in fouten] if regels else [f'audit.py {soort} faalde: {r.stderr[-800:]}']
+        return ok, fouten, '\n\n'.join(uitvoer)
     finally:
         shutil.rmtree(andere, ignore_errors=True)
 
@@ -210,7 +234,7 @@ def groepen_voor(fout, groepen):
         if hit:
             return hit
     for sleutel, g in (('geboortetijdnoot', 'B'), ('aspect ', 'B'), ('returning number', 'C'), ('praktijken', 'D'),
-                       ('prompts', 'D'), ('kalendermaanden', 'D'), ('kalender', 'D'), ('calendar', 'D'), ('Inner Permissions', 'D')):
+                       ('prompts', 'D'), ('kalendermaanden', 'D'), ('kalender', 'D'), ('calendar', 'D'), ('Inner Permissions', 'E')):
         if sleutel in fout:
             return [g]
     m = re.search(r'naam van een andere klant in het document: (\w+)', fout)
@@ -241,8 +265,10 @@ def dashboard_teksten(c, lp):
         numerology=dict(lifePathTitle=LP_NAAM[lp], lifePathBody=pp(c['num']['lp']), pyBody=pp(c['num']['pj']),
                         expressionBody=c['num']['uitdrukking'], soulUrgeBody=c['num']['zielenurge'], personalityBody=c['num']['persoonlijkheid']),
         tikkun=dict(cards=[dict(title=x['titel'], body=x['tekst']) for x in c['tikkun']]),
-        integration=dict(layers=dict(astro=c['integratie']['lagen'], focus=c['dagfocus']), shadow=c['integratie']['schaduw'],
-                         gifts=c['integratie']['gaven'], practices=[dict(title=x['titel'], body=x['tekst']) for x in c['integratie']['praktijken']]),
+        integration=dict(layers=dict(astro=c['integratie']['lagen'], focus=c['dagfocus']),
+                         shadow=' '.join(f"{x['titel']}: {x['eruitzien']}" for x in c['schaduw']),
+                         gifts=[x['tekst'] for x in c['integratie']['gaven']],
+                         practices=[dict(title=x['titel'], body=x['tekst']) for x in c['integratie']['praktijken']]),
         # alleen voor het overzichtsblad (lib/overview.js)
         elements=dict(distribution=c['elementen']['verdeling'], pull=c['elementen']['pull']),
         patterns=[dict(label=x['label'], title=x['titel'], body=x['tekst']) for x in c['patroonkaarten']],
@@ -254,19 +280,21 @@ def dashboard_teksten(c, lp):
     )
 
 
-def rapport(f, heeft_intake, uitvoer, rondes):
+def rapport(f, heeft_intake, uitvoer, rondes, paginas=None):
     """Auditrapport voor Elly (masterprompt sectie 9), nooit in het klantdocument."""
     return '\n'.join([
         f"# Auditrapport · {f['naam']}", '',
         f"- Geboortegegevens: {f['geboortedatum']} · {f['geboortetijd']} ({f['tijd_status']}) · {f['geboorteplaats']}",
         f"- Tijdzone UTC{f['tz']:+g} · coördinaten {f['lat']}, {f['lon']} · geboortenaam {f['geboortenaam']}",
         f"- Ascendant wisselt van teken over {f['asc_marge_min']} min · gevoelig: {'; '.join(f['gevoelig']) or 'geen'} · wisselt bij ±2 min: {', '.join(f['wankel']) or 'geen'}",
-        f"- Intake: {'ja' if heeft_intake else 'nee (geen citaten, geen levensfeiten)'}"]
+        f"- Intake: {'ingevuld, maar niet gebruikt (v7.1: geen intake)' if heeft_intake else 'nee'} · roepnaam {f.get('roepnaam')}",
+        f"- Kernzin: {(f.get('kern') or {}).get('kernzin', '?')}", f"- Groeizin: {(f.get('kern') or {}).get('groeizin', '?')}"]
         + ([f"- ! Geboorteplaats {f['geboorteplaats']} bestaat {len(f['plaats_dubbel'])} keer ({'; '.join(f['plaats_dubbel'])}): "
             f"coördinaten uit de stadzoeker gebruikt ({f['lat']}, {f['lon']}), controleer of dat de juiste is"] if f.get('plaats_dubbel') else [])
         + [
         f"- Vergeleken met {len(glob.glob(os.path.join(CORPUS, '*')))} eerder opgeleverde Blueprints",
-        f"- Schrijf- en controlerondes: {rondes}", '', '## Laatste auditronde', '```', uitvoer.strip(), '```'])
+        f"- Schrijf- en controlerondes: {rondes}",
+        f"- Pagina's: " + (' · '.join(f'{k} {v}' for k, v in (paginas or {}).items()) or 'onbekend'), '', '## Laatste auditronde (per editie)', '```', uitvoer.strip(), '```'])
 
 
 def callback(url, payload):
@@ -309,8 +337,8 @@ def genereer(job):
             continue
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
-        base = bouwen(job_dir)
-        ok, laatste, uitvoer = audit(job_dir, base, f, oid, bool(intake.strip()))
+        bestanden = bouwen(job_dir)
+        ok, laatste, uitvoer = audit(job_dir, bestanden, f, oid, bool(intake.strip()))
         log(oid, f"ronde {ronde}: audit {'OK (3×)' if ok else laatste}")
         if ok:
             break
@@ -322,36 +350,41 @@ def genereer(job):
     else:   # nooit tegenhouden: laatste versie opleveren, open punten staan in het auditrapport voor Elly
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
-        base = bouwen(job_dir)
+        bestanden = bouwen(job_dir)
         uitvoer = f'! Na {MAX_RONDES} rondes toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste)
         log(oid, f'na {MAX_RONDES} rondes toch opgeleverd: {laatste}')
 
+    f['kern'] = groepen['A'].get('kern')   # v7.1 §5.1: kern- en groeizin in het auditrapport
     # opleveren: versie vastleggen, in de vergelijkingsmap, rapport voor Elly
-    ruwe_html = re.sub(r'data:[^)"]+|<svg.*?</svg>', '', open(base + '_print.html').read(), flags=re.S)
+    # corpus voor de overname-controle: de tekst van de A4 Digitaal (alle edities hebben dezelfde inhoud, §7.1)
+    ruwe_html = re.sub(r'data:[^)"]+|<svg.*?</svg>|<style.*?</style>', '', open(bestanden['digitaal'] + '_print.html').read(), flags=re.S)
     plain = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', ruwe_html)))
     open(os.path.join(CORPUS, f"SZINN_Alignment_Blueprint_{re.sub(r'[^A-Za-zÀ-ÿ]', '', f['voornaam'])}_{oid}_3delen.txt"), 'w').write(plain)
-    open(os.path.join(job_dir, 'audit.md'), 'w').write(rapport(f, bool(intake.strip()), uitvoer, ronde))
-    # relatief t.o.v. DATA: de rugbreedte-run pakt job.tar.gz uit op een andere runner
-    json.dump({'dir': os.path.relpath(job_dir, DATA), 'base': os.path.relpath(base, DATA), 'lang': writer.LANG}, open(os.path.join(DATA, 'orders', oid, 'current.json'), 'w'))
-    try:  # paginatal van de digitale PDF = "copies" bij Print&Bind (boekproduct); mag de oplevering niet breken
+    paginas = {}
+    try:  # paginatallen voor het rapport; pages = het A5 Boek (gaat naar Print&Bind); mag de oplevering niet breken
         import fitz  # pymupdf
-        pages = fitz.open(base + '.pdf').page_count
+        paginas = {s: fitz.open(b + '.pdf').page_count for s, b in bestanden.items()}
     except Exception as e:  # noqa: BLE001 — zonder pages meldt print-book-background het aan de admin
-        log(oid, f'paginatal niet bepaald: {e}'); pages = None
-    return dict(ok=True, lang=writer.LANG, texts=dashboard_teksten(content, f['levenspad']), mail=content['mail'], files=['digitaal', 'binnenwerk', 'omslag', 'audit'], rondes=ronde, pages=pages)
+        log(oid, f'paginatal niet bepaald: {e}')
+    open(os.path.join(job_dir, 'audit.md'), 'w').write(rapport(f, bool(intake.strip()), uitvoer, ronde, paginas))
+    # relatief t.o.v. DATA: de rugbreedte-run pakt job.tar.gz uit op een andere runner
+    json.dump({'dir': os.path.relpath(job_dir, DATA), 'bestanden': {s: os.path.relpath(b, DATA) for s, b in bestanden.items()}, 'lang': writer.LANG},
+              open(os.path.join(DATA, 'orders', oid, 'current.json'), 'w'))
+    return dict(ok=True, lang=writer.LANG, texts=dashboard_teksten(content, f['levenspad']), mail=content['mail'],
+                files=['digitaal', 'a5digitaal', 'a4boek', 'a5boek', 'binnenwerk', 'omslag', 'audit'], rondes=ronde, pages=paginas.get('a5boek'))
 
 
 def huidig(oid):
     cur = json.load(open(os.path.join(DATA, 'orders', oid, 'current.json')))
-    return os.path.join(DATA, cur['dir']), os.path.join(DATA, cur['base'])
+    return os.path.join(DATA, cur['dir']), {s: os.path.join(DATA, b) for s, b in (cur.get('bestanden') or {}).items()}
 
 
 def rug(oid, mm):
     job_dir, _ = huidig(oid)
     os.environ['BLUEPRINT_LANG'] = json.load(open(os.path.join(DATA, 'orders', oid, 'current.json'))).get('lang', 'nl')  # voor bouwen/audit
     f = json.load(open(os.path.join(job_dir, 'facts.json')))
-    base = bouwen(job_dir, mm)
-    ok, fouten, uitvoer = audit(job_dir, base, f, oid, bool(open(os.path.join(job_dir, 'intake.txt')).read().strip()))
+    bestanden = bouwen(job_dir, mm)
+    ok, fouten, uitvoer = audit(job_dir, bestanden, f, oid, bool(open(os.path.join(job_dir, 'intake.txt')).read().strip()))
     if not ok:
         uitvoer = '! Audit niet OK, omslag toch opgeleverd:\n' + '\n'.join(f'✗ {x}' for x in fouten) + '\n' + uitvoer
     with open(os.path.join(job_dir, 'audit.md'), 'a') as a:
@@ -380,14 +413,14 @@ def haal_job(oid):
 
 
 def opslaan(oid, nieuw=False):
-    """PDF's, auditrapport en de jobmap (zonder pdf/html, voor de rugbreedte) naar release order-<id>.
-    Nieuw = de vorige versie gaat eruit (bestandsnamen kunnen wijzigen) en deze Blueprint gaat in het corpus."""
+    """De vier edities, de drukbestanden van het A5 Boek, het auditrapport en de jobmap (zonder pdf/html, voor de
+    rugbreedte) naar release order-<id>. Nieuw = de vorige versie gaat eruit (bestandsnamen kunnen wijzigen) en
+    deze Blueprint gaat in het corpus."""
     job_dir, b = huidig(oid)
-    bb = b.replace('_3delen', '')
-    audit_md = os.path.join(DATA, os.path.basename(bb) + '_auditrapport.md')
+    audit_md = os.path.join(DATA, os.path.basename(b['digitaal']).split('_v7_')[0] + '_v7_auditrapport.md')
     shutil.copy(os.path.join(job_dir, 'audit.md'), audit_md)
     tar = os.path.join(DATA, 'job.tar.gz')
-    subprocess.run(['tar', '-czf', tar, '--exclude=*.pdf', '--exclude=*.html', '-C', DATA,
+    subprocess.run(['tar', '-czf', tar, '--exclude=*.pdf', '--exclude=*.html', '--exclude=*_controlelog.txt', '-C', DATA,
                     os.path.relpath(job_dir, DATA), os.path.join('orders', oid, 'current.json')], check=True)
     tag = f'order-{oid}'
     if nieuw:
@@ -398,8 +431,9 @@ def opslaan(oid, nieuw=False):
     try:
         gh('release', 'view', tag)
     except RuntimeError:
-        gh('release', 'create', tag, '--title', tag, '--notes', 'SZINN Blueprint (kit v4)')
-    gh('release', 'upload', tag, b + '.pdf', bb + '_BOEK_binnenwerk.pdf', bb + '_BOEK_omslag.pdf', audit_md, tar, '--clobber')
+        gh('release', 'create', tag, '--title', tag, '--notes', 'SZINN Blueprint (kit v7.1)')
+    pdfs = [b[s] + '.pdf' for s in ('digitaal', 'a5digitaal', 'a4boek', 'a5boek', 'binnenwerk', 'omslag')]
+    gh('release', 'upload', tag, *pdfs, audit_md, tar, '--clobber')
     if nieuw:
         try:
             gh('release', 'view', 'corpus')

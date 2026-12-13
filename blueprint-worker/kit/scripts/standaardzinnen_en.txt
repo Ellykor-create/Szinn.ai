@@ -1,8 +1,328 @@
-# Fixed structural sentences from the build template (openers, introduction 02, calendar, prompts, colophon), English edition.
-# These may appear verbatim in every Blueprint. Only template sentences here, never personal interpretation.
+# Fixed text that may appear verbatim in every Blueprint (audit.py round 2, "fixed text, not copied").
+# audit.py already counts the str variables of szinn_vast(_en).py; this file adds what is not found there as a sentence:
+# the shadow section (szinn_schaduw.py EN), the appendix (szinn_bijlage_verdieping_en.py), texts in tuples/dicts (mandala
+# caption, colophon, headings) and the fixed parts of templates around {placeholders}. One sentence or phrase per line.
+# Standard v7.1 (rebuilt from the v7.1 examples, November 2026), including the closing line, colophon and Reflections.
+
+# --- standard v7.1: fixed texts from the kit files ---
+Placidus house system · Swiss Ephemeris · True node · Calculated for
+) · Arc minutes truncated
+What these words mean is explained in the legend in the appendix
+Swiss Ephemeris · True node · Calculated for
+Universal Time, UT), because the time of birth is not known · Arc minutes truncated · What these words mean is explained in the legend in the appendix
+these are the places in your chart where there is most to discover.
+Use those places as signposts if you want to go further.
+this book is for you.
+Facilitated by Elly Elizabeth Korving · SZINN · szinn.ai
+Elly Elizabeth Korving · Alterego BV · All rights reserved
+This document is personal and confidential.
+The SZINN methodology and the structure of this document are protected; no part of this document may be reproduced without the express written permission of Alterego BV.
+Part I · Recognition · Who am I?
+Character: who you are in balance
+The elements: the recipe behind it
+Part II · Clarity · What do I want?
+Where does it come from?
+Sacred Geometry · The Mandala
+Part III · Integration · Where am I going?
+How do I live this?
+Personal calendar · 6 months
+Appendix · Deepening beneath all layers
+precisely now that you move from a year of
+especially now that you are in a year of
+you are in your Personal Year
+until the end of December, and in your Personal Year
+On every card you find the number of that month, followed by the dates on which one of the slow planets reaches a point in your birth chart.
+Where a planet gets very close but turns back before the exact point, the card mentions it.
+Next to every date you find a possible meaning, and each card closes with that month's New and Full Moon.
+What you will find in this document
+Read this Blueprint as a mirror
+01 — Vision & Mission
+Part I · Who am I?
+Who you are when you are in balance
+What happens when you fall out of balance
+The core of your pitfalls · more under Shadow sides + anchors
+The gifts you bring into the world
+Your gift is your direction
+What the spread tells you
+The core of your elements
+A new paradigm of self-recognition.
+Part II · What do I want?
+How your planets talk to each other
+What stands out in your chart
+04 — North & South Node
+North Node · direction of growth
+The core numbers from your date of birth
+How you use your talents:
+What you long for inside:
+What this means for you
+The cycle of these six months
+06 — Kabbalah & Tikkun
+08 — Overview & Summary
+Part III · Where am I going?
+09 — Living from flow
+Sin · Sinn · Zin
+Five reflection questions about your flow
+11 — Working with the energy
+Your four layers right now
+How your six gifts light up in your chart
+The breath as a key
+The permission you may give yourself
+The sentence to take with you
+Where do you go from here ?
+How to go on from here
+Your deepening: the particulars of your chart
+so your Life Path is the same either way.
+Every planet on this circle stands where it stood at that moment.
+In the centre of the circle lies the Merkaba along your nodal axis, with gold towards your North Node in
+and amethyst towards your South Node in
+Your time of birth is not known; that is why Aries is on the left and no houses are drawn.
+Every planet on this circle stands where it stood at 12:00 noon; the Moon has no connecting lines, because the position of the Moon depends on your time of birth.
+Ascendant on the left, signs running anticlockwise · Flower of Life and Metatron's Cube in the inner circle · Merkaba on the true node
+Lines between your planets: red where two planets rub against each other or are opposite each other, blue where planets support each other
+Aries on the left, signs running anticlockwise · Flower of Life and Metatron's Cube in the inner circle · Merkaba on the true node
+Your full birth name is used here:
+Together its letters add up to
+Pythagorean system · Calculated from
+Stepping out of the loop
+these are the gifts you carry with you, the things another person genuinely benefits from.
+This Blueprint is a beginning.
+What you have read is a snapshot of the energetic signature you have carried with you since your first breath.
+It is not complete and never can be.
+This document is not meant to be understood in one go.
+Come back to it in the coming months.
+What feels abstract now may, in three months, be exactly the sentence you need
+Integration · Shadow sides + anchors
+Your shadow sides are not your enemies
+A shadow can be a strength that has been pushed too far, often shaped by habit, circumstance and what you have lived through.
+Below are a few patterns that may come up for you.
+For each one you will find what it can look like, related themes in your birth chart, the strength behind the pattern, and an anchor: one small thing to try when you notice it.
+Take what you recognise; leave what does not fit.
+What it can look like:
+Related themes in your birth chart:
+The strength behind the pattern:
+Stepping out of the loop · from drama to your own choice
+A shadow can work like a loop: you react the way you usually react, and the situation goes the way it usually goes.
+The psychiatrist Stephen Karpman described one such loop as the drama triangle, with three roles: Victim, Persecutor and Rescuer.
+These roles do not say who someone is.
+They are patterns of reaction that anyone can slip into for a while, and they tend to pull other people into one of the other roles.
+That is how the drama keeps going round.
+In this model, 'Victim' describes a way of reacting, such as feeling powerless or waiting for things to change.
+That is different from actually being harmed or treated unfairly.
+And making conscious choices does not make you responsible for someone else's harmful behaviour.
+David Emerald, in The Empowerment Dynamic, describes how each role can shift: from Victim to Creator, from Persecutor to Challenger, from Rescuer to Coach.
+These are not steps to take one after another.
+Which shift is useful depends on the pattern you recognise in yourself.
+The energy stays; you use it differently.
+From it happens to me to what do I want, and what can I do?
+You stop waiting and look at the choices you do have.
+what is one small step that is mine to take?
+From it is your fault to this is what I see, and this is what I would like to change .
+The sharpness stays, but you use it to name things clearly and to set boundaries, without blame.
+That includes the critic inside yourself.
+what do I want to say honestly, without putting anyone down?
+From let me fix it to what would help you?
+You trust what the other person can do, and the ownership stays with them.
+am I supporting here, or taking over?
+Which pattern do you recognise?
+Perhaps you recognise one of these patterns, perhaps not.
+The SZINN way · Recognition, Clarity, Integration
+Knowing a pattern is one thing.
+Noticing it in the moment is another, because a loop moves fast and feels familiar.
+The SZINN way uses the same three movements as the rest of this book.
+You can go through them in a few seconds, in the middle of a conversation, or afterwards, when you look back on a moment that did not sit right.
+Recognising it afterwards counts as practice too.
+It starts with noticing that you are in a familiar pattern.
+Often your body knows first: tension in your stomach or jaw, a hot face, the urge to defend yourself, to fix something or to make yourself small.
+Pause for a moment and breathe out slowly.
+The pause does not solve anything yet, but it gives you a little room between what happens and how you respond.
+what is happening in me right now?
+Then look at what is going on, as if from one step back.
+Am I feeling powerless, am I blaming, or am I rushing in to help?
+What do I need here, and what is mine to do?
+There is no need to judge yourself; seeing what is going on is enough for now.
+which pattern am I in, and what do I actually need?
+A loop comes with its own questions: why does this always happen to me, whose fault is this, how do I fix this for them?
+Integration means asking a different one: what do I want, what do I want to say honestly, how can I support without taking over?
+Then choose one small next step, or choose consciously to wait.
+It will not work every time, and that is part of practising too.
+what choice fits my own needs, values and boundaries right now?
+The more often you practise this, the sooner you may notice the loop.
+At first you will often see it only afterwards.
+Over time you may feel it coming, and have a choice before it takes over.
+The same energy, now used by choice instead of from lack.
+The core of the three shifts
+The drama triangle was described by Stephen Karpman in his article Fairy Tales and Script Drama Analysis (Transactional Analysis Bulletin, 1968).
+The shift to Creator, Challenger and Coach comes from David Emerald, The Power of TED* (*The Empowerment Dynamic).
+Applying these models through Recognition, Clarity and Integration, and the reflection questions with the shadow sides, is the SZINN adaptation.
+Astrodienst AG (Dieter Koch and Alois Treindl), Swiss Ephemeris, astro.com/swisseph: planetary positions, house cusps and transits.
+Placidus house system, after Placido de Titi, Primum Mobile (1657).
+Debra Silverman, The Missing Element: Inspiring Compassion for the Human Condition (Findhorn Press, 2016).
+Stephen Arroyo, Astrology, Psychology and the Four Elements (CRCS Publications, 1975).
+Howard Sasportas, The Twelve Houses (Aquarian Press, 1985).
+Martin Schulman, Karmic Astrology, Volume 1: The Moon's Nodes and Reincarnation (Samuel Weiser, 1975).
+Melanie Reinhart, Chiron and the Healing Journey (Arkana, 1989).
+Robert Hand, Planets in Transit: Life Cycles for Living (Para Research, 1976).
+Dane Rudhyar, The Lunation Cycle (1967).
+The Pythagorean letter table, with master numbers 11, 22 and 33 kept whole.
+Matthew Oliver Goodwin, Numerology: The Complete Guide (Newcastle Publishing, 1981).
+Gershom Scholem, Major Trends in Jewish Mysticism (Schocken Books, 1941), on the Tree of Life and on Tikkun in the teaching of Isaac Luria.
+The link between Tikkun, the nodes and the Life Path is the SZINN adaptation.
+Drunvalo Melchizedek, The Ancient Secret of the Flower of Life, Volume 1 (Light Technology Publishing, 1999): Flower of Life, Metatron's Cube and the Merkaba.
+The placing of your planets and nodes in the mandala is the SZINN adaptation.
+Karpman, Fairy Tales and Script Drama Analysis, Transactional Analysis Bulletin 7 (26), 1968, pages 39 to 43.
+David Emerald, The Power of TED* (*The Empowerment Dynamic) (Polaris Publishing, revised edition 2009).
+The six gifts and the integration layer
+Napoleon Hill, Think and Grow Rich (The Ralston Society, 1937), on imagination and the subconscious mind.
+Bob Proctor, You Were Born Rich (1984), on the six mental faculties.
+The structure in Recognition, Clarity and Integration, Sin · Sinn · Zin, the reflection questions, the practices and the way these layers are read together: © Elly Elizabeth Korving · Alterego BV.
+The calculations and readings in this book stand on the shoulders of the works below.
+Where SZINN combines or adapts them, that is said.
+The books are listed so that you can look further for yourself; this list is not a reading assignment.
+Bibliography · what this book draws on
+There are so many paths to remember who you are.
+Everyone has their own way in this.
+Start small, stay curious, and keep returning to yourself.
+Astrodienst AG (Dieter Koch and Alois Treindl), Swiss Ephemeris, astro.com/swisseph: planetary positions and transits.
+Because your time of birth is not known, no houses have been calculated.
+How can you create more depth and remember yourself even more, beneath all layers?
+Your Blueprint is a starting point.
+Perhaps you notice that one layer touches you more than the rest: your elements, your numbers, your Tikkun or the stillness behind the mandala.
+That is where your deepening begins.
+Not with everything at once, but with what is calling now.
+Choose one layer, one teacher and one book.
+Lay your Blueprint beside it and see what comes back.
+What you meet again in two or three sources is often the trail worth following.
+What does not fit, you may leave aside.
+Beneath all systems lies one layer that needs no map: the quiet presence that notices everything.
+Astrology, numbers and Kabbalah can point you towards it.
+Remembering happens there, in stillness, in your breath, in an ordinary moment in which you feel yourself again.
+All these paths are symbolic and spiritual languages, not proven science.
+You are the only expert on yourself.
+being in line; here: living in a way that fits who you are.
+a way of looking; the frame through which you understand something.
+what you were taught from an early age and therefore now take for granted.
+to vibrate in response; here: something touches you or feels true.
+a primal image: a pattern people everywhere recognise, such as the mother, the hero or the wise one.
+a strength taken too far.
+the state in which things seem to move of their own accord.
+the symbolic language of SZINN for doing (Sin), receiving (Sinn) and creating (Zin).
+here: the names of two energies, doing (Sin) and receiving (Sinn).
+in this book, imagery for the energy or atmosphere you radiate and sense.
+the zodiac is a circle in the sky, divided into twelve equal parts: the signs, from Aries to Pisces.
+Seen from the Earth, the Sun, the Moon and the planets move along that circle.
+In the mandala the signs appear as symbols in the outer ring: ♈ Aries, ♉ Taurus, ♊ Gemini, ♋ Cancer, ♌ Leo, ♍ Virgo, ♎ Libra, ♏ Scorpio, ♐ Sagittarius, ♑ Capricorn, ♒ Aquarius and ♓ Pisces.
+fire, earth, air and water; each sign belongs to one element.
+the point of the zodiac that was rising on the eastern horizon at the moment you were born; the sign in which it lies is your rising sign.
+It is read as the way you enter the world.
+Exactly opposite it lies the Descendant (DC).
+MC stands for Medium Coeli, Latin for the middle of the sky.
+It is the point of the zodiac that was reaching its highest position of the day at the moment you were born, halfway between its rising and its setting.
+It is read as your calling and your direction in the world.
+Exactly opposite it lies the Imum Coeli (IC), Latin for the bottom of the sky.
+the twelve houses divide your chart into areas of life.
+Placidus is the method used to calculate where each house begins; it needs your exact time and place of birth.
+the zodiac is a circle of 360 degrees, and each sign spans 30 degrees.
+A position such as 23°37' means 23 degrees and 37 arc minutes; an arc minute is one sixtieth of a degree.
+Truncated means the arc seconds are left out and nothing is rounded up.
+the angle between two planets in your chart.
+Some angles are read as support, others as friction.
+seen from the Earth, a planet sometimes appears to move backwards for a while.
+In astrology this is read as a force that works more inwardly.
+In the drawing of the mandala it is shortened to Rx.
+the slowest planets (Uranus, Neptune and Pluto) stay in the same sign for years, so everyone of your generation shares that position.
+a small celestial body with an orbit between Saturn and Uranus.
+In astrology it is called the wounded healer: the place of a tender wound that can become a gift.
+the path the Sun appears to follow across the sky in the course of a year.
+two points where the path of the Moon crosses the path of the Sun.
+The South Node stands for what is familiar, the North Node for the direction of growth.
+the line between your South Node and your North Node, which always stand exactly opposite each other.
+the lunar nodes can be calculated in two ways: as an average (mean node) or as their exact position at the moment of your birth (true node).
+This Blueprint uses the true node.
+the astronomical calculation software used to compute the positions of the planets at the moment of your birth.
+UT stands for Universal Time, UTC for Coordinated Universal Time: the world's standard clock time, to which local times are converted for the calculation.
+A notation such as UTC+1 means one hour later than that time.
+a school or way of reading within one system.
+The same chart can answer a different question in each school.
+astrology that looks at character, feeling and behaviour, often through the four elements fire, earth, air and water.
+astrology that reads the chart as the growth path of the soul, with Pluto and the lunar nodes at its core.
+two ways of measuring the zodiac.
+Western astrology counts tropically, from the March equinox; Vedic astrology counts sidereally, from the constellations.
+progressions let your chart grow symbolically with your age; transits are the planets of now in relation to your birth chart.
+the number calculated from your date of birth; read as the main theme of your life.
+Expression, Soul Urge and Personality
+the three numbers from your birth name: Expression from all the letters (how you use your talents), Soul Urge from the vowels (what you long for inside) and Personality from the consonants (how others experience you).
+the number from your day of birth, your month of birth and the current year; the theme of that year within a cycle of nine years.
+the number of your Personal Year plus the number of the calendar month, reduced; the theme of that month within your year.
+to add up the digits of a number until one digit remains; the master numbers 11, 22 and 33 are kept whole.
+the number system in which every letter gets a number from 1 to 9.
+This Blueprint uses this system.
+11, 22 or 33: numbers that are not reduced further and carry a heightened version of their base number.
+the mystical tradition within Judaism about how the divine expresses itself in the world.
+Hebrew for repair or making whole: what the soul, according to this tradition, comes to heal in this life.
+Tree of Life and sefirot
+the map of Kabbalah: ten sefirot, or qualities, connected by paths, from the highest consciousness to the tangible world.
+the teaching attributed to Hermes Trismegistus, with the seven principles as described in The Kybalion (1908), such as 'as above, so below'.
+a book from the early twentieth century that describes the seven hermetic laws.
+the ancient Chinese Book of Changes, with 64 hexagrams: figures of six lines.
+a system that combines astrology, the I Ching, Kabbalah and the chakras into a map of how your energy works and how you make decisions.
+a system of 64 keys, based on the I Ching, in which each key runs from shadow to gift to the highest potential.
+staying attentively and calmly with a question or text, without wanting to solve it right away.
+forms and proportions that many traditions see as building blocks of nature.
+a pattern of overlapping circles with a sixfold symmetry.
+a figure of thirteen connected circles in which, according to tradition, the five Platonic solids can be found.
+two interlocking triangular pyramids, a star; a symbol of movement between heaven and earth.
+the five regular solid forms: tetrahedron, cube, octahedron, dodecahedron and icosahedron.
+asking the question 'who am I?' and seeing what remains when you let go of thoughts and roles.
+energy centres in the body according to the yoga tradition.
+a circular image to look at and grow still with; here: your birth chart as a drawing.
+a pattern that repeats itself on a small and on a large scale, like the branching of a tree.
+something becoming visible or tangible.
+writing for yourself, to get your thoughts and feelings clear.
+artificial intelligence: a computer program you can talk to in everyday language, such as Claude or ChatGPT.
+a question or instruction you give to an AI assistant.
+founder of Art of Living and the Sudarshan Kriya breathing technique.
+author of Think and Grow Rich (1937), about a clear goal, perseverance and the power of conviction.
+astrology and psychology through the four elements, in plain and warm language; the recognition part of this book is written in that spirit.
+on letting go and surrender, in The Untethered Soul and The Surrender Experiment.
+explores number, geometry and music in relation to each other.
+Worth exploring if you want to go further with the mandala in this book.
+on meditation and letting go of old habits and self-images, among others in Breaking the Habit of Being Yourself (2012).
+author of The Power of TED* (*The Empowerment Dynamic), on stepping out of Stephen Karpman's drama triangle into Creator, Challenger and Coach.
+Connects with Stepping out of the loop, in your shadow sides.
+on remembering and consciousness, among others in the series Initiation.
+spiritual coach and strategist for life and work, on abundance, consciousness, vibration and forgiveness, among others in the podcast Science of Abundance: Daily Alchemy.
+If you want to read, listen or practise further, here are teachers and thinkers to explore on your own.
+See what speaks to you and what does not.
+Sources of inspiration to explore for yourself
+In this Blueprint you will find words from different traditions.
+Below, in plain language, is what they mean.
+Which path you choose is entirely up to you.
+Legend · what the words mean
+Remember who you are.
+Room for your words
+Signature Date
+# --- template phrases of the build and the writing layer (identical in the v7.1 examples, not fixed text in the masterprompt) ---
+Ask me one thing at a time and wait for my answer.
+Ask me questions about it, without advice.
+Ask one thing at a time and leave the choices to me.
+Help me with calm questions, without solutions, to learn to recognise those moments.
+I want to find out which drama-triangle role shows up in me first: Rescuer, Victim or Persecutor.
+Then help me see which shift suits me: towards Creator, Challenger or Coach.
+One question at a time; the step itself is mine to choose.
+That trains the element you have least of.
+A question to live with:
+Within psychological astrology this is a theme to work with consciously:
+Evolutionary astrology works a great deal with exactly this axis, should you want to read more about it.
+What you can give yourself now:
+seen from the Earth, appeared to move backwards:
+ripens inside first, in your own way, before it becomes visible
+as a Coach you ask what the other person wants themselves
+as a Creator you then choose your own next step
+Which role do you recognise in yourself most quickly,
+Birth time note: the starting point is the time given,
+Your ten planets are spread like this:
+# --- lines from the previous version that still occur verbatim in v7.1 ---
 The moment you see a pattern, not as something that happens to you but as something you are running.
-This part begins with the four elements and with who you are when you are simply yourself: in balance, out of balance, and what you bring.
-Everything here is a mirror, not a judgment.
 A pitfall is a talent that has been switched on for too long.
 Most people get to know themselves through how others see them.
 Through their role in a family, a job, a friendship.
@@ -11,53 +331,14 @@ And that this deeper self has a signature, visible in the moments and patterns o
 Read it as an invitation to look at yourself with a little more curiosity than usual.
 Not the clarity of knowing all the answers, but the clarity of knowing who you are.
 Here is the technique: your birth chart with the calculations, your nodes, your numbers, your soul task and your mandala.
-Everything you recognised in part I comes from here.
 Here is how you live this: your flow, your reflection questions, your rhythm, your practices, your prompts, your calendar and the permission you may give yourself.
-The practices below focus on where the most movement is possible.
-Ask me questions so that I can discover for myself how this combination shows up in my daily life, without telling me what I should do.
-Each month carries its own colour of energy, and beneath each month are the transits that fall exactly on your chart in that month.
-The more consciously you follow this rhythm, the more you move with the flow of your year.
-The SZINN methodology and the structure of this document are protected; nothing from this document may be reproduced without the express written permission of Alterego BV.
-This SZINN Alignment Blueprint is not a truth.
-Do not read this section as a judgment.
-Here it gets direct, but never harsh.
-This is where every good reading ends, because your soul did not choose this for nothing.
-This reading works with three layers: who you are when you are in balance, what happens when you lose your balance, and what you bring that the world needs.
-Your complete birth chart, generated from your exact birth data, with the planets at their precise ecliptic degrees.
-At the heart sits the Merkaba on the nodal axis: the golden point reaches towards your North Node in
-Ascendant on the left, signs anticlockwise · Flower of Life and Metatron's Cube in the inner circle · Merkaba on the true node
-Your personal month numbers are calculated from Personal Year
-and from January from Personal Year
-Inner Permissions are notes that say what you may allow yourself, because nobody else is going to give that permission.
-What happens when you lose your balance
-What you bring that the world needs
-Who you are when you are in balance
-The permission you may give yourself
 A frequency to recognise
-Then follows the personal introduction.
 What resonates, take with you. What does not fit, let go.
-This SZINN Alignment Blueprint is not a truth. It is a mirror, a reflection. What resonates, take it with you. What does not fit, let it go. Consider nothing here as absolute truth. Go and explore for yourself. You are always the only expert on yourself.
 Most people get to know themselves through how others see them. Through their role in a family, a job, a friendship. Through what is expected of them.
-Do not read this section as a judgment. Read it as an invitation to look at yourself with a little more curiosity than usual. What resonates, take it with you. What does not fit, let it go.
 Do not read it in one go. One section at a time is enough.
-The final piece and at the same time the hardest. Knowledge is not enough.
 Concrete, daily, at your own pace.
-For you, right now, that is mainly
-Read them out loud. Sign the one that chafes the most.
-This document is personal and confidential.
-# Fixed sentences from build_blueprint.py (automatic pipeline). Structure only, no personal interpretation.
-This is you. This Blueprint is your mirror along the way.
-Counted across the ten planets, this is your ratio:
-Read this Blueprint as a mirror
-The calculated lunar positions and transits are astronomical data.
 The themes we connect to them are invitations to reflect, not predictions.
 Within this symbolic language: numbers mirror, they prove nothing.
 Four languages, one possible mirror.
 Your daily and seasonal rhythm based on your chart.
-Facilitated by Elly Elizabeth Korving · SZINN · szinn.ai
-Elly Elizabeth Korving · Alterego BV · All rights reserved
-Placidus house system · Swiss Ephemeris · True Node · Calculated from
-Pythagorean system · Calculated from
-Adding up all the digits of your birth date in one go
-as an undertone beneath your Life Path.
 I give myself permission to

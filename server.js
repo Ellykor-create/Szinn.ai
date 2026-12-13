@@ -689,17 +689,6 @@ app.get('/api/gift/codes', (req, res) => {
   res.json(codes);
 });
 
-app.post('/api/gift/generate', (req, res) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Niet ingelogd' });
-  // Max 3 unused codes per user
-  const unused = db.prepare('SELECT COUNT(*) AS n FROM gift_codes WHERE owner_user_id = ? AND used_by_user_id IS NULL').get(req.session.userId).n;
-  if (unused >= 3) return res.status(400).json({ error: 'Je hebt al 3 beschikbare codes. Gebruik of deel bestaande codes eerst.' });
-  const part = crypto.randomBytes(3).toString('hex').toUpperCase();
-  const code = `SZINN-${part.slice(0,4)}-${part.slice(4,8)}`;
-  db.prepare('INSERT INTO gift_codes (code, owner_user_id) VALUES (?, ?)').run(code, req.session.userId);
-  res.json({ code });
-});
-
 // ── Cadeau-flow: betaling → ontvanger + verzenddatum → (ingeplande) mail ──────
 // Betaling: nu een mock (bouw-nu-koppel-Stripe-later). Zodra STRIPE_SECRET_KEY
 // bestaat, maak hier een Stripe Checkout Session en geef session.url terug.

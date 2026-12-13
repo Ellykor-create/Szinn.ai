@@ -94,6 +94,12 @@ def patronen(pos, aspecten):
     for a, b, c in itertools.combinations(TIEN, 3):
         if heeft(a, b, 'driehoek') and heeft(b, c, 'driehoek') and heeft(a, c, 'driehoek'):
             uit.append(f'grote driehoek {a}, {b} en {c} (een gesloten kring van gemak en talent)')
+    # v7.1 §2: mystieke rechthoek = twee opposities waarvan de uiteinden elkaar om en om met sextiel en driehoek raken
+    for (a, b), (c, d) in itertools.combinations([(x, y) for x, y in itertools.combinations(TIEN, 2) if heeft(x, y, 'oppositie')], 2):
+        if not {a, b} & {c, d} and any(heeft(a, x, 'sextiel') and heeft(b, y, 'sextiel') and heeft(a, y, 'driehoek') and heeft(b, x, 'driehoek')
+                                       for x, y in ((c, d), (d, c))):
+            uit.append(f'mystieke rechthoek {lijst(sorted((a, b, c, d), key=TIEN.index))} (twee spanningen die elkaar in balans houden: '
+                       'wat schuurt, wordt opgevangen door wat steunt)')
     # v5.0 #8: een groot kruis bevat vier T-kruisen; die tellen niet apart, anders heet het kruis "T-kruis" met wisselend drukpunt
     opp = [(a, b) for a, b in itertools.combinations(TIEN, 2) if heeft(a, b, 'oppositie')]
     kruisen = [{a, b, c, d} for (a, b), (c, d) in itertools.combinations(opp, 2)
@@ -178,4 +184,12 @@ if __name__ == '__main__':
     assert any(x.startswith('groot kruis Zon, Maan, Venus en Mars') for x in kr) and not any('T-kruis' in x for x in kr), kr
     # progressie op 26 jaar: dag 26 na 22 jan 2000 is 17 feb 2000, de Zon staat dan in Waterman (Vissen pas op 19 feb)
     assert any(x.startswith('Progressie: Geprogresseerde Zon') and 'in Waterman' in x and 'naar Vissen' in x for x in r)
+    # mystieke rechthoek: Zon 0°, Maan 60°, Mars 180°, Venus 240°
+    mp = {n: {'lon': 999 + i * 37, 'sign': 'Ram', 'house': 1} for i, n in enumerate(TIEN)}
+    for n, l in (('Zon', 0), ('Maan', 60), ('Mars', 180), ('Venus', 240)):
+        mp[n]['lon'] = l
+    sep = lambda x, y: abs((mp[x]['lon'] - mp[y]['lon'] + 180) % 360 - 180)
+    ma = [dict(a=x, b=y, type={60: 'sextiel', 120: 'driehoek', 180: 'oppositie'}[round(sep(x, y))])
+          for x, y in itertools.combinations(('Zon', 'Maan', 'Mars', 'Venus'), 2)]
+    assert any(x.startswith('mystieke rechthoek Zon, Maan, Venus en Mars') for x in patronen(mp, ma)), patronen(mp, ma)
     print('verdieping ok')

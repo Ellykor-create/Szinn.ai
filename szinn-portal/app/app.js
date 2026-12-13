@@ -1090,6 +1090,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     SZ.api('/api/subscription/confirm', { body: { session_id: sub } }).then(() => toast(t('sub_ok'))).catch(e => toast(e.message));
   }
   if (code || sub || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
-  show(location.hash.slice(1) || (code && !SZ.me ? 'code' : ''));
+  show(location.hash.slice(1) || (code ? 'code' : ''));
 });
 })();

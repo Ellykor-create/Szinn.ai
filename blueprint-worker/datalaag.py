@@ -12,6 +12,7 @@ sys.path.insert(0, SCRIPTS)
 from szinn_numerologie import lp, reduceer, naamgetal, naamdelen, normaliseer, splits, groeigetallen, MEESTERS  # noqa: E402
 from verdieping import verdieping, HEERSER  # noqa: E402
 from szinn_taal import LANG, nm, nm_deep, MAANDEN as _MND  # noqa: E402
+import swisseph as swe  # noqa: E402  (verdieping zet het ephemeris-pad)
 
 MAANDEN = _MND[LANG]
 TEKENS = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
@@ -21,6 +22,22 @@ EL = {'vuur': ['Ram', 'Leeuw', 'Boogschutter'], 'lucht': ['Tweelingen', 'Weegsch
 MOD_NAAM = {'hoofd': 'hoofdtekens', 'vast': 'vaste tekens', 'veranderlijk': 'veranderlijke tekens'}
 TELWOORD = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien']
 MEESTER_NAAM = {11: 'de intuïtieve', 22: 'de meesterbouwer', 33: 'de meesterleraar'}
+# v7.1 §6.5: een huis heet in de tekst een levensgebied
+GEBIED = {'nl': {1: 'hoe je binnenkomt en je laat zien', 2: 'wat je waardevol vindt, geld, je eigen talenten', 3: 'praten, leren, je directe omgeving',
+                 4: 'thuis, wortels, je binnenwereld', 5: 'plezier, creativiteit, liefde, spel', 6: 'je dagelijkse ritme, werk en gezondheid',
+                 7: 'relaties en samenwerking, de ander', 8: 'intimiteit, delen, diepe verandering', 9: 'betekenis, reizen, geloof, groter denken',
+                 10: 'werk, roeping, hoe de wereld je ziet', 11: 'vrienden, groepen, je toekomstbeeld', 12: 'stilte, het onbewuste, wat achter de schermen gebeurt'},
+          'en': {1: 'how you come in and show yourself', 2: 'what you value, money, your own talents', 3: 'talking, learning, your direct surroundings',
+                 4: 'home, roots, your inner world', 5: 'pleasure, creativity, love, play', 6: 'your daily rhythm, work and health',
+                 7: 'relationships and working together, the other person', 8: 'intimacy, sharing, deep change', 9: 'meaning, travel, belief, bigger thinking',
+                 10: 'work, calling, how the world sees you', 11: 'friends, groups, your picture of the future', 12: 'silence, the unconscious, what happens behind the scenes'}}
+# vaste Levenspad-titels (§4.2), zelfde als LP_NAAM in szinn_vast(_en).py; hier los zodat de datalaag niet van de vaste teksten afhangt
+LP_TITEL = {'nl': {1: 'De Pionier', 2: 'De Diplomaat', 3: 'De Schepper', 4: 'De Bouwer', 5: 'De Avonturier', 6: 'De Verzorger', 7: 'De Zoeker',
+                   8: 'De Manifestator', 9: 'De Weldoener', 11: 'De Intuïtieve', 22: 'De Meesterbouwer', 33: 'De Meesterleraar'},
+            'en': {1: 'The Pioneer', 2: 'The Diplomat', 3: 'The Creator', 4: 'The Builder', 5: 'The Adventurer', 6: 'The Caregiver', 7: 'The Seeker',
+                   8: 'The Manifestor', 9: 'The Humanitarian', 11: 'The Intuitive', 22: 'The Master Builder', 33: 'The Master Teacher'}}
+TRAAG = dict(Jupiter=swe.JUPITER, Saturnus=swe.SATURN, Uranus=swe.URANUS, Neptunus=swe.NEPTUNE, Pluto=swe.PLUTO, Chiron=swe.CHIRON)
+HOEK = dict(conjunct=0, sextiel=60, vierkant=90, driehoek=120, oppositie=180)
 
 
 def py():
@@ -56,8 +73,56 @@ def run_transits(chart_path, jaar, maand, n=6, tz='Europe/Amsterdam'):
         # niet als "de avond van de 15e" gelezen wordt
         tekst = re.sub(r'^\S+ \d\d:\d\d\s+', f'{d} {MAANDEN[mo - 1]} · ', line.strip())
         soort = 'maanfasen' if ('Nieuwe maan' in line or 'Volle maan' in line) else 'transits'
-        per.setdefault((y, mo), {'transits': [], 'maanfasen': []})[soort].append(tekst)
+        maand = per.setdefault((y, mo), {'transits': [], 'maanfasen': [], '_wat': []})
+        maand[soort].append(tekst)
+        if soort == 'transits':
+            w = re.search(r'(\w+) (conjunct|sextiel|vierkant|driehoek|oppositie) natale (\w+)', line)
+            maand['_wat'].append((w.group(1), w.group(2), w.group(3), swe.julday(y, mo, d, 12)))
     return per, r.stdout
+
+
+def _passages(p, doel, jd0, jd1, stap=0.25):
+    """Alle momenten waarop planeet p lengte doel raakt (exact) of tot op minder dan 1° nadert en omkeert (bijna exact),
+    met dezelfde toets als transits.py, zodat de telling klopt met de kalender."""
+    g = lambda jd: (swe.calc_ut(jd, p)[0][0] - doel + 180) % 360 - 180
+    uit, hist, t, a = [], [], jd0, g(jd0)
+    while t < jd1:
+        b = g(t + stap)
+        if abs(a) < 5 and abs(b) < 5 and (a <= 0) != (b <= 0):
+            uit.append((t, True))
+        hist.append((t, abs(a)))
+        t, a = t + stap, b
+    for (ta, x), (tb, y), (tc, z) in zip(hist, hist[1:], hist[2:]):
+        if y <= x and y < z and y < 1:
+            lo, hi = ta, tc
+            for _ in range(60):   # ternair zoeken naar de kleinste afstand
+                m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+                lo, hi = (lo, m2) if abs(g(m1)) < abs(g(m2)) else (m1, hi)
+            if abs(g(lo)) > 1 / 60:
+                uit.append((lo, False))
+    return sorted(uit)
+
+
+HITS_VAN, HITS_TOT = swe.julday(2023, 1, 1, 0), swe.julday(2031, 1, 1, 0)
+
+
+def reeks(chart, tn, aspect, nn, jd):
+    """hits.py-telling (masterprompt v7.1 §4.3) over 2023 tot en met 2030: k = de hoeveelste exacte passage deze transit is
+    (None bij "bijna exact": die telt niet mee), n = het aantal exacte passages, momenten = hun maanden."""
+    nat = {'Ascendant': chart['asc'], 'Midhemel': chart['mc']}.get(nn, chart['pos'].get(nn, {}).get('lon'))
+    if nat is None or tn not in TRAAG:
+        return None
+    hoek = HOEK[aspect]
+    for doel in {(nat + hoek) % 360, (nat - hoek) % 360}:
+        ps = _passages(TRAAG[tn], doel, HITS_VAN, HITS_TOT)
+        hit = next(((x, e) for x, e in ps if abs(x - jd) < 3), None)
+        if hit:
+            exact = [x for x, e in ps if e]
+            maanden = []
+            for x in exact:
+                y, m = swe.revjul(x)[:2]
+                maanden.append(f'{MAANDEN[m - 1]} {y}')
+            return dict(k=exact.index(hit[0]) + 1 if hit[1] else None, n=len(exact), momenten=maanden)
 
 
 # ---------- rekenstappen als tekst ----------
@@ -184,13 +249,22 @@ def bouw(order, vandaag=None):
     for w in ('uitdrukking', 'zielenurge', 'persoonlijkheid'):
         st, val = naam_stappen(naam, w)
         naamgetallen[w] = dict(getal=val, stappen=st)
+    onbekend = (order.get('tijd_status') or 'exact') == 'onbekend'
     maanden = []
     for k in range(6):
         jj, mm = (vandaag.year * 12 + vandaag.month - 1 + k) // 12, (vandaag.month - 1 + k) % 12 + 1
         pjm = lp(d, mo, jj)[0]
-        t = trans.get((jj, mm), {'transits': [], 'maanfasen': []})
+        t = trans.get((jj, mm), {'transits': [], 'maanfasen': [], '_wat': []})
+        wat = t.pop('_wat')
+        reeksen = [reeks(chart, *w) for w in wat]
+        if onbekend:   # v7.1 §4.1: geen transits over Ascendant, Midhemel en Maan; lunaties zonder huis
+            keep = [i for i, w in enumerate(wat) if w[2] not in ('Ascendant', 'Midhemel', 'Maan')]
+            t['transits'] = [re.sub(r',? huis \d+', '', t['transits'][i]) for i in keep]
+            reeksen = [reeksen[i] for i in keep]
+            t['maanfasen'] = [re.sub(r' · huis \d+', '', x) for x in t['maanfasen']]
+        # v7.1 §4.2: Persoonlijke Maand = Persoonlijk Jaar + kalendermaandnummer, gereduceerd (11 en 22 blijven staan)
         maanden.append(dict(naam=f'{MAANDEN[mm - 1].capitalize()} {jj}', maand=mm, jaar=jj, pj=pjm,
-                            pm=reduceer(pjm + mm), nieuw_pj=(mm == 1 and k > 0), **t))
+                            pm=reduceer(pjm + mm), nieuw_pj=(mm == 1 and k > 0), reeksen=reeksen, **t))
 
     facts = dict(
         naam=order['naam'], voornaam=order['voornaam'], geboortenaam=naam,
@@ -211,7 +285,167 @@ def bouw(order, vandaag=None):
     # Engels: termen in de berekende tekst vertalen; sleutels (planeten, aspecten, elementen) blijven Nederlands
     facts = nm_deep(facts) if LANG == 'en' else facts
     facts['tijdnoot'] = tijdnoot   # identificerend (audit leest het): altijd Nederlandse namen, ook in het Engels
+    v7(facts, order, chart, tz, onbekend)
     return facts, chart, chart_out + '\n' + trans_out
+
+
+TELWOORD_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+
+def _lijst(xs, en=' en '):
+    return ', '.join(xs[:-1]) + en + xs[-1] if len(xs) > 1 else xs[0]
+
+
+def v7(f, order, chart, tz, onbekend):
+    """Extra feiten voor masterprompt v7.1 (§2, §4, §6.5), na de vertaling gezet en meteen in de taal van de Blueprint."""
+    en = LANG == 'en'
+    G, tw, EN_ = GEBIED[LANG], (TELWOORD_EN if en else TELWOORD), (' and ' if en else ' en ')
+    f['roepnaam'] = (order.get('roepnaam') or '').strip() or f['voornaam']
+    f['tijd_onbekend'] = onbekend
+    f['lp_titel'] = LP_TITEL[LANG][f['levenspad']]
+    pos = chart['pos']
+    for n, p in f['planeten'].items():
+        p['gebied'] = G[p['huis']]
+    f['zuidknoop']['gebied'] = G[f['zuidknoop']['huis']]
+    # tijd in wereldtijd (UT) en of de zomertijd gold (voor de geboortetijdnoot)
+    hh, mm_ = map(int, order['tijd'].split(':'))
+    ut = (hh * 60 + mm_ - round(tz * 60)) % 1440
+    f['ut_tijd'] = f'{ut // 60:02d}:{ut % 60:02d}'
+    y = int(order['datum'][:4])
+    zone = ZoneInfo(order.get('tz') or 'Europe/Amsterdam')
+    dst = zone.dst(datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M'))
+    f['zomertijd'] = bool(dst) and not ((order.get('tz') or 'Europe/Amsterdam') == 'Europe/Amsterdam' and y < 1977)
+    # elementen in gewone woorden: zonder huis, met wat "weinig" en "ontbreekt" heet (§6.7.3)
+    laagste = min(k['aantal'] for k in f['el_kaarten'] if k['aantal'] >= 2) if any(k['aantal'] >= 2 for k in f['el_kaarten']) else None
+    for k in f['el_kaarten']:
+        e = k['element']
+        per = {}
+        for n in TIEN:
+            if pos[n]['sign'] in EL[e]:
+                per.setdefault(pos[n]['sign'], []).append(nm(n))
+        wie = [f"{_lijst(ns, EN_)} in {nm(t)}" for t, ns in per.items()]
+        buiten = [f"{nm(x)} in {f[k2]['teken']}" for x, k2 in (('Ascendant', 'asc'), ('Midhemel', 'mc'))
+                  if not onbekend and chart_teken(chart, k2) in EL[e]]
+        k['wie_v7'] = ' · '.join(wie + ([('outside the count: ' if en else 'buiten de telling: ') + _lijst(buiten, EN_)] if buiten else [])) \
+            or ('None of the ten planets' if en else 'Geen van de tien planeten')
+        k['status'] = ('missing' if en else 'ontbreekt') if k['aantal'] == 0 else ('little' if en else 'weinig') if k['aantal'] == 1 \
+            else (('the least' if en else 'het minst') if k['aantal'] == laagste and k['aantal'] < max(x['aantal'] for x in f['el_kaarten']) else '')
+    naam_el = {'vuur': 'fire', 'lucht': 'air', 'water': 'water', 'aarde': 'earth'} if en else {e: e for e in EL}
+    telling = _lijst([f"{tw[k['aantal']]} in {naam_el[k['element']]}" for k in f['el_kaarten'] if k['aantal']], EN_)
+    zin = [f'Your ten planets are spread like this: {telling}.' if en else f'Je tien planeten verdelen zich zo: {telling}.']
+    if not onbekend:
+        ea, em = (next(e for e in EL if chart_teken(chart, x) in EL[e]) for x in ('asc', 'mc'))
+        zin.append(f"Your Ascendant in {nm(f['asc']['teken'])} is {naam_el[ea]} and your Midheaven in {nm(f['mc']['teken'])} is {naam_el[em]}; "
+                   'they do not count in this overview.' if en else
+                   f"Je Ascendant in {f['asc']['teken']} is {ea} en je Midhemel in {f['mc']['teken']} is {em}; die tellen in dit overzicht niet mee.")
+    tempo = (dict(hoofd=('likes to start', 'like to start'), vast=('likes to keep going', 'like to keep going'), veranderlijk=('likes to adapt', 'like to adapt'))
+             if en else dict(hoofd=('begint graag', 'beginnen graag'), vast=('houdt graag vol', 'houden graag vol'), veranderlijk=('beweegt graag mee', 'bewegen graag mee')))
+    mods = sorted(chart['modaliteiten'].items(), key=lambda kv: -kv[1])
+    delen = [f"{tw[v] if v else ('none' if en else 'geen enkele')} {tempo[m][v > 1]}" for m, v in mods]
+    v0 = mods[0][1]
+    delen[0] = f"{tw[v0]} {('planet' if en else 'planeet') if v0 == 1 else ('planets' if en else 'planeten')} {tempo[mods[0][0]][v0 > 1]}"
+    zin.append(('In terms of pace: ' if en else 'Naar tempo bekeken: ') + _lijst(delen, EN_) + '.')
+    f['el_lead_v7'] = ' '.join(zin)
+    # bijzonderheden uit §2 die verdieping.py niet geeft (in de taal van de Blueprint via nm)
+    bz = []
+    for n, v in pos.items():
+        g = int(v['lon'] % 30)
+        if g in (0, 29):
+            bz.append(f"{nm(n)} at the very {'start' if g == 0 else 'end'} of {nm(v['sign'])} ({g}°)" if en else
+                      f"{n} helemaal aan het {'begin' if g == 0 else 'eind'} van {v['sign']} ({g}°)")
+    for a in chart['aspecten']:
+        duo = {a['a'], a['b']}
+        if 'Noordknoop' in duo and duo & {'Zon', 'Maan'} and a['type'] in ('conjunct', 'oppositie'):
+            p = (duo - {'Noordknoop'}).pop()
+            knoop = 'Noordknoop' if a['type'] == 'conjunct' else 'Zuidknoop'
+            bz.append(f"nodal axis at the {nm(p)}: {nm(p)} conjunct {nm(knoop)} (orb {a['orb']}°)" if en else
+                      f"knopenas bij de {p}: {p} conjunct {knoop} (orb {a['orb']}°)")
+        if a['orb'] <= 1:
+            bz.append(f"near-exact aspect: {nm(a['a'])} {nm(a['type'])} {nm(a['b'])} (orb {a['orb']}°)" if en else
+                      f"bijna exact aspect: {a['a']} {a['type']} {a['b']} (orb {a['orb']}°)")
+    f['bijzonder'] = bz
+    # geboortetijd onbekend: wisselt de Maan die dag van teken? (§4.1, script rekent, de tekst noemt beide)
+    f['maan_wissel'] = maan_wissel(order['datum'], tz) if onbekend else None
+    for w in f['tijdnoot']['wissels']:
+        if w['soort'] == 'huis':
+            w['gebied_van'], w['gebied_naar'] = G[w['van']], G[w['naar']]
+    f['geboortetijdnoot_v7'] = tijdnoot_v7(f, order)
+
+
+TAL = {'nl': ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien',
+              'vijftien', 'zestien', 'zeventien', 'achttien', 'negentien', 'twintig', 'eenentwintig', 'tweeëntwintig', 'drieëntwintig',
+              'vierentwintig', 'vijfentwintig', 'zesentwintig', 'zevenentwintig', 'achtentwintig', 'negenentwintig', 'dertig'],
+       'en': ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
+              'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four',
+              'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty']}
+RANG = {'nl': ['', 'eerste', 'tweede', 'derde', 'vierde', 'vijfde', 'zesde', 'zevende', 'achtste', 'negende', 'tiende', 'elfde', 'twaalfde'],
+        'en': ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth']}
+
+
+def tijdnoot_v7(f, order):
+    """Geboortetijdnoot als vaste scripttekst (v7.1 §4.1 en §17 regel 2), zonder het label "Geboortetijdnoot:" ervoor.
+    Leeg als de noot niet verplicht is. Alle minuten, huizen en tekens komen uit datalaag.wissels()."""
+    en, tn = LANG == 'en', f['tijdnoot']
+    if tn['zekerheid'] == 'onbekend':
+        return ('Your birth time is not known, so this chart has been calculated for 12:00 noon. The planets in their signs remain; '
+                'Ascendant, Midheaven and houses depend on the exact time and are left out.' if en else
+                'Je geboortetijd is niet bekend, daarom is deze kaart berekend op 12:00 uur. De planeten in hun tekens blijven staan; '
+                'Ascendant, Midhemel en huizen hangen af van de exacte tijd en zijn weggelaten.')
+    if not f['tijdnoot_nodig']:
+        return ''
+    ams = (order.get('tz') or 'Europe/Amsterdam') == 'Europe/Amsterdam'
+    zone = ('Dutch time' if ams else 'local time') if en else ('Nederlandse tijd' if ams else 'lokale tijd')
+    ut = f"{f['ut_tijd']} Universal Time, UT" if en else f"{f['ut_tijd']} wereldtijd, UT"
+    zinnen = [f"the starting point is the time given, {f['geboortetijd']} {zone} ({ut})." if en else
+              f"uitgangspunt is de doorgegeven tijd, {f['geboortetijd']} {zone} ({ut})."]
+    if tn['zekerheid'] == 'ongeveer':
+        zinnen.append('That time was given as an approximation.' if en else 'Die tijd is bij benadering opgegeven.')
+    T, R = TAL[LANG], RANG[LANG]
+    asc = False
+    for w in tn['wissels']:
+        mins = T[w['minuten']] if w['minuten'] < len(T) else str(w['minuten'])
+        mins = (f"{mins} {'minute' if w['minuten'] == 1 else 'minutes'} {'earlier' if w['richting'] == 'eerder' else 'later'}" if en else
+                f"{mins} {'minuut' if w['minuten'] == 1 else 'minuten'} {w['richting']}")
+        if w['soort'] == 'teken':
+            asc = True
+            zinnen.append(f"Had you been born {mins}, your Ascendant would be {nm(w['naar'])} instead of {nm(w['van'])}, and your chart ruler "
+                          f"{nm(w['chartheerser_naar'])} instead of {nm(w['chartheerser_van'])}." if en else
+                          f"{mins.capitalize()} is je Ascendant {w['naar']} in plaats van {w['van']}, en je chartheerser {w['chartheerser_naar']} "
+                          f"in plaats van {w['chartheerser_van']}.")
+        elif w['wat'] == 'Noordknoop':
+            zinnen.append(f"Had you been born {mins}, your nodal axis would shift: your North Node would be in your {R[w['naar']]} house instead of the {R[w['van']]}." if en else
+                          f"{mins.capitalize()} verschuift je knopenas: je Noordknoop staat dan in je {R[w['naar']]} huis in plaats van het {R[w['van']]}.")
+        else:
+            je = w['wat'] in ('Zon', 'Maan')   # "je Zon", maar "Saturnus"
+            zinnen.append(f"Had you been born {mins}, {'your ' if je else ''}{nm(w['wat'])} would be in your {R[w['naar']]} house instead of the {R[w['van']]}." if en else
+                          f"{mins.capitalize()} staat {'je ' if je else ''}{w['wat']} in je {R[w['naar']]} huis in plaats van het {R[w['van']]}.")
+    if not asc:
+        m = T[tn['marge_asc_min']] if tn['marge_asc_min'] < len(T) else str(tn['marge_asc_min'])
+        zinnen.append(f"Your Ascendant stays {f['asc']['teken']} within {m} minutes earlier or later." if en else
+                      f"Je Ascendant blijft {f['asc']['teken']} binnen {m} minuten eerder of later.")
+    zinnen.append('If you know your exact time from your birth certificate, it is worth checking. Small differences of one arc minute with other '
+                  'programs arise because we truncate arc minutes.' if en else
+                  'Ken je je exacte tijd uit de geboorteakte, dan is het de moeite waard die na te gaan. Kleine verschillen van één boogminuut '
+                  "met andere programma's ontstaan doordat wij boogminuten afkappen.")
+    return ' '.join(zinnen)
+
+
+def chart_teken(chart, k):
+    return sign(chart[k])
+
+
+def maan_wissel(datum, tz):
+    y, m, d = map(int, datum.split('-'))
+    jd0 = swe.julday(y, m, d, 0) - tz / 24
+    t = lambda jd: int(swe.calc_ut(jd, swe.MOON)[0][0] // 30)
+    if t(jd0) == t(jd0 + 1 - 1e-6):
+        return None
+    lo, hi = jd0, jd0 + 1 - 1e-6
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if t(mid) == t(jd0) else (lo, mid)
+    minuut = int(round((hi - jd0) * 1440)) % 1440
+    return dict(tekens=[nm(TEKENS[t(jd0)]), nm(TEKENS[t(jd0 + 1 - 1e-6)])], tijd=f'{minuut // 60:02d}:{minuut % 60:02d}')
 
 
 # masterprompt v4.9 B: marge in minuten (planeet van huis, Ascendant van teken) per zekerheid van de geboortetijd
@@ -282,4 +516,7 @@ if __name__ == '__main__':
     assert tz_offset('Europe/Amsterdam', '1972-07-10', '14:00') == 1.0
     assert tz_offset('Europe/Amsterdam', '1990-07-10', '14:00') == 2.0
     assert modaliteit_zin({'vast': 5, 'veranderlijk': 3, 'hoofd': 2}) == 'Vijf staan in vaste tekens, drie in veranderlijke tekens en twee in hoofdtekens.'
+    # v7.1 §4.2: Persoonlijke Maand = PJ + kalendermaand, gereduceerd; december bij PJ 8 is 20 → 2, PJ 9 + februari = 11 blijft staan
+    assert reduceer(8 + 12) == 2 and reduceer(9 + 2) == 11
+    assert TAL['nl'][26] == 'zesentwintig' and RANG['en'][12] == 'twelfth'
     print('datalaag ok')

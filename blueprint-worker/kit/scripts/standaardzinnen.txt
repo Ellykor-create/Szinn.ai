@@ -1,9 +1,328 @@
-# Vaste structuurzinnen uit het bouwsjabloon (openers, introductie 02, kalender, prompts, colofon).
-# Deze mogen in elke Blueprint letterlijk terugkomen. Voeg hier alleen sjabloonzinnen toe, nooit persoonlijke duiding.
+# Vaste tekst die in elke Blueprint letterlijk mag terugkomen (audit.py: ronde 2, "vaste tekst, geen overname").
+# audit.py telt de str-variabelen van szinn_vast.py zelf al mee; dit bestand vult aan met wat daar niet als zin te vinden is:
+# de schaduwsectie (szinn_schaduw.py), de bijlage (szinn_bijlage_verdieping.py), teksten in tuples/dicts (mandala-onderschrift,
+# colofon, koppen) en de vaste stukken van templates rond {placeholders}. Eén zin of zinsdeel per regel (substring-match).
+# Standaard v7.1 (nagebouwd uit de v7.1-voorbeelden, november 2026). Nieuwe vaste tekst hoort hier meteen bij (masterprompt 6.6).
+
+# --- standaard v7.1: vaste teksten uit de kitbestanden ---
+Placidus huizensysteem · Swiss Ephemeris · Ware knoop · Berekend vanuit
+Wat deze woorden betekenen, staat in de legenda in de bijlage
+Swiss Ephemeris · Ware knoop · Berekend vanuit
+wereldtijd, UT), omdat de geboortetijd niet bekend is · Boogminuten afgekapt · Wat deze woorden betekenen, staat in de legenda in de bijlage
+dit zijn de plekken in je kaart waar het meest te ontdekken valt.
+Gebruik die plekken als wegwijzers als je verder wilt.
+dit boek is voor jou.
+Gefaciliteerd door Elly Elizabeth Korving · SZINN · szinn.ai
+Elly Elizabeth Korving · Alterego BV · All rights reserved
+Dit document is persoonlijk en vertrouwelijk.
+De SZINN-methodologie en de opbouw van dit document zijn beschermd; niets uit dit document mag worden verveelvoudigd zonder de uitdrukkelijke schriftelijke toestemming van Alterego BV.
+Deel I · Herkenning · Wie ben ik?
+Karakter: wie je bent in balans
+De elementen: het recept erachter
+Deel II · Helderheid · Wat wil ik?
+Sacred Geometry · De Mandala
+Deel III · Integratie · Waar ga ik heen?
+Persoonlijke kalender · 6 maanden
+Bijlage · Verdieping onder alle lagen
+juist nu je van een jaar van
+juist nu je in een jaar van
+tot eind december loop je in je Persoonlijk Jaar
+vanaf januari in je Persoonlijk Jaar
+Elke maandkaart toont je maandgetal en de momenten waarop een trage planeet een punt uit je geboortekaart raakt.
+Soms komt een planeet er alleen heel dichtbij en keert dan om; dat staat er dan bij.
+Bij elk moment lees je wat het zou kunnen betekenen, en onderaan staan de nieuwe en de volle maan.
+Wat je in dit document vindt
+Lees deze Blueprint als een spiegel
+01 — Visie & Missie
+Deel I · Wie ben ik?
+Wie je bent als je in balans bent
+Wat er gebeurt als je uit balans raakt
+De kern van je valkuilen · verder bij Schaduwkanten + ankers
+Wat je meebrengt dat de wereld nodig heeft
+Je gave is je richting
+De kern van je elementen
+Een nieuw paradigma van zelfherkenning.
+Deel II · Wat wil ik?
+Hoe je planeten met elkaar praten
+Wat opvalt in jouw kaart
+04 — Noord- & Zuidknoop
+De kerngetallen uit je geboortedatum
+Hoe je je talenten inzet:
+Wat je van binnen verlangt:
+Wat dit voor jou betekent
+De cyclus van dit halfjaar
+06 — Kabbalah & Tikkun
+Planeten die naar binnen werken
+Een frequentie om te herkennen
+08 — Overzicht & Samenvatting
+Deel III · Waar ga ik heen?
+09 — Leven vanuit flow
+Sin · Sinn · Zin
+Vijf reflectievragen over jouw flow
+11 — Werken met de energie
+Jouw vier lagen op dit moment
+Hoe jouw zes gaven oplichten in je kaart
+De toestemming die je jezelf mag geven
+De zin om mee te nemen
+Waar ga je vanaf hier naartoe?
+Hoe je hiervandaan verder gaat
+Jouw verdieping: de bijzonderheden van je kaart
+Tel je alle cijfers van
+achter elkaar op, dan kom je op
+: beide rekenwijzen geven hetzelfde Levenspad.
+Elke planeet staat op deze cirkel op de plek van dat moment.
+Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in
+en amethist naar je Zuidknoop in
+Je geboortetijd is niet bekend; daarom staat Ram links en zijn er geen huizen getekend.
+Elke planeet staat op deze cirkel op de plek van 12:00 uur; de Maan heeft geen verbindingslijnen, omdat de plek van de Maan van je geboortetijd afhangt.
+Ascendant links, tekens tegen de klok in · Flower of Life en Metatron's Cube in de binnencirkel · Merkaba op de ware knoop
+Verbindingslijnen tussen je planeten: rood waar twee planeten schuren of tegenover elkaar staan, blauw waar planeten elkaar steunen
+Ram links, tekens tegen de klok in · Flower of Life en Metatron's Cube in de binnencirkel · Merkaba op de ware knoop
+We rekenen met je volledige geboortenaam:
+Alle letters samen tellen op tot
+Pythagorisch systeem · Berekend vanuit
+dit zijn de gaven die jij meeneemt, de dingen waar een ander echt iets aan heeft.
+Deze Blueprint is een begin.
+Wat je hebt gelezen is een momentopname van de energetische signatuur die je vanaf je eerste ademhaling met je meedraagt.
+Het is niet compleet en kan dat ook nooit zijn.
+Het leven blijft lagen toevoegen.
+Dit document is niet bedoeld om in één keer te begrijpen.
+Laat het op je inwerken.
+Kom er de komende maanden op terug.
+Wat nu abstract voelt, kan over drie maanden precies de zin zijn die je nodig hebt
+Integratie · Schaduwkanten + ankers
+Jouw schaduwkanten zijn niet je vijanden
+Een schaduw kan een kracht zijn die te ver doorschiet, vaak gevormd door gewoontes, omstandigheden en wat je hebt meegemaakt.
+Hieronder staan een paar patronen die misschien bij je opkomen.
+Bij elk patroon lees je hoe het eruit kan zien, welke thema's in je geboortekaart erbij passen, welke kracht erachter zit, en een anker: één kleine oefening voor het moment dat je het merkt.
+Neem mee wat je herkent; wat niet past, mag je laten liggen.
+Verwante thema's in je geboortekaart:
+De kracht achter dit patroon:
+Uit de loop stappen · van drama naar eigen keuze
+Een schaduw kan werken als een loop: je reageert zoals je meestal reageert, en de situatie loopt zoals die meestal loopt.
+Psychiater Stephen Karpman beschreef zo'n loop als de dramadriehoek, met drie rollen: Slachtoffer, Aanklager en Redder.
+Die rollen zeggen niet wie iemand is.
+Het zijn reactiepatronen waar iedereen af en toe in kan schieten, en wie in één rol stapt, trekt anderen vaak mee in een van de andere rollen.
+Zo blijft het drama rondgaan.
+Binnen dit model beschrijft 'Slachtoffer' een manier van reageren, zoals je machteloos voelen of wachten tot er iets verandert.
+Dat is iets anders dan werkelijk schade of onrecht ondervinden.
+En bewust kiezen betekent niet dat jij verantwoordelijk bent voor het schadelijke gedrag van een ander.
+David Emerald beschrijft in The Empowerment Dynamic hoe elke rol kan verschuiven: van Slachtoffer naar Maker, van Aanklager naar Uitdager, van Redder naar Coach.
+Dit zijn geen stappen die je na elkaar zet.
+Welke verschuiving bij je past, hangt af van het patroon dat je bij jezelf herkent.
+De energie blijft; alleen de inzet verandert.
+Van het overkomt me naar wat wil ik, en wat kan ik doen?
+Je stopt met wachten en kijkt naar de keuzes die je wél hebt.
+wat is één kleine stap die bij mij hoort?
+Van het is jouw schuld naar dit zie ik, en dit zou ik graag anders zien .
+De scherpte blijft, maar je gebruikt die om helder te benoemen en grenzen aan te geven, zonder verwijt.
+Dat geldt ook voor de criticus in jezelf.
+wat wil ik eerlijk zeggen, zonder iemand af te kraken?
+Van laat mij het maar oplossen naar wat zou jou helpen?
+Je vertrouwt op wat de ander zelf kan, en het eigenaarschap blijft bij de ander.
+steun ik hier, of neem ik iets over?
+Misschien herken je een van deze patronen, misschien ook niet.
+De SZINN-manier · Herkenning, Helderheid, Integratie
+Een patroon kennen is één ding.
+Het op het moment zelf opmerken is iets anders, want een loop gaat snel en voelt vertrouwd.
+De SZINN-manier gebruikt dezelfde drie bewegingen als de rest van dit boek.
+Je kunt die drie in een paar tellen doorlopen, midden in een gesprek, of achteraf, als je terugkijkt op een moment dat schuurde.
+Ook achteraf herkennen telt als oefenen.
+Het begint met opmerken dat je in een bekend patroon zit.
+Vaak merkt je lijf het eerst: spanning in je buik of kaak, een warm gezicht, de neiging om je te verdedigen, iets op te lossen of je klein te maken.
+Neem even pauze en adem langzaam uit.
+Die pauze lost nog niets op, maar geeft je een beetje ruimte tussen wat er gebeurt en hoe je reageert.
+wat gebeurt er nu in mij?
+Dan kijk je naar wat er speelt, alsof je een stapje terug doet.
+Voel ik me machteloos, wijs ik naar de ander, of schiet ik te hulp?
+Wat heb ik hier zelf nodig, en wat is aan mij?
+Je hoeft jezelf niets kwalijk te nemen; zien wat er speelt is voor nu genoeg.
+in welk patroon zit ik, en wat heb ik eigenlijk nodig?
+Een loop komt met zijn eigen vragen: waarom overkomt mij dit steeds, wiens schuld is dit, hoe los ik dit voor de ander op?
+Integratie betekent dat je een andere vraag stelt: wat wil ik, wat wil ik eerlijk zeggen, hoe kan ik steunen zonder over te nemen?
+Kies daarna één kleine volgende stap, of kies bewust om nog even te wachten.
+Het lukt niet elke keer, en ook dat hoort bij oefenen.
+welke keuze past nu bij mijn eigen behoeften, waarden en grenzen?
+Hoe vaker je dit oefent, hoe eerder je de loop misschien opmerkt.
+In het begin zie je de loop vaak pas achteraf.
+Na een tijd voel je de loop misschien al aankomen, en heb je een keuze voordat het drama begint.
+Dezelfde energie, nu ingezet vanuit keuze in plaats van vanuit tekort.
+De kern van de drie verschuivingen
+De dramadriehoek is beschreven door Stephen Karpman, in zijn artikel Fairy Tales and Script Drama Analysis (Transactional Analysis Bulletin, 1968).
+De verschuiving naar Maker, Uitdager en Coach (in het Engels Creator, Challenger en Coach) komt van David Emerald, uit The Power of TED* (*The Empowerment Dynamic).
+De toepassing via Herkenning, Helderheid en Integratie, en de reflectievragen bij de schaduwkanten, zijn de SZINN-bewerking.
+Astrodienst AG (Dieter Koch en Alois Treindl), Swiss Ephemeris, astro.com/swisseph: planeetposities, huizen en transits.
+Huizensysteem van Placidus, naar Placido de Titi, Primum Mobile (1657).
+Debra Silverman, The Missing Element: Inspiring Compassion for the Human Condition (Findhorn Press, 2016).
+Stephen Arroyo, Astrology, Psychology and the Four Elements (CRCS Publications, 1975).
+Howard Sasportas, The Twelve Houses (Aquarian Press, 1985).
+Martin Schulman, Karmic Astrology, Volume 1: The Moon's Nodes and Reincarnation (Samuel Weiser, 1975).
+Melanie Reinhart, Chiron and the Healing Journey (Arkana, 1989).
+Robert Hand, Planets in Transit: Life Cycles for Living (Para Research, 1976).
+Dane Rudhyar, The Lunation Cycle (1967).
+De Pythagorische lettertabel, met de meestergetallen 11, 22 en 33 heel gelaten.
+Matthew Oliver Goodwin, Numerology: The Complete Guide (Newcastle Publishing, 1981).
+Gershom Scholem, Major Trends in Jewish Mysticism (Schocken Books, 1941), over de Levensboom en over Tikkun in de leer van Isaac Luria.
+De verbinding tussen Tikkun, de knopen en het Levenspad is de SZINN-bewerking.
+Drunvalo Melchizedek, The Ancient Secret of the Flower of Life, Volume 1 (Light Technology Publishing, 1999): Flower of Life, Metatron's Cube en de Merkaba.
+De plaatsing van je planeten en knopen in de mandala is de SZINN-bewerking.
+Karpman, Fairy Tales and Script Drama Analysis, Transactional Analysis Bulletin 7 (26), 1968, pagina 39 tot 43.
+David Emerald, The Power of TED* (*The Empowerment Dynamic) (Polaris Publishing, herziene editie 2009).
+De zes gaven en de integratielaag
+Napoleon Hill, Think and Grow Rich (The Ralston Society, 1937), over verbeelding en het onderbewuste.
+Bob Proctor, You Were Born Rich (1984), over de zes mentale vermogens.
+De opbouw in Herkenning, Helderheid en Integratie, Sin · Sinn · Zin, de reflectievragen, de praktijken en de manier waarop deze lagen samen worden gelezen: © Elly Elizabeth Korving · Alterego BV.
+De berekeningen en duidingen in dit boek staan op de schouders van de werken hieronder.
+Waar SZINN die werken combineert of bewerkt, staat dat erbij.
+De boeken staan hier zodat je zelf verder kunt kijken; het is geen leesopdracht.
+Bibliografie · waar dit boek op steunt
+Er zijn zoveel paden om je te herinneren wie je bent.
+Iedereen heeft hierin een eigen weg.
+Begin klein, blijf nieuwsgierig, en keer steeds terug naar jezelf.
+Astrodienst AG (Dieter Koch en Alois Treindl), Swiss Ephemeris, astro.com/swisseph: planeetposities en transits.
+Omdat je geboortetijd niet bekend is, zijn er geen huizen berekend.
+Hoe kan je meer verdieping creëren en nog meer jezelf gaan herinneren onder alle lagen?
+Je Blueprint is een startpunt.
+Misschien merk je dat één laag je meer raakt dan de rest: je elementen, je getallen, je Tikkun of de stilte achter de mandala.
+Niet bij alles tegelijk, maar bij wat nu roept.
+Kies één laag, één leraar en één boek.
+Leg je Blueprint ernaast en kijk wat er terugkomt.
+Wat je in twee of drie bronnen opnieuw tegenkomt, is vaak het spoor dat de moeite waard is om te volgen.
+Wat niet klopt, mag je laten liggen.
+Onder alle systemen ligt één laag die geen kaart nodig heeft: de stille aanwezigheid die alles opmerkt.
+Astrologie, getallen en Kabbalah kunnen je ernaartoe wijzen.
+Herinneren gebeurt daar, in stilte, in je adem, in een gewoon moment waarop je jezelf weer voelt.
+Al deze wegen zijn symbolische en spirituele talen, geen bewezen wetenschap.
+Jij bent de enige expert op jezelf.
+Engels voor: op één lijn staan; hier: leven op een manier die past bij wie je bent.
+een manier van kijken; het kader van waaruit je iets begrijpt.
+wat je van jongs af aan is aangeleerd en wat je daardoor nu vanzelfsprekend vindt.
+meetrillen; hier: iets raakt je of voelt waar.
+een oerbeeld: een patroon dat mensen overal herkennen, zoals de moeder, de held of de wijze.
+Engels voor blauwdruk; hier: dit boek.
+Engels voor stroom; de toestand waarin dingen vanzelf lijken te gaan.
+de symbolische taal van SZINN voor doen (Sin), ontvangen (Sinn) en creëren (Zin).
+mannelijk en vrouwelijk; hier: de namen van twee energieën, doen (Sin) en ontvangen (Sinn).
+in dit boek beeldspraak voor de energie of sfeer die je uitstraalt en aanvoelt.
+de dierenriem is een cirkel aan de hemel, verdeeld in twaalf gelijke delen: de tekens, van Ram tot en met Vissen.
+Van de aarde uit gezien bewegen de Zon, de Maan en de planeten langs die cirkel.
+In de mandala staan de tekens als symbool in de buitenste ring: ♈ Ram, ♉ Stier, ♊ Tweelingen, ♋ Kreeft, ♌ Leeuw, ♍ Maagd, ♎ Weegschaal, ♏ Schorpioen, ♐ Boogschutter, ♑ Steenbok, ♒ Waterman en ♓ Vissen.
+vuur, aarde, lucht en water; elk teken hoort bij één element.
+het punt van de dierenriem dat op het moment van je geboorte opkwam aan de oostelijke horizon; het teken waarin het ligt, is je rijzende teken.
+Het wordt gelezen als de manier waarop je de wereld binnenkomt.
+Recht ertegenover ligt de Descendant (DC).
+MC staat voor Medium Coeli, Latijn voor het midden van de hemel.
+Het is het punt van de dierenriem dat op het moment van je geboorte zijn hoogste stand van die dag bereikte, halverwege tussen opkomen en ondergaan.
+Het wordt gelezen als je roeping en je richting in de wereld.
+Recht ertegenover ligt het Imum Coeli (IC), Latijn voor het onderste van de hemel.
+de twaalf huizen verdelen je kaart in levensgebieden.
+Placidus is de rekenmethode waarmee wordt bepaald waar elk huis begint; daarvoor zijn je exacte geboortetijd en geboorteplaats nodig.
+de dierenriem is een cirkel van 360 graden, en elk teken beslaat 30 graden.
+Een positie als 23°37' betekent 23 graden en 37 boogminuten; een boogminuut is een zestigste deel van een graad.
+Afgekapt betekent dat de boogseconden zijn weggelaten en er niet naar boven is afgerond.
+de hoek tussen twee planeten in je kaart.
+Sommige hoeken worden gelezen als steun, andere als schuren.
+van de aarde uit gezien lijkt een planeet soms een tijd achteruit te lopen.
+In de astrologie wordt dat gelezen als een kracht die meer naar binnen werkt.
+In de tekening van de mandala staat het afgekort als Rx.
+de traagste planeten (Uranus, Neptunus en Pluto) staan jarenlang in hetzelfde teken, dus iedereen van jouw generatie deelt die stand.
+een klein hemellichaam met een baan tussen Saturnus en Uranus.
+In de astrologie heet het de gewonde genezer: de plek van een gevoelige wond die een gave kan worden.
+de baan die de Zon in de loop van een jaar langs de hemel lijkt af te leggen.
+twee punten waar de baan van de Maan de baan van de Zon kruist.
+De Zuidknoop staat voor wat vertrouwd is, de Noordknoop voor de groeirichting.
+de lijn tussen je Zuidknoop en je Noordknoop, die altijd recht tegenover elkaar staan.
+de maansknopen kunnen op twee manieren worden berekend: als gemiddelde (gemiddelde knoop) of als hun exacte plek op het moment van je geboorte (ware knoop).
+Deze Blueprint gebruikt de ware knoop.
+het astronomische rekenprogramma waarmee de posities van de planeten op het moment van je geboorte zijn berekend.
+UT staat voor Universal Time (wereldtijd), UTC voor Coordinated Universal Time (gecoördineerde wereldtijd): de standaardkloktijd van de wereld, waarnaar lokale tijden voor de berekening worden omgerekend.
+Een notatie als UTC+1 betekent één uur later dan die tijd.
+een school of manier van lezen binnen één systeem.
+Dezelfde kaart kan per stroming een andere vraag beantwoorden.
+astrologie die kijkt naar karakter, gevoel en gedrag, vaak via de vier elementen vuur, aarde, lucht en water.
+astrologie die de kaart leest als de groeiweg van de ziel, met Pluto en de maansknopen als kern.
+twee manieren om de dierenriem te meten.
+Westerse astrologie rekent tropisch, vanaf het begin van de lente; Vedische astrologie rekent siderisch, vanaf de sterrenbeelden.
+progressies laten je kaart symbolisch meegroeien met je leeftijd; transits zijn de planeten van nu ten opzichte van je geboortekaart.
+het getal dat uit je geboortedatum wordt berekend; gelezen als het hoofdthema van je leven.
+de drie getallen uit je geboortenaam: Uitdrukking uit alle letters (hoe je je talenten inzet), Zielenurge uit de klinkers (wat je vanbinnen verlangt) en Persoonlijkheid uit de medeklinkers (hoe anderen je ervaren).
+het getal uit je geboortedag, je geboortemaand en het lopende jaar; het thema van dat jaar binnen een cyclus van negen jaar.
+Een 9-jaar is een jaar met het getal 9, een 1-jaar een jaar met het getal 1, enzovoort.
+het getal van je Persoonlijk Jaar plus het nummer van de kalendermaand, gereduceerd; het thema van die maand binnen je jaar.
+de cijfers van een getal bij elkaar optellen tot er één cijfer overblijft; de meestergetallen 11, 22 en 33 blijven staan.
+het getallensysteem waarin elke letter een getal van 1 tot 9 krijgt.
+Deze Blueprint gebruikt dit systeem.
+11, 22 of 33: getallen die niet verder worden opgeteld en een verhoogde versie van hun basisgetal dragen.
+de mystieke traditie binnen het jodendom over hoe het goddelijke zich in de wereld uitdrukt.
+Hebreeuws voor herstel of heelmaking: wat de ziel volgens deze traditie in dit leven komt helen.
+de kaart van de Kabbalah: tien sefirot, of kwaliteiten, verbonden door paden, van het hoogste bewustzijn tot de tastbare wereld.
+de leer die wordt toegeschreven aan Hermes Trismegistus, met de zeven wetten zoals beschreven in The Kybalion (1908), zoals 'zo boven, zo beneden'.
+een boek uit het begin van de twintigste eeuw dat de zeven hermetische wetten beschrijft.
+het oude Chinese Boek der Veranderingen, met 64 hexagrammen: figuren van zes lijnen.
+een systeem dat astrologie, de I Ching, de Kabbalah en de chakra's combineert tot een kaart van hoe je energie werkt en hoe je beslist.
+een systeem van 64 sleutels, gebaseerd op de I Ching, waarin elke sleutel loopt van schaduw naar gave naar het hoogste potentieel.
+aandachtig en rustig bij een vraag of tekst blijven, zonder die meteen te willen oplossen.
+heilige geometrie: vormen en verhoudingen die in veel tradities als bouwstenen van de natuur worden gezien.
+een patroon van overlappende cirkels met een zesvoudige symmetrie.
+een figuur van dertien verbonden cirkels waarin volgens de overlevering de vijf platonische lichamen te vinden zijn.
+twee in elkaar geschoven driehoekige piramides, een ster; een symbool voor beweging tussen hemel en aarde.
+de vijf regelmatige ruimtelijke vormen: viervlak, kubus, achtvlak, twaalfvlak en twintigvlak.
+de vraag 'wie ben ik?' stellen en kijken wat overblijft als je gedachten en rollen loslaat.
+energiecentra in het lichaam volgens de yogatraditie.
+een cirkelvormig beeld om naar te kijken en stil bij te worden; hier: je geboortekaart als tekening.
+een patroon dat zich in het klein en in het groot herhaalt, zoals de vertakkingen van een boom.
+het zichtbaar of tastbaar worden van iets.
+schrijven voor jezelf, om je gedachten en gevoelens helder te krijgen.
+kunstmatige intelligentie (artificial intelligence): een computerprogramma waarmee je in gewone taal kunt praten, zoals Claude of ChatGPT.
+een vraag of opdracht die je aan een AI-hulp geeft.
+grondlegger van Art of Living en de Sudarshan Kriya-ademtechniek.
+schrijver van Think and Grow Rich (1937), over een helder doel, doorzetten en de kracht van je overtuiging.
+astrologie en psychologie via de vier elementen, in gewone en warme taal; het herkenningsdeel van dit boek is in die geest geschreven.
+over loslaten en overgave, in The Untethered Soul en The Surrender Experiment.
+onderzoekt getal, geometrie en muziek in samenhang.
+Interessant als je de mandala in dit boek verder wilt verkennen.
+over meditatie en het loslaten van oude gewoonten en zelfbeelden, onder meer in Breaking the Habit of Being Yourself (2012).
+schrijver van The Power of TED* (*The Empowerment Dynamic), over de stap uit de dramadriehoek van Stephen Karpman naar Maker, Uitdager en Coach.
+Sluit aan op Uit de loop stappen, bij je schaduwkanten.
+over herinnering en bewustzijn, onder meer in de serie Initiation.
+spiritueel coach en strateeg voor leven en werk, over overvloed, bewustzijn, trilling en vergeving, onder meer in de podcast Science of Abundance: Daily Alchemy.
+Wil je verder lezen, luisteren of oefenen, dan zijn dit leraren en denkers om zelf op onderzoek uit te gaan.
+Kijk wat jou aanspreekt en wat niet.
+Inspiratiebronnen om zelf te onderzoeken
+In deze Blueprint kom je woorden tegen uit verschillende tradities.
+Hieronder staat in gewone taal wat ze betekenen.
+Welke weg je kiest, is helemaal aan jou.
+Legenda · wat de woorden betekenen
+Remember who you are.
+Ruimte voor jouw woorden
+Handtekening Datum
+# --- sjabloonzinnen van build en schrijflaag (gelijk in alle v7.1-voorbeelden, geen vaste tekst in de masterprompt) ---
+Vraag me één ding tegelijk en wacht op mijn antwoord.
+Stel me daar vragen over, zonder adviezen.
+Vraag steeds één ding tegelijk en laat de keuzes bij mij.
+Help me met rustige vragen, zonder oplossingen, om die momenten te leren herkennen.
+Ik wil ontdekken welk reactiepatroon uit de dramadriehoek bij mij het eerst opduikt: Redder, Slachtoffer of Aanklager.
+Help me daarna zien welke verschuiving dan bij me past: naar Maker, Uitdager of Coach.
+Eén vraag per keer; de stap kies ik zelf.
+Dat traint het element dat je het minst hebt.
+Kijk eens van die tweede kant.
+Een thema om mee te leven, geen voorspelling.
+Een vraag om mee te leven:
+Binnen de psychologische astrologie is dit een thema om bewust mee te werken:
+De evolutionaire astrologie werkt veel met juist deze as, voor als je er meer over wilt lezen.
+Wat je jezelf nu kunt geven:
+van de aarde uit bekeken, schijnbaar achteruit:
+eerst van binnen, op je eigen manier, voordat het zichtbaar wordt
+als Coach vraag je wat de ander zelf wil
+als Maker kies je dan zelf je volgende stap
+Welke rol herken jij het snelst bij jezelf,
+Geboortetijdnoot: uitgangspunt is de doorgegeven tijd,
+Geboortetijdnoot: je geboortetijd en je geboorteplaats zijn niet bekend. Deze kaart is berekend op 12:00
+De tekens van de Zon en de andere planeten en de knopen veranderen in de loop van die dag niet, en hun gesprekken met elkaar nauwelijks.
+Je tien planeten verdelen zich zo:
+# --- regels uit de vorige versie die ook in v7.1 nog letterlijk voorkomen ---
 Het moment dat je een patroon ziet, niet als iets wat je overkomt maar als iets wat je draait.
-Dit deel begint bij de vier elementen en bij wie jij bent als je gewoon jezelf bent: in balans, uit balans, en wat je meebrengt.
 Alles wat hier staat is een spiegel, geen oordeel.
-Een valkuil is een talent dat te lang aan heeft gestaan.
 De meeste mensen leren zichzelf kennen via hoe anderen hen zien.
 Via hun rol in een familie, een baan, een vriendschap.
 SZINN gaat ervan uit dat er een dieper zelf is, niet gevormd door omstandigheden maar simpelweg aanwezig.
@@ -11,55 +330,21 @@ En dat dat diepere zelf een handtekening heeft, zichtbaar in de momenten en patr
 Lees haar als een uitnodiging om met iets meer nieuwsgierigheid dan gewoonlijk naar jezelf te kijken.
 Niet de helderheid van alle antwoorden weten, maar de helderheid van weten wie je bent.
 Hier staat de techniek: je geboortekaart met de berekeningen, je knopen, je getallen, je zielstaak en je mandala.
-Alles wat je in deel I hebt herkend, komt hier vandaan.
 Hier staat hoe je dit leeft: je flow, je reflectievragen, je ritme, je praktijken, je prompts, je kalender en de toestemming die je jezelf mag geven.
-De praktijken hieronder richten zich op waar de meeste beweging mogelijk is.
-Stel me vragen zodat ik zelf kan ontdekken hoe deze combinatie zich in mijn dagelijks leven laat zien, zonder dat je me vertelt wat ik zou moeten doen.
-Elke maand draagt een eigen kleur van energie, en onder elke maand staan de transits die in die maand precies op jouw kaart vallen.
-Hoe bewuster je dit ritme volgt, hoe meer je meebeweegt met de stroom van je jaar.
-De SZINN-methodologie en de opbouw van dit document zijn beschermd; niets uit dit document mag worden verveelvoudigd zonder de uitdrukkelijke schriftelijke toestemming van Alterego BV.
-Dit SZINN Alignment Blueprint is geen waarheid.
 Lees deze sectie niet als een oordeel.
 Hier wordt het direct, maar nooit hard.
-Hier eindigt elke goede lezing, omdat je ziel dit niet voor niets heeft gekozen.
 Deze lezing werkt met drie lagen: wie je bent als je in balans bent, wat er gebeurt als je uit balans raakt, en wat je meebrengt dat de wereld nodig heeft.
-Jouw volledige geboortekaart, gegenereerd vanuit jouw exacte geboortedata, met de planeten op hun precieze ecliptische graden.
-In het hart staat de Merkaba op de knopen-as: het gouden punt reikt naar jouw Noordknoop in
-Ascendant links, tekens tegen de klok in · Flower of Life en Metatron's Cube in de binnencirkel · Merkaba op de ware knoop
-Je persoonlijke maandgetallen zijn berekend vanuit Persoonlijk Jaar
-en vanaf januari vanuit Persoonlijk Jaar
-Inner Permissions zijn briefjes waarop staat wat je jezelf mag toestaan, omdat niemand anders die toestemming gaat geven.
-Wat er gebeurt als je uit balans raakt
-Wat je meebrengt dat de wereld nodig heeft
-Wie je bent als je in balans bent
-De toestemming die je jezelf mag geven
-Een frequentie om te herkennen
-Persoonlijke kalender · september 2026 tot februari 2027
-Daarna volgt de persoonlijke introductie.
 Wat resoneert, neem je mee. Wat niet klopt, laat je los.
-Dit SZINN Alignment Blueprint is geen waarheid. Het is een spiegel, een reflectie. Wat resoneert, neem het mee. Wat niet klopt, laat het los. Beschouw niets hier als absolute waarheid. Ga zelf op onderzoek. Jij bent altijd de enige expert op jouzelf.
 De meeste mensen leren zichzelf kennen via hoe anderen hen zien. Via hun rol in een familie, een baan, een vriendschap. Via wat er van hen verwacht wordt.
 Lees deze sectie niet als een oordeel. Lees haar als een uitnodiging om met iets meer nieuwsgierigheid dan gewoonlijk naar jezelf te kijken. Wat resoneert, neem het mee. Wat niet klopt, laat het los.
 Lees het niet in één keer. Eén sectie tegelijk is genoeg.
 Het sluitstuk en tegelijk het moeilijkste. Kennis is niet genoeg.
 Concreet, dagelijks, in jouw eigen tempo.
-Voor jou is dat nu vooral
 Lees ze hardop. Onderteken degene die het meest schuurt.
-Dit document is persoonlijk en vertrouwelijk.
 Deze lezing werkt met drie lagen: wie je bent als je in balans bent, wat er gebeurt als je uit balans raakt, en wat je meebrengt dat de wereld nodig heeft. Dit is de eerste laag.
-# Vaste zinnen uit build_blueprint.py (automatische pipeline). Alleen structuur, geen persoonlijke duiding.
-Dit ben jij. Deze Blueprint is je spiegel daarbij.
-Over de tien planeten gerekend krijg je deze verhouding:
-Lees deze Blueprint als een spiegel
 De berekende maanstanden en transits zijn astronomische gegevens.
 De thema's die we eraan verbinden zijn uitnodigingen tot reflectie, geen voorspellingen.
 Binnen deze symbolische taal geldt: getallen spiegelen, ze bewijzen niets.
 Vier talen, één mogelijke spiegel.
 Jouw dagelijkse en seizoensritme op basis van jouw kaart.
-Gefaciliteerd door Elly Elizabeth Korving · SZINN · szinn.ai
-Elly Elizabeth Korving · Alterego BV · All rights reserved
-Placidus huizensysteem · Swiss Ephemeris · Ware knoop · Berekend vanuit
-Pythagorisch systeem · Berekend vanuit
-Wie alle cijfers van je geboortedatum in één keer optelt
-als ondertoon onder je Levenspad.
 Ik geef mezelf toestemming om
