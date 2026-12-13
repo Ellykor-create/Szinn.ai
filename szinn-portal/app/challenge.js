@@ -202,7 +202,11 @@ const dkey = n => n + ':' + L();
 function ensureDay(n) {
   if (!n || S.day[dkey(n)] || S.day[dkey(n) + '_p'] || S.dayErr[dkey(n)]) return; // fout: pas opnieuw via 'probeer opnieuw'
   S.day[dkey(n) + '_p'] = 1;
-  call('/api/challenge/day/' + n + '?lang=' + L())
+  // 409 direct na het starten: de verse start is nog niet leesbaar (Blobs is eventually
+  // consistent). Twee keer opnieuw proberen i.p.v. meteen een foutmelding.
+  const get = left => call('/api/challenge/day/' + n + '?lang=' + L())
+    .catch(e => { if (e && e.status === 409 && left) return new Promise(r => setTimeout(r, 2000)).then(() => get(left - 1)); throw e; });
+  get(2)
     .then(d => { S.day[dkey(n)] = d || {}; })
     .catch(e => { S.dayErr[dkey(n)] = e; })
     .finally(() => { delete S.day[dkey(n) + '_p']; paint(); });
