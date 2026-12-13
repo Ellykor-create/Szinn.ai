@@ -3622,7 +3622,15 @@ function orderActions(o){
     var other=EN()
       ? ' <a href="/portaal/blueprint?t='+o.viewToken+'" class="btn">NL</a>'
       : ((o.blueprintLanguages||[]).indexOf('en')>-1 ? ' <a href="/portaal/blueprint?t='+o.viewToken+'&lang=en" class="btn">EN</a>' : '');
-    var pdf=o.pdfAvailable ? ' <a href="/api/orders/'+o.viewToken+'/pdf?lang='+(EN()?'en':'nl')+'" class="btn">PDF</a>' : '';
+    var pdfUrl='/api/orders/'+o.viewToken+'/pdf?lang='+(EN()?'en':'nl');
+    // v7: een knop per editie die de order heeft; oudere orders houden de ene PDF-knop.
+    var ED=EN()
+      ? {digitaal:'A4 · Digital',a5digitaal:'A5 · Travel Edition',a4boek:'A4 · Book (to print and write in)',a5boek:'A5 · Book · Travel Edition'}
+      : {digitaal:'A4 · Digitaal',a5digitaal:'A5 · Travel Edition',a4boek:'A4 · Boek (om te printen en in te schrijven)',a5boek:'A5 · Boek · Travel Edition'};
+    var eds=o.editions||[];
+    var pdf=!o.pdfAvailable ? '' : eds.length>1
+      ? eds.map(function(e){ return ' <a href="'+pdfUrl+'&soort='+e+'" class="btn" target="_blank" rel="noopener">'+ED[e]+'</a>'; }).join('')
+      : ' <a href="'+pdfUrl+'" class="btn">PDF</a>';
     return '<a href="/portaal/blueprint?t='+o.viewToken+langQ()+'" class="btn btn-primary">'+(EN()?'View blueprint':'Blueprint bekijken')+'</a>'+other+pdf;
   }
   if(o.status==='questionnaire') return '<a href="/portaal/vragenlijst?id='+o.id+'" class="btn btn-primary">'+(EN()?'Fill in questionnaire':'Vragenlijst invullen')+'</a>';

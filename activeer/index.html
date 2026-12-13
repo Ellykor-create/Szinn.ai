@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activate your SZINN gift · SZINN</title>
+<meta name="description" content="Received a SZINN gift voucher? Activate your Alignment Blueprint here.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0A07;--cream:#F6EEDF;--cream2:#FFF8EC;--gold:#C9A96E;--gold2:#A8884A;--gold3:#D9BE86;--muted:#6F6659}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Jost',system-ui,sans-serif;color:#fff;background:#0A0806;min-height:100vh}
+.bg{position:fixed;inset:0;background:url(/assets/img/app/milky.jpg) center top/cover no-repeat}
+.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.15) 0%,rgba(10,8,6,.55) 55%,#0A0806 100%)}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:18px 22px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;text-decoration:none}
+.brand img{width:34px;height:34px;object-fit:contain}.brand span{font-family:'Playfair Display',serif;letter-spacing:.42em;font-size:16px;padding-left:.42em}
+.lang{display:flex;gap:4px}.lang button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+main{position:relative;max-width:560px;margin:0 auto;padding:6px 22px 40px;text-align:center}
+.lbl{font-size:11px;letter-spacing:.3em;color:var(--gold3);text-transform:uppercase}
+h1{font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(36px,9vw,48px);line-height:1.05;margin:8px 0 4px}
+.sub{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:#F3E6CC;margin:0 0 22px}
+.voucher{position:relative;margin:0 auto;max-width:420px;aspect-ratio:1.6;border-radius:16px;background:url(/assets/img/app/gift.jpg) right center/cover;box-shadow:0 0 0 1px rgba(201,169,110,.5),0 20px 50px rgba(0,0,0,.55);transform:rotate(-4deg);display:flex;align-items:center;justify-content:center;text-align:center}
+.voucher .in{font-family:'Playfair Display',serif;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.voucher .in img{width:34px;height:34px;object-fit:contain}
+.voucher .s{font-size:12px;letter-spacing:.3em;margin-top:4px}.voucher .n{font-size:28px;line-height:1.05;margin-top:4px}
+.voucher .v{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.25em;text-transform:uppercase;margin-top:8px}
+.voucher .scan{position:absolute;right:16px;bottom:16px;width:46px;height:46px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center}
+.steps{list-style:none;margin:30px 0 0;padding:4px 0;background:var(--cream2);border-radius:18px;color:var(--ink);text-align:left;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.steps li{display:flex;align-items:center;gap:14px;padding:16px 20px;font-size:16px}
+.steps li+li{border-top:1px solid #E9DDC6}
+.steps svg{flex:none;width:26px;height:26px;stroke:var(--gold2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.steps .n{margin-left:auto;font-family:'Playfair Display',serif;font-size:20px;color:var(--gold2)}
+.lead{font-size:16px;line-height:1.55;color:#EEE6D6;margin:22px 0}
+label{display:block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold3);margin-bottom:8px}
+.code{width:100%;font:inherit;font-size:18px;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:15px 16px;border-radius:12px;border:1px solid rgba(201,169,110,.6);background:rgba(10,8,6,.55);color:#fff}
+.code::placeholder{color:rgba(255,255,255,.45);letter-spacing:.04em;text-transform:none}
+.btn{display:block;width:100%;margin-top:14px;padding:18px 20px;border-radius:999px;border:0;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:linear-gradient(90deg,#B89558,#D9BE86 50%,#B89558);box-shadow:0 10px 30px rgba(201,169,110,.25);cursor:pointer;text-decoration:none}
+.err{min-height:20px;font-size:13px;color:#F0C9A0;margin:8px 0 0}
+.note{font-size:15px;color:#EBD9AE;margin-top:18px}.note a{color:#EBD9AE}
+footer{position:relative;text-align:center;font-size:12px;color:rgba(255,255,255,.55);padding:10px 20px 30px}
+footer a{color:rgba(255,255,255,.7);margin:0 8px}footer em{display:block;font-family:'Playfair Display',serif;font-size:18px;color:#fff;margin-bottom:8px}
+.lang button{position:relative}.lang button::before{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/" data-href-nl="/nl/"><img src="/assets/img/mark.png" alt="SZINN logo"><span>SZINN</span></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button></div>
+</header>
+<main>
+  <p class="lbl" data-t="lbl"></p>
+  <h1 data-t="h1"></h1>
+  <p class="sub" data-t="sub"></p>
+  <div class="voucher" role="img" aria-label="SZINN Alignment Blueprint gift voucher">
+    <div class="in"><img src="/assets/img/mark.png" alt=""><div class="s">SZINN</div><div class="n">Alignment<br>Blueprint</div><div class="v" data-t="voucher"></div></div>
+    <span class="scan"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0D0A07" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg></span>
+  </div>
+  <ol class="steps">
+    <li><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 0 6-1.5S14 5 12 9"/></svg><span data-t="l1"></span><span class="n">1</span></li>
+    <li><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span data-t="l2"></span><span class="n">2</span></li>
+    <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="l3"></span><span class="n">3</span></li>
+  </ol>
+  <p class="lead" data-t="lead"></p>
+  <form id="f" novalidate>
+    <label for="code" data-t="label"></label>
+    <input class="code" id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit"><span data-t="act"></span> →</button>
+  </form>
+  <p class="note"><span data-t="have"></span> <a href="/app" data-t="login"></a></p>
+</main>
+<footer>
+  <em>Remember who you are.</em>
+  <a href="/privacy-en" data-href-nl="/privacy" data-t="privacy"></a><a href="/terms" data-href-nl="/voorwaarden" data-t="terms"></a><a href="mailto:info@szinn.ai">info@szinn.ai</a>
+</footer>
+<script>
+/* De code gaat naar het dashboard: /app?code=… toont daar het code-scherm (szinn-portal/app/app.js). */
+var APP='/app';
+var TX={
+ lbl:['1 · Discover','1 · Ontdek'],h1:['Welcome to SZINN','Welkom bij SZINN'],sub:['You have received a special gift…','Je hebt een bijzonder cadeau ontvangen…'],
+ voucher:['Gift voucher','Cadeaubon'],l1:['Receive the SZINN gift voucher','Ontvang de SZINN Cadeaubon'],l2:['Scan the QR code','Scan de QR-code'],l3:['Go to szinn.ai and activate your code','Ga naar szinn.ai en activeer je code'],
+ lead:['This is the online space that belongs to your SZINN Alignment Blueprint.','Dit is de online omgeving die hoort bij jouw SZINN Alignment Blueprint.'],
+ label:['Your unique code','Jouw unieke code'],ph:['For example SZINN-AB2C-D3EF','Bijvoorbeeld SZINN-AB2C-D3EF'],act:['Activate your Blueprint','Activeer jouw Blueprint'],
+ err:['Please fill in the code from your gift voucher.','Vul de code van je cadeaubon in.'],have:['Already have an account?','Heb je al een account?'],login:['Log in','Log in'],
+ privacy:['Privacy','Privacy'],terms:['Terms','Voorwaarden'],title:['Activate your SZINN gift · SZINN','Activeer je SZINN-cadeau · SZINN']};
+var q=new URLSearchParams(location.search),L;
+function store(k,v){try{v===undefined?v=localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){v=null}return v}
+L=q.get('lang')||store('szinn_lang')||((navigator.language||'').toLowerCase().indexOf('nl')===0?'nl':'en');if(L!=='nl')L='en';
+function render(){var i=L==='nl'?1:0;document.documentElement.lang=L;document.title=TX.title[i];
+ document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=TX[e.getAttribute('data-t')][i]});
+ document.getElementById('code').placeholder=TX.ph[i];
+ document.querySelectorAll('[data-href-nl]').forEach(function(a){if(!a.dataset.hrefEn)a.dataset.hrefEn=a.getAttribute('href');a.setAttribute('href',L==='nl'?a.dataset.hrefNl:a.dataset.hrefEn)});
+ document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===L?'true':'false')});}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){L=b.dataset.lang;store('szinn_lang',L);render()})});
+var c=q.get('code');if(c)document.getElementById('code').value=c.toUpperCase();
+document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var v=document.getElementById('code').value.trim().toUpperCase(),i=L==='nl'?1:0,e=document.getElementById('err');
+ if(!v){e.textContent=TX.err[i];return}e.textContent='';location.href=APP+'?lang='+L+'&code='+encodeURIComponent(v);});
+render();
+</script>
+<script src="/assets/js/smooth.js" defer></script>
+</body>
+</html>

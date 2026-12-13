@@ -12,24 +12,24 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    .gp{font-size:15.5px;--g-ink:#0D0A07;--g-cream:#F9F5F0;--g-cream2:#F3ECE2;--g-line:#E6DDCD;--g-gold:#C9A96E;--g-gold3:#B8862B;--g-muted:#6F6659;font-family:'Inter',sans-serif;color:#1C1410;line-height:1.6;background:var(--g-cream)}
+    .gp{font-size:15.5px;--g-ink:#0D0A07;--g-cream:#F9F5F0;--g-cream2:#F3ECE2;--g-line:#E6DDCD;--g-gold:#C9A96E;--g-gold3:#B8862B;--g-muted:#6F6659;font-family:'Jost',sans-serif;color:#1C1410;line-height:1.6;background:var(--g-cream)}
     .gp *{box-sizing:border-box}
-    .gp h1,.gp h2,.gp h3,.gp blockquote{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.12;margin:0;color:#1C1410}
+    .gp h1,.gp h2,.gp h3,.gp blockquote{font-family:'Playfair Display',serif;font-weight:500;line-height:1.12;margin:0;color:#1C1410}
     .gp .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
     .gp section{scroll-margin-top:24px}
-    .gp .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Inter',sans-serif;font-weight:600;font-size:14.5px;padding:13px 24px;border-radius:5px;border:1px solid transparent;cursor:pointer;background:var(--g-gold);color:var(--g-ink);text-decoration:none;transition:background .2s}
+    .gp .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Jost',sans-serif;font-weight:600;font-size:14.5px;padding:13px 24px;border-radius:5px;border:1px solid transparent;cursor:pointer;background:var(--g-gold);color:var(--g-ink);text-decoration:none;transition:background .2s}
     .gp .gbtn:hover{background:#D6B87E}.gp .gbtn:disabled{opacity:.6;cursor:default}
     .gp .gbtn.ghost{background:transparent;color:#1C1410;border-color:var(--g-line)}
     .gp .eyebrow{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--g-gold3);font-weight:600;margin-bottom:14px}
     .gp .ico{width:56px;height:56px;border-radius:50%;border:1.3px solid var(--g-gold);display:flex;align-items:center;justify-content:center;flex:none}
     .gp .ico svg{width:28px;height:28px;stroke:var(--g-gold3);fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-    .gp .gnote{display:flex;align-items:center;gap:18px;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;font-size:19px;color:var(--g-gold3);text-align:center;margin:36px auto 0;max-width:820px}
+    .gp .gnote{display:flex;align-items:center;gap:18px;justify-content:center;font-family:'Playfair Display',serif;font-weight:500;font-style:italic;font-size:19px;color:var(--g-gold3);text-align:center;margin:36px auto 0;max-width:820px}
     .gp .gnote::before,.gp .gnote::after{content:'';flex:1;height:1px;background:var(--g-gold);opacity:.6;min-width:30px}
     /* site nav (zoals szinn.ai) */
     body{margin:0;background:#F9F5F0}
-    .snav{position:sticky;top:0;z-index:50;background:rgba(249,245,240,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #E6DDCD;font-family:'Inter',sans-serif;color:#1C1410}
+    .snav{position:sticky;top:0;z-index:50;background:rgba(249,245,240,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #E6DDCD;font-family:'Jost',sans-serif;color:#1C1410}
     .snav *{box-sizing:border-box}
     .snav a{color:inherit;text-decoration:none}
     .snav .swrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:24px;max-width:1180px;margin:0 auto;padding:0 32px;position:relative}
@@ -66,7 +66,7 @@
     /* hero */
     .ghero{position:relative;background:var(--g-cream);min-height:clamp(500px,calc((100vw - var(--gL) - 420px) / 1.45),700px);display:flex;align-items:center;padding:56px 0;overflow:hidden}
     .ghero{--gL:max(32px,calc((100vw - 1140px)/2 + 32px))}
-    .ghero::after{content:'';position:absolute;top:0;bottom:0;right:0;left:calc(var(--gL) + 400px);background:url('/assets/img/gift/hero-devices.jpg') 64% center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
+    .ghero::after{content:'';position:absolute;top:0;bottom:0;right:0;left:calc(var(--gL) + 440px);background:url('/assets/img/gift/hero-devices.jpg') 64% center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
     .ghero .wrap{position:relative;z-index:1;width:100%}.ghero .copy{max-width:420px}
     .ghero h1{font-size:58px;line-height:1.08}
     .ghero p.lead{font-size:16px;line-height:1.6;margin:20px 0 26px;color:#2b211a}
@@ -91,27 +91,27 @@
     .gmore p{font-size:16px;line-height:1.65;margin:0;color:#2b211a}
     /* journey */
     .gjour{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;background:var(--g-cream)}
-    .gjour .img{min-height:420px;height:100%;background:url('/assets/img/gift/journey-devices.jpg') center/cover no-repeat}
+    .gjour .img{min-height:420px;height:100%;background:url('/assets/img/digital-blueprint.jpg') 50% 22%/cover no-repeat}
     .gjour .txt{padding:56px 48px 56px 40px}
     .gjour h2{font-size:42px;margin-bottom:28px}
     .gjour ol{list-style:none;margin:0;padding:0;position:relative}
     .gjour li{display:grid;grid-template-columns:34px 56px 1fr;gap:16px;align-items:center;margin-bottom:22px;position:relative}
-    .gjour li .n{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--g-gold3)}
+    .gjour li .n{font-family:'Playfair Display',serif;font-size:22px;font-weight:500;color:var(--g-gold3)}
     .gjour li h3{font-size:21px;margin-bottom:2px}.gjour li p{font-size:13.5px;color:var(--g-muted);margin:0}
     /* integration */
     .ginteg{display:grid;grid-template-columns:1fr 1.1fr;align-items:stretch;background:var(--g-cream)}
-    .ginteg .txt{padding:64px 40px 64px max(32px, calc((100vw - 1180px)/2 + 32px))}
-    .ginteg .img{min-height:460px;background:url('/assets/img/gift/integratie-laptop.jpg') center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);mask-image:linear-gradient(90deg,transparent 0,#000 18%)}
+    .ginteg .txt{padding:64px 40px 64px max(32px, calc((100vw - 1140px)/2 + 32px))}
+    .ginteg .img{min-height:460px;background:url('/assets/img/challenge-30.jpg') 30% center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%);mask-image:linear-gradient(90deg,transparent 0,#000 6%)}
     .ginteg h2{font-size:42px;margin-bottom:14px}
     .ginteg p.intro{font-size:15px;color:#2b211a;margin:0 0 26px;max-width:480px}
-    .ginteg .quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:26px;line-height:1.25;color:var(--g-gold3);margin:0 0 12px}
-    .ginteg .tag{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;margin:4px 0 16px;color:#1C1410}
+    .ginteg .quote{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;line-height:1.25;color:var(--g-gold3);margin:0 0 12px}
+    .ginteg .tag{font-family:'Playfair Display',serif;font-size:22px;font-weight:500;margin:4px 0 16px;color:#1C1410}
     .ginteg .wa-chip{display:inline-flex;align-items:center;gap:6px}.ginteg .wa-chip .wa-logo{width:15px;height:15px}
     .ginteg .facts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
     .ginteg .facts > span{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--g-gold3);border:1px solid var(--g-gold);border-radius:20px;padding:5px 12px}
     .ginteg .wa{max-width:400px;background:#EDE6DA;border-radius:14px;padding:14px 14px 16px;box-shadow:0 14px 34px rgba(13,10,7,.10)}
     .ginteg .wa-head{display:flex;align-items:center;gap:10px;padding:0 4px 12px;border-bottom:1px solid rgba(0,0,0,.07);margin-bottom:12px}
-    .ginteg .wa-head img{width:32px;height:32px;border-radius:50%;background:#fff;padding:4px}
+    .ginteg .wa-head img{width:32px;height:32px;border-radius:50%;background:#fff;padding:4px;object-fit:contain}
     .ginteg .wa-head b{display:block;font-size:14px}.ginteg .wa-head small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--g-muted)}
     .ginteg .wa-head .wa-logo{width:16px;height:16px;border-radius:0;background:none;padding:0}
     .ginteg .msg{background:#fff;border-radius:4px 12px 12px 12px;padding:10px 12px 6px;margin-bottom:10px;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.06)}
@@ -124,7 +124,7 @@
     .gcomp .eyebrow{color:var(--g-gold)}
     .gcomp h2{color:#fff;font-size:42px;margin-bottom:14px}
     .gcomp p{font-size:15px;line-height:1.65;color:rgba(255,255,255,.88);margin:0 0 16px}
-    .gcomp em{display:block;font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--g-gold);margin-top:6px}
+    .gcomp em{display:block;font-family:'Playfair Display',serif;font-size:21px;color:var(--g-gold);margin-top:6px}
     .gcomp .chips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .gcomp .chip{background:#26305a;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px 16px;font-size:14px;font-weight:500;color:#fff}
     .gcomp .chipnote{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.6);margin-top:4px}
@@ -134,7 +134,7 @@
     .grev .revs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
     .grev figure{margin:0;background:#fff;border:1px solid var(--g-line);border-radius:10px;padding:26px 24px;display:flex;flex-direction:column}
     .grev .stars{color:var(--g-gold3);letter-spacing:.2em;font-size:14px;margin-bottom:12px}
-    .grev blockquote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;line-height:1.4;flex:1;margin-bottom:16px}
+    .grev blockquote{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;line-height:1.4;flex:1;margin-bottom:16px}
     .grev figcaption{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;color:var(--g-muted)}
     .grev figcaption img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid var(--g-line)}
     .grev .revall{text-align:center;margin:24px 0 0}.grev .revall a{font-size:14px;font-weight:600;color:var(--g-gold3);text-decoration:none;border-bottom:1px solid var(--g-gold)}
@@ -147,9 +147,9 @@
     .gocard.feat{background:var(--g-cream)}
     .gocard .ico{margin-bottom:14px}
     .gocard h3{font-size:24px;margin-bottom:4px}
-    .gocard .pr{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;margin-bottom:16px}
+    .gocard .pr{font-family:'Playfair Display',serif;font-size:32px;font-weight:500;margin-bottom:16px}
     .gocard .pr s{font-size:20px;font-weight:400;color:var(--g-muted);margin-right:8px}
-    .gocard .pr small{display:block;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:400;color:var(--g-muted)}
+    .gocard .pr small{display:block;font-family:'Jost',sans-serif;font-size:11.5px;font-weight:400;color:var(--g-muted)}
     .gocard ul{list-style:none;padding:0;margin:0 auto 16px;text-align:left;align-self:stretch;max-width:240px}
     .gocard li{font-size:13.5px;padding-left:26px;position:relative;margin-bottom:6px}
     .gocard li::before{content:'';position:absolute;left:4px;top:5px;width:10px;height:6px;border-left:1.6px solid var(--g-gold3);border-bottom:1.6px solid var(--g-gold3);transform:rotate(-45deg)}
@@ -163,7 +163,7 @@
     .ghow{background:var(--g-cream);padding:56px 0 48px}
     .ghow .row{display:grid;grid-template-columns:repeat(3,1fr)}
     .ghow .st{display:flex;gap:16px;padding:0 24px;border-left:1px solid var(--g-line)}.ghow .st:first-child{padding-left:0;border-left:none}
-    .ghow .n{width:52px;height:52px;border-radius:50%;border:1.3px solid var(--g-gold);color:var(--g-gold3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;flex:none}
+    .ghow .n{width:52px;height:52px;border-radius:50%;border:1.3px solid var(--g-gold);color:var(--g-gold3);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:500;flex:none}
     .ghow h3{font-size:22px;margin-bottom:4px}.ghow p{font-size:13.5px;color:var(--g-muted);margin:0}
     /* faq */
     .gfaq{background:var(--g-cream);padding:24px 0 64px}
@@ -181,13 +181,12 @@
     .gclose .wrap{position:relative;display:flex;justify-content:space-between;align-items:center;gap:30px}
     .gclose h2{color:#fff;font-size:44px;max-width:460px}
     .gclose h2::after{content:'';display:block;width:56px;height:1px;background:var(--g-gold);margin-top:18px}
-    .gfoot{text-align:center;font-size:12.5px;color:var(--g-muted);padding:22px 16px;background:var(--g-cream)}
     /* panel */
     .gpanel{background:#fff;border:1px solid var(--g-line);border-radius:10px;padding:28px}
     .gpanel h2{font-size:30px;margin-bottom:8px}
     .gpanel p.small{font-size:13.5px;color:var(--g-muted);margin:0 0 18px}
     .gp .field{margin-bottom:14px}.gp .field label{display:block;font-size:12.5px;font-weight:500;color:#1C1410;margin-bottom:6px}
-    .gp .field input,.gp .field textarea{width:100%;background:var(--g-cream);border:1px solid var(--g-line);border-radius:6px;padding:11px 12px;font-family:'Inter',sans-serif;font-size:14px;color:#1C1410}
+    .gp .field input,.gp .field textarea{width:100%;background:var(--g-cream);border:1px solid var(--g-line);border-radius:6px;padding:11px 12px;font-family:'Jost',sans-serif;font-size:14px;color:#1C1410}
     .gp .field input:focus,.gp .field textarea:focus{outline:none;border-color:var(--g-gold)}
     .gp .hint{font-size:11.5px;line-height:1.5;color:var(--g-muted);margin-top:5px}
     .gp .err-txt{color:#b4462e;font-size:12px;margin:4px 0 10px;display:none}.gp .err-txt.show{display:block}
@@ -195,7 +194,7 @@
     @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     .gsteps{display:flex;gap:8px;margin:0 0 20px}.gsteps .gstep{width:34px;height:3px;border-radius:2px;background:var(--g-line)}.gsteps .gstep.on{background:var(--g-gold)}
     .glock{font-size:13px;color:var(--g-muted);background:var(--g-cream);border:1px solid var(--g-line);border-radius:6px;padding:12px 14px;margin:14px 0}
-    .gp .gprice{font-family:'Cormorant Garamond',serif;font-size:40px;color:#1C1410}.gp .gprice small{font-family:'Inter',sans-serif;font-size:13px;color:var(--g-muted);margin-left:6px}
+    .gp .gprice{font-family:'Playfair Display',serif;font-size:40px;color:#1C1410}.gp .gprice small{font-family:'Jost',sans-serif;font-size:13px;color:var(--g-muted);margin-left:6px}
     .mock-note{font-size:11px;color:var(--g-muted);background:rgba(166,124,58,.07);border:1px solid var(--g-line);border-radius:8px;padding:10px 14px;margin-top:16px;line-height:1.6}
     .gp .actions{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
     .gp .badge{display:inline-block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--g-gold3);background:rgba(201,169,110,.12);border-radius:20px;padding:3px 10px;margin-bottom:10px}
@@ -206,7 +205,7 @@
     .groute.on{border-color:var(--g-gold);background:rgba(201,169,110,.08)}
     .groute input{margin-top:4px;accent-color:var(--g-gold3);flex:none}
     .groute .rt{flex:1}.groute .rt b{display:block;font-size:14px;font-weight:600}.groute .rt span{display:block;font-size:12.5px;color:var(--g-muted);line-height:1.45;margin-top:2px}
-    .groute .rp{font-family:'Cormorant Garamond',serif;font-size:22px;white-space:nowrap;line-height:1.1;text-align:right}.groute .rp small{display:block;font-family:'Inter',sans-serif;font-size:10.5px;color:var(--g-muted)}
+    .groute .rp{font-family:'Playfair Display',serif;font-size:22px;white-space:nowrap;line-height:1.1;text-align:right}.groute .rp small{display:block;font-family:'Jost',sans-serif;font-size:10.5px;color:var(--g-muted)}
     .ghero .heroimg,.gmore .moreimg{display:none}
     @media(max-width:960px){
       .ghero{background:var(--g-cream);padding:48px 0 0;display:block;min-height:0}.ghero::after{display:none}
@@ -217,11 +216,66 @@
       .gmore .moreimg{display:block;margin-top:28px;aspect-ratio:16/8;border-radius:8px;background:url('/assets/img/gift/pyramids.jpg') center/cover}
       .gjour{grid-template-columns:1fr}.gjour .img{min-height:0;aspect-ratio:520/330}.gjour .txt{padding:40px 32px}
       .gclose .wrap{flex-direction:column;align-items:flex-start}
-      .ginteg{grid-template-columns:1fr}.ginteg .txt{padding:48px 20px}.ginteg .img{min-height:0;aspect-ratio:1228/1126;-webkit-mask-image:none;mask-image:none}
+      .ginteg{grid-template-columns:1fr}.ginteg .txt{padding:48px 20px}.ginteg .img{min-height:0;aspect-ratio:1448/1086;-webkit-mask-image:none;mask-image:none}
       .grev .revs{grid-template-columns:1fr}
       .gcomp .wrap{grid-template-columns:1fr;gap:28px}.gcomp .chips{grid-template-columns:1fr}
     }
     @media(max-width:760px){.gp .wrap{padding:0 20px}.ghero h1{font-size:42px}.gpill h2,.gopts h2,.ghow h2,.gfaq h2{font-size:32px}.gmore h2,.gjour h2,.gclose h2,.ginteg h2,.gcomp h2{font-size:34px}.gjour .txt{padding:36px 20px}.gp .gnote{font-size:16px}}
+@media(max-width:1180px) and (min-width:761px){.snav .swrap{gap:12px;padding:0 20px}.snav ul{gap:12px;font-size:13px}.snav .brand img.word{width:92px}.snav .brand small{display:none}}
+
+/* Eenvoudige navigatie (nov 2026), zoals de rest van de site */
+.snav ul{gap:38px;font-size:15px;font-weight:500;letter-spacing:.015em}
+.snav ul a{color:#0D0A07;padding:8px 0;position:relative;display:inline-block}
+.snav ul a::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:#C9A96E;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.snav ul a:hover,.snav ul a[aria-current]{color:#0D0A07}
+.snav ul a:hover::after,.snav ul a[aria-current]::after{transform:scaleX(1)}
+.snav ul .mo{display:none}
+@media(max-width:1000px){
+ .snav ul.open{position:absolute;top:100%;left:0;right:0;height:calc(100vh - 70px);height:calc(100dvh - 70px);overflow:auto;background:#F9F5F0;display:flex;flex-direction:column;align-items:stretch;padding:18px 28px 40px;gap:0;border-top:1px solid #E6DDCD}
+ .snav ul.open li{border-bottom:1px solid #E6DDCD}
+ .snav ul.open a{display:block;font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:400;padding:16px 0}
+ .snav ul.open a::after{display:none}
+ .snav ul.open a[aria-current]{color:#A8884A}
+ .snav ul.open .mo{display:block;border-bottom:0}
+ .snav ul.open .mo-portal a{font-family:'Jost',sans-serif;font-size:16px;color:#6F6659;padding:22px 0 4px}
+ .snav ul.open .mo-cta a{font-family:'Jost',sans-serif;font-size:16px;font-weight:600;text-align:center;padding:16px 20px;margin-top:14px;border-radius:8px}
+}
+
+/* Cadeaubon inwisselen (nov 2026) */
+.snav .redeem{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#0D0A07;white-space:nowrap}
+.snav .redeem svg,.snav .mo-redeem svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:#A8884A;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1180px){.snav .redeem span{display:none}}
+@media(max-width:1000px){.snav .redeem{width:38px;height:38px;justify-content:center;border:1px solid #C9A96E;border-radius:50%;background:#fff}
+ .snav ul.open .mo-redeem{border-bottom:0}
+ .snav ul.open .mo-redeem a{display:flex;align-items:center;gap:12px;font-family:'Jost',sans-serif;font-size:17px;font-weight:600;border:1.5px solid #C9A96E;border-radius:10px;padding:15px 16px;margin-top:22px;background:#fff;color:#0D0A07}}
+@media(max-width:480px){.snav .right{gap:10px}.snav .portal{display:none}}
+.redeem-line{margin-top:14px}.redeem-line a{font-size:15px;font-weight:500;color:#0D0A07;text-decoration:underline;text-decoration-color:#C9A96E;text-underline-offset:4px}
+
+/* footer: gelijk aan homepage */
+footer{background:#0B0F1C;color:rgba(255,255,255,.75);padding:56px 0 28px;font-size:13px;font-family:'Jost',sans-serif;line-height:1.6}
+footer *{box-sizing:border-box;margin:0;padding:0}
+footer .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
+footer a{color:inherit;text-decoration:none}
+footer .cols{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:28px}
+footer h4{font-family:'Jost',sans-serif;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#C9A96E;font-weight:600;margin-bottom:12px}
+footer ul{list-style:none}
+footer li{padding:3px 0}
+footer a:hover{color:#C9A96E}
+footer .brandcol img{width:44px;margin-bottom:10px}
+footer .brandcol em{font-family:'Playfair Display',serif;font-size:18px;color:#fff;display:block}
+footer .soc{display:flex;gap:14px;margin-top:14px}
+footer .soc svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.6}
+footer .bottom{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:rgba(255,255,255,.5)}
+footer .bottom a{margin-right:14px}
+@media(max-width:1000px){footer .cols{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}footer .wrap{padding:0 20px}}
+
+/* toegankelijkheid */
+.snav a:focus-visible,.snav button:focus-visible,.gp a:focus-visible,.gp button:focus-visible,.gp summary:focus-visible,footer a:focus-visible{outline:2px solid #B8862B;outline-offset:3px}
+.groute:focus-within{border-color:var(--g-gold3)}
+@media(prefers-reduced-motion:reduce){.gp *,.snav *{animation:none!important;transition:none!important}}
+  /* mobiel: geen iOS-zoom bij focus, tikvlakken 44px */
+@media(max-width:1000px){.gp .field input,.gp .field textarea{font-size:16px}.snav .burger{width:44px;height:44px;line-height:1;margin:0 -5px 0 -6px}.snav .lang a,.snav .portal,footer .soc a{position:relative}.snav .lang a::before{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}.snav .portal::before{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}footer .soc a::before{content:'';position:absolute;left:50%;top:50%;width:32px;height:44px;transform:translate(-50%,-50%)}}
   </style>
 </head>
 <body>
@@ -229,19 +283,12 @@
   <div class="swrap">
     <a class="brand" href="/nl/" data-en="/"><img class="mark" src="/assets/img/mark.png" alt="SZINN logo"><span><img class="word" src="/assets/img/wordmark-black.png" alt="SZINN.AI"><small>Alignment Blueprint</small></span></a>
     <ul id="menu">
-      <li><a href="/nl/inzichten" data-en="/insights" data-t="nIns">Inzichten</a></li>
-      <li><a href="/nl/over" data-en="/about" data-t="nAbout">Wie we zijn</a></li>
-      <li class="has"><a href="/nl/producten" data-en="/products" aria-haspopup="true" data-t="nProd">Producten</a>
-        <div class="dd"><a href="/nl/producten/alignment-blueprint" data-en="/products/alignment-blueprint">Alignment Blueprint</a><a href="/nl/producten/dagelijkse-integratie" data-en="/products/daily-integration" data-t="nDaily">Dagelijkse Integratie</a><a href="/nl/ai#companion" data-en="/ai#companion">SZINN Companion</a><a href="/nl/producten/community" data-en="/products/community">Community</a><a href="#kies" data-t="nGiftDd">Cadeau geven</a></div></li>
-      <li><a href="#top" aria-current="page" data-t="nGift">Cadeau</a></li>
-      <li><a href="/nl/events" data-en="/events">Events</a></li>
-      <li><a href="#faq" data-t="nFaq">Vragen</a></li>
-      <li class="has"><a href="/nl/ai" data-en="/ai" aria-haspopup="true">AI</a>
-        <div class="dd"><a href="/nl/ai#companion" data-en="/ai#companion" data-t="nAi1">Wat is de SZINN Companion?</a><a href="/nl/ai#how" data-en="/ai#how" data-t="nAi2">Hoe SZINN AI gebruikt</a><a href="/nl/ai#privacy" data-en="/ai#privacy" data-t="nAi3">Privacy &amp; jouw gegevens</a></div></li>
+      <li><a href="/nl/producten" data-en="/products" data-t="nBp">Blueprint</a></li><li><a href="#top" aria-current="page" data-t="nGift">Cadeau</a></li><li><a href="/nl/over" data-en="/about" data-t="nAboutS">Wie we zijn</a></li><li class="mo mo-redeem"><a href="/activeer/?lang=nl" data-en="/activeer/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span data-t="nRedeemL">Cadeaubon inwisselen</span></a></li><li class="mo mo-portal"><a href="/app" data-t="nPortal">Mijn portaal</a></li><li class="mo mo-cta"><a class="sbtn" href="#kies" data-t="nCta">Geef een cadeau</a></li>
     </ul>
     <div class="right">
       <div class="lang"><a href="/gift" data-lang="en" lang="en">EN</a><a href="/nl/cadeau" data-lang="nl" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/portaal/inloggen" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span data-t="nPortal">Mijn portaal</span></a>
+      <a class="redeem" href="/activeer/?lang=nl" data-en="/activeer/?lang=en" title="Cadeaubon inwisselen" aria-label="Cadeaubon inwisselen" data-en-label="Redeem a gift voucher"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span data-t="nRedeem">Cadeaubon inwisselen</span></a>
+      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span data-t="nPortal">Mijn portaal</span></a>
       <a class="sbtn" href="#kies" data-t="nCta">Geef een cadeau</a>
       <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false">☰</button>
     </div>
@@ -257,6 +304,7 @@
         <p class="lead" data-t="lead">Een persoonlijke reis naar wie je bent. Met een eigen Alignment Blueprint, 11 dagen Dagelijkse Integratie en de SZINN Companion, een AI-gids die de Blueprint heeft gelezen.</p>
         <a class="gbtn" href="#kies" data-t="cta">Geef de SZINN ervaring →</a>
         <p class="pline" data-t="pline">Digitaal €39,90 (normaal €69,90) · Met gedrukt boek €49,90 + verzending · Eenmalig, geen abonnement</p>
+        <p class="redeem-line"><a href="/activeer/?lang=nl" data-en="/activeer/?lang=en" data-t="redeemLine">Een cadeaubon ontvangen? Wissel hem hier in →</a></p>
       </div>
       <div class="heroimg" role="img" aria-label="Blueprint-boek, tablet en telefoon met SZINN"></div>
     </div>
@@ -297,7 +345,7 @@
   </section>
 
   <section class="gjour">
-    <div class="img" role="img" aria-label="Het Blueprint-boek naast een tablet met de SZINN-reis"></div>
+    <div class="img" role="img" aria-label="Het digitale SZINN Blueprint-dashboard op tablet en telefoon"></div>
     <div class="txt">
       <h2 data-t="jourH">Van inzicht naar ervaring.</h2>
       <ol>
@@ -323,7 +371,7 @@
         <div class="msg"><p data-t="w2">Hoe was je dag? Heb je je intentie gevoeld, en wat wil je morgen creëren?</p><time>21:00</time></div>
       </div>
     </div>
-    <div class="img" role="img" aria-label="Laptop met het SZINN-dashboard"></div>
+    <div class="img" role="img" aria-label="De SZINN-app op tablet en telefoon"></div>
   </section>
 
   <section class="gcomp">
@@ -464,8 +512,21 @@
       <a class="gbtn" href="#kies" data-t="cta2">Geef de SZINN ervaring →</a>
     </div>
   </section>
-  <div class="gfoot" data-t="foot">SZINN.AI · Herinner wie je bent.</div>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div class="brandcol"><img src="/assets/img/mark.png" alt="SZINN"><em data-t="fEm">Herinner wie je bent.</em>
+        <div class="soc"><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a><a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="#fff"/></svg></a></div></div>
+      <div><h4 data-t="fProd">Producten</h4><ul><li><a href="/nl/producten" data-en="/products" data-t="fAll">Alle producten</a></li><li><a href="/nl/producten/alignment-blueprint" data-en="/products/alignment-blueprint">Alignment Blueprint</a></li><li><a href="/nl/producten#challenge" data-en="/products#challenge" data-t="fCh">30 dagen challenge</a></li><li><a href="/nl/ai#companion" data-en="/ai#companion">SZINN Companion</a></li></ul></div>
+      <div><h4 data-t="fDisc">Ontdek</h4><ul><li><a href="/nl/inzichten" data-en="/insights" data-t="fIns">Inzichten</a></li><li><a href="/nl/ervaringen" data-en="/reviews" data-t="fExp">Ervaringen</a></li><li><a href="/nl/events" data-en="/events">Events</a></li><li><a href="/faq/" data-en="/#faq" data-t="fFaq">Veelgestelde vragen</a></li></ul></div>
+      <div><h4>SZINN</h4><ul><li><a href="/guides/" data-en="/guides-en/">Guides &amp; Centers</a></li><li><a href="/nl/over" data-en="/about" data-t="fAbout">Wie we zijn</a></li><li><a href="/nl/over#methode" data-en="/about#method" data-t="fMethod">Onze methode</a></li><li><a href="mailto:info@szinn.ai">Contact</a></li><li><a href="/nl/cadeau" data-en="/gift" data-t="fGift">Blueprint cadeau geven</a></li><li><a href="/activeer/?lang=nl" data-en="/activeer/?lang=en" data-t="fRedeem">Cadeaubon inwisselen</a></li></ul></div>
+      <div><h4>AI</h4><ul><li><a href="/nl/ai#how" data-en="/ai#how" data-t="fAiHow">Hoe SZINN AI gebruikt</a></li><li><a href="/nl/ai#privacy" data-en="/ai#privacy" data-t="fAiPriv">Privacy &amp; gegevens</a></li><li><a href="/app" data-t="fPortal">Mijn portaal</a></li></ul></div>
+    </div>
+    <div class="bottom"><span><a href="/privacy" data-en="/privacy-en">Privacy</a><a href="/voorwaarden" data-en="/terms" data-t="fTerms">Voorwaarden</a><a href="/privacy#cookies" data-en="/privacy-en#cookies">Cookies</a></span><span>© 2026 SZINN.AI · Elly Elizabeth Korving · Alterego BV</span></div>
+  </div>
+</footer>
 
 <script src="/szinn-portal/js/auth.js"></script>
 <script>
@@ -565,6 +626,9 @@ const EN = {
   q6: 'When does the gift arrive?', a6: 'The Blueprint is made within 48 hours. So choose a moment at least 2 days ahead, so everything is ready in time. The printed book has its own delivery time.',
   q5: 'Can I give the journey with a printed book?', a5: 'Yes. With "The complete journey with book" (€49.90, excl. shipping) the Blueprint is printed as a glued book after your order and sent separately to the recipient\'s address. You enter the shipping address at checkout. The digital version arrives by e-mail at the moment you choose.',
   closeH: 'A gift to remember yourself.', foot: 'SZINN.AI · Remember who you are.',
+  nBp: 'Blueprint', nAboutS: 'Who we are', nRedeem: 'Redeem gift', nRedeemL: 'Redeem a gift voucher', redeemLine: 'Received a gift voucher? Redeem it here →',
+  fEm: 'Remember who you are.', fProd: 'Products', fAll: 'All products', fCh: '30-Day Challenge', fDisc: 'Discover', fIns: 'Insights', fExp: 'Experiences', fFaq: 'FAQ',
+  fAbout: 'Who we are', fMethod: 'Our method', fGift: 'Gift a Blueprint', fRedeem: 'Redeem a gift voucher', fAiHow: 'How SZINN uses AI', fAiPriv: 'Privacy & data', fPortal: 'My portal', fTerms: 'Terms',
 };
 if (LANG === 'en') {
   document.title = T.title;
@@ -683,5 +747,7 @@ $('btnSend').addEventListener('click', async () => {
   $('btnSend').textContent = T.send;
 });
 </script>
+<script>if (LANG === 'en') document.querySelectorAll('[data-en-label]').forEach(a => { a.setAttribute('aria-label', a.dataset.enLabel); a.title = a.dataset.enLabel; });</script>
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>

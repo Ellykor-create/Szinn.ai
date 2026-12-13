@@ -7,7 +7,7 @@
 <meta name="description" content="Privacy Statement of SZINN. SZINN is a trading name of Alterego B.V.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F6F2EA; --surface:#FFFFFF; --ink:#1E1B16; --ink-soft:#4A453C;
@@ -31,11 +31,11 @@ header.masthead{
 .brand{display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:30px}
 .brand .mark{width:34px; height:34px; opacity:.92}
 .brand .word{
-  font-family:'Cormorant Garamond',serif; font-weight:500; font-size:25px;
+  font-family:'Playfair Display',serif; font-weight:500; font-size:25px;
   letter-spacing:.18em; color:#F1EADA;
 }
 header.masthead h1{
-  font-family:'Cormorant Garamond',serif; font-weight:500;
+  font-family:'Playfair Display',serif; font-weight:500;
   font-size:clamp(30px,6vw,44px); line-height:1.08; margin:0 0 14px; letter-spacing:.01em;
 }
 header.masthead .ver{
@@ -73,7 +73,7 @@ hr.rule{border:0; border-top:1px solid var(--line); margin:46px 0}
 /* ARTICLES */
 article.art{margin:46px 0; scroll-margin-top:24px}
 article.art h2{
-  font-family:'Cormorant Garamond',serif; font-weight:500;
+  font-family:'Playfair Display',serif; font-weight:500;
   font-size:27px; line-height:1.15; margin:0 0 4px; color:var(--ink);
 }
 article.art .art-eyebrow{
@@ -104,7 +104,7 @@ footer.foot{
   border-top:2px solid var(--gold);
 }
 footer.foot .sig{
-  font-family:'Cormorant Garamond',serif; font-size:18px; letter-spacing:.14em;
+  font-family:'Playfair Display',serif; font-size:18px; letter-spacing:.14em;
   color:#F1EADA; margin-bottom:10px;
 }
 footer.foot a{color:var(--gold); text-decoration:none}
@@ -130,9 +130,12 @@ footer.foot .copyright{margin-top:14px; color:#8C8678; font-size:12px}
 }
 .section-list li:last-child{border-bottom:0}
 .section-list .who{color:var(--ink); font-weight:500}
+h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.art a{color:var(--gold-deep)}
 </style>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
+<script src="/assets/js/ga.js" defer></script>
 </head>
 <body>
 
@@ -180,8 +183,9 @@ footer.foot .copyright{margin-top:14px; color:#8C8678; font-size:12px}
   <p>Some of these service providers may process data outside the European Economic Area, for example in the United States. In such cases we ensure appropriate safeguards, such as the European Commission's Standard Contractual Clauses or a valid adequacy decision.</p></article><article class="art" id="retention"><div class="art-eyebrow">07</div><h2>Retention period</h2>
   <p>We retain your data for a maximum of two years after the last contact, unless you request earlier deletion or unless we are legally required to keep data longer, for example for tax administration.</p></article><article class="art" id="security"><div class="art-eyebrow">08</div><h2>Security</h2>
   <p>We take appropriate technical and organizational measures to protect your data. Data is transmitted over secure connections (HTTPS) and access is limited to authorized persons.</p></article><article class="art" id="cookies"><div class="art-eyebrow">09</div><h2>Cookies and local storage</h2>
-  <p>The SZINN website uses only functional and necessary techniques required to make the site and forms work. We do not place tracking or advertising cookies.</p>
-  <p>For fonts, the site uses Google Fonts, in which case your IP address may be processed by Google to load the font. If we use analytics or marketing cookies in the future, we will ask for your consent in advance and update this statement.</p></article><article class="art" id="rights"><div class="art-eyebrow">10</div><h2>Your rights</h2>
+  <p>The SZINN website uses only functional and necessary techniques required to make the site and forms work. We do not place advertising cookies.</p>
+  <p>To measure how the public website is used we use Google Analytics. This only happens after you click Accept in the cookie notice; without your consent nothing is measured and nothing is sent to Google. We do not measure inside the portal, the intake or your blueprint. <a href="#cookies" onclick="szinnCookieReset();return false">Change cookie choice</a></p>
+  <p>For fonts, the site uses Google Fonts, in which case your IP address may be processed by Google to load the font. If we use marketing cookies in the future, we will ask for your consent in advance and update this statement.</p></article><article class="art" id="rights"><div class="art-eyebrow">10</div><h2>Your rights</h2>
   <p>You have the right to access, correct, or delete your data, to withdraw your consent, to object to certain processing, and to have your data transferred. Send your request to <a href="mailto:info@szinn.ai">info@szinn.ai</a>; we will respond within the legal timeframe.</p>
   <p>If you disagree with how we handle your data, you have the right to lodge a complaint with the Dutch Data Protection Authority (<a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">autoriteitpersoonsgegevens.nl</a>).</p></article><article class="art" id="contact"><div class="art-eyebrow">11</div><h2>Contact and changes</h2>
   <p>Alterego B.V. · <a href="mailto:info@szinn.ai">info@szinn.ai</a> · <a href="https://www.szinn.ai">szinn.ai</a>.</p>
@@ -198,5 +202,6 @@ footer.foot .copyright{margin-top:14px; color:#8C8678; font-size:12px}
   </div>
 </footer>
 
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>

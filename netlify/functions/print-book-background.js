@@ -31,7 +31,9 @@ exports.handler = async (event) => {
 
   let patch;
   try {
-    const fileUrl = SITE() + signedFileUrl(orderId, 'digitaal', 3600);
+    // v7.1: het boek is de A5 Boek · Travel Edition (daar komt ook book.pages vandaan); oude orders: de digitale PDF.
+    const kitFiles = payload.kitFiles || db.orders.find(o => o.id === orderId)?.kit_files || [];
+    const fileUrl = SITE() + signedFileUrl(orderId, kitFiles.includes('a5boek') ? 'a5boek' : 'digitaal', 3600);
     if (placed?.pb_order_id) {
       // Al geplaatst maar zonder bestand (oude url-methode): PDF alsnog koppelen.
       const r = await attachPdf({ pbOrderId: placed.pb_order_id, orderId, fileUrl });

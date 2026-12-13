@@ -16,9 +16,9 @@
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#C9A96E;--gold-deep:#A8884A;--gold-ink:#8A6B2E;--cream:#FAF5EC;--cream-2:#F3EADB;--sand:#E9DCC4;--ink:#1E1810;--ink-soft:#5A4D3C;--night:#0D0A07;--line:rgba(168,136,74,.28);--serif:"Cormorant Garamond",Georgia,serif;--sans:"Inter",system-ui,sans-serif}
+:root{--gold:#C9A96E;--gold-deep:#A8884A;--gold-ink:#8A6B2E;--cream:#FAF5EC;--cream-2:#F3EADB;--sand:#E9DCC4;--ink:#1E1810;--ink-soft:#5A4D3C;--night:#0D0A07;--line:rgba(168,136,74,.28);--serif:"Playfair Display",Georgia,serif;--sans:"Jost",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 .quote{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;margin-top:12px;text-align:center}
 .quote b{display:block;font-family:var(--serif);font-style:italic;font-weight:500;font-size:28px;color:var(--gold-ink)}
 .quote span{font-size:14px;color:var(--ink-soft)}
-.kies{padding:30px 0 50px}
+.kies{padding:30px 0 50px}.noevents{display:flex;align-items:center;gap:26px;background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:34px 36px;box-shadow:0 10px 30px rgba(13,10,7,.05)}.noevents img{width:64px;height:64px;flex:0 0 64px;opacity:.9}.noevents h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:28px;margin:0 0 6px}.noevents .ebtn{display:inline-flex;width:auto;padding:14px 26px}.noevents p{margin:0 0 16px;color:var(--ink-soft);font-size:16px;max-width:620px}@media(max-width:640px){.noevents{flex-direction:column;align-items:flex-start;padding:26px 22px}.noevents h3{font-size:24px}}
 .kies h2{font-size:clamp(36px,4.4vw,52px)}
 .kies .sub{font-size:20px;color:#3d4a5a;margin:6px 0 26px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -78,10 +78,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 .efoot span{font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:14px}
 .efoot span::after{content:"";width:36px;height:1px;background:var(--gold)}
 @media(max-width:960px){.cards{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr;gap:10px}}
-@media(max-width:640px){.w{padding:0 20px}.cards{grid-template-columns:1fr}.ehero{min-height:380px}.notify input{min-width:0;flex:1 1 100%}.notify form{width:100%}.notify .ebtn{width:100%}}
+@media(max-width:640px){.w{padding:0 20px}.cards{grid-template-columns:1fr}.ehero{min-height:380px}.notify input{min-width:0;flex:1 1 100%}.notify form{width:100%}.notify .ebtn{width:100%}.notify input{font-size:16px}}
 
 /* ---------- Navigatie (identiek aan szinn.ai) ---------- */
-.nav{position:sticky;top:0;z-index:50;background:rgba(249,245,240,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #E6DDCD;font-family:"Inter",sans-serif;color:#1C1410}
+.nav{position:sticky;top:0;z-index:50;background:rgba(249,245,240,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #E6DDCD;font-family:"Jost",sans-serif;color:#1C1410}
 .nav a{color:#1C1410;text-decoration:none}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:24px;max-width:1180px;margin:0 auto;padding:0 32px}
 .nav .brand{display:flex;align-items:center;gap:10px}
@@ -123,27 +123,56 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 }
 @media (max-width:760px){.nav .wrap{padding:0 20px}}
 
+@media(max-width:1180px) and (min-width:821px){.nav .wrap{gap:14px}.nav .right .btn{padding-left:14px;padding-right:14px;font-size:13px}}
+
+/* Eenvoudige navigatie (nov 2026) */
+.nav ul{gap:38px;font-size:15px;font-weight:500;letter-spacing:.015em}
+.nav ul a{color:var(--ink);padding:8px 0;position:relative;display:inline-block}
+.nav ul a:hover,.nav ul a[aria-current]{color:var(--ink)}
+.nav ul a::after,.nav ul a[aria-current]::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:1.5px;margin:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .25s ease;display:block}
+.nav ul a:hover::after,.nav ul a[aria-current]::after{transform:scaleX(1)}
+.nav ul .mo{display:none}
+.nav .portal{font-size:14px}
+@media(max-width:1000px){
+ .nav ul.open{position:absolute;top:100%;left:0;right:0;height:calc(100vh - 70px);height:calc(100dvh - 70px);overflow:auto;background:var(--cream);display:flex;flex-direction:column;align-items:stretch;padding:18px 28px 40px;gap:0;border-top:1px solid var(--line);border-bottom:0}
+ .nav ul.open li{border-bottom:1px solid var(--line)}
+ .nav ul.open a{display:block;font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:400;letter-spacing:0;padding:16px 0}
+ .nav ul.open a::after{display:none}
+ .nav ul.open a[aria-current]{color:var(--gold-deep)}
+ .nav ul.open .mo{display:block;border-bottom:0}
+ .nav ul.open .mo-portal a{font-family:'Jost',sans-serif;font-size:16px;font-weight:500;color:var(--ink-soft);padding:22px 0 4px}
+ .nav ul.open .mo-cta a{font-family:'Jost',sans-serif;font-size:16px;font-weight:600;text-align:center;padding:16px 20px;margin-top:14px;border-radius:8px;color:var(--ink)}
+ .burger{font-size:26px;line-height:1;width:44px;height:44px}
+}
+
+/* Cadeaubon inwisselen (nov 2026) */
+.nav .redeem{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.nav .redeem svg,.nav .mo-redeem svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:var(--gold-deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav .redeem:hover{color:var(--gold-ink)}
+@media(max-width:1180px){.nav .redeem span{display:none}}
+@media(max-width:1000px){
+ .nav .redeem{width:38px;height:38px;justify-content:center;border:1px solid var(--gold);border-radius:50%;background:#fff}
+ .nav ul.open .mo-redeem{border-bottom:0}
+ .nav ul.open .mo-redeem a{display:flex;align-items:center;gap:12px;font-family:'Jost',sans-serif;font-size:17px;font-weight:600;letter-spacing:0;border:1.5px solid var(--gold);border-radius:10px;padding:15px 16px;margin-top:22px;background:#fff;color:var(--ink)}
+}
+/* mobiel: tikvlakken onzichtbaar vergroot tot 44px (ontwerp ongewijzigd) */
+@media(max-width:1000px){.nav .lang a,.nav .portal,footer .soc a{position:relative}.nav .lang a::before{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}.nav .portal::before{content:'';position:absolute;left:50%;top:50%;width:34px;height:44px;transform:translate(-50%,-50%)}footer .soc a::before{content:'';position:absolute;left:50%;top:50%;width:32px;height:44px;transform:translate(-50%,-50%)}}
+@media(max-width:400px){.nav .right{gap:8px}} /* merk en EN/NL overlapten op 360px */
 </style>
+<script src="/assets/js/ga.js" defer></script>
 </head>
 <body>
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="/"><img class="mark" src="/assets/img/mark.png" alt="SZINN logo"><span><img class="word" src="/assets/img/wordmark-black.png" alt="SZINN.AI"><small>Alignment Blueprint</small></span></a>
     <ul id="menu">
-      <li><a href="/insights">Insights</a></li>
-      <li><a href="/about">Who we are</a></li>
-      <li class="has"><a href="/products" aria-haspopup="true">Products</a>
-        <div class="dd"><a href="/products/alignment-blueprint">Alignment Blueprint</a><a href="/products/daily-integration">Daily Integration</a><a href="/ai#companion">SZINN Companion</a><a href="/products/community">Community</a></div></li>
-      <li><a href="/gift">Gift</a></li>
-      <li><a href="/events" aria-current="page">Events</a></li>
-      <li><a href="/#faq">FAQ</a></li>
-      <li class="has"><a href="/ai" aria-haspopup="true">AI</a>
-        <div class="dd"><a href="/ai#companion">What is the SZINN Companion?</a><a href="/ai#how">How SZINN uses AI</a><a href="/ai#privacy">Privacy &amp; your data</a></div></li>
+      <li><a href="/products">Blueprint</a></li><li><a href="/gift">Gift</a></li><li><a href="/about">Who we are</a></li><li class="mo mo-redeem"><a href="/activeer/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem a gift voucher</span></a></li><li class="mo mo-portal"><a href="/app">My portal</a></li><li class="mo mo-cta"><a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a></li>
     </ul>
     <div class="right">
       <div class="lang"><a href="/events" class="on" lang="en">EN</a><a href="/nl/events" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/szinn-portal/pages/login.html" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
-      <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Get my Blueprint</a>
+      <a class="redeem" href="/activeer/?lang=en" title="Redeem a gift voucher" aria-label="Redeem a gift voucher"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem gift</span></a>
+      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
+      <a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="var m=document.getElementById('menu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
     </div>
   </div>
@@ -167,31 +196,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
   </div>
 </div></section>
 <section class="kies"><div class="w">
-  <h2>Choose your introduction evening</h2>
-  <p class="sub">The same introduction, at a moment that suits you.</p>
-  <div class="cards">
-    <article class="ecard"><img src="/nl/events/assets/card-tempel-nijl.jpg" alt="" loading="lazy" width="800" height="400"><div class="in">
-      <h3>SZINN Introduction evening</h3>
-      <div class="date"><span class="d">14</span><span class="m">October<br>2026</span></div>
-      <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>7.00 to 9.00 pm</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Rebalance · Amstelveen<br>Gondel 1</span></div>
-      <span class="plek" id="plek-2026-10-14" data-event="2026-10-14"></span>
-      <a class="ebtn" href="/events/introduction-evening-14-october">More information &amp; sign up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div></article>
-    <article class="ecard"><img src="/nl/events/assets/card-sterrenkaart.jpg" alt="" loading="lazy" width="800" height="400"><div class="in">
-      <h3>SZINN Introduction evening</h3>
-      <div class="date"><span class="d">28</span><span class="m">October<br>2026</span></div>
-      <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>7.00 to 9.00 pm</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Rebalance · Amstelveen<br>Gondel 1</span></div>
-      <span class="plek" id="plek-2026-10-28" data-event="2026-10-28"></span>
-      <a class="ebtn" href="/events/introduction-evening-28-october">More information &amp; sign up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div></article>
-    <article class="ecard"><img src="/nl/events/assets/card-zandspiraal.jpg" alt="" loading="lazy" width="800" height="400"><div class="in">
-      <h3>SZINN Introduction evening</h3>
-      <div class="date"><span class="d">11</span><span class="m">November<br>2026</span></div>
-      <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>7.00 to 9.00 pm</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Rebalance · Amstelveen<br>Gondel 1</span></div>
-      <span class="plek" id="plek-2026-11-11" data-event="2026-11-11"></span>
-      <a class="ebtn" href="/events/introduction-evening-11-november">More information &amp; sign up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div></article>
-  </div>
+  <h2>Upcoming events</h2>
+  <p class="sub">New dates will follow soon.</p>
+  <div class="noevents"><img src="/assets/img/mark.png" alt="" width="64" height="64"><div>
+    <h3>No events planned for now</h3>
+    <p>We are preparing new introduction evenings. Leave your name and email address below and you will be the first to hear when the next one is planned.</p>
+    <a class="ebtn" href="#op-de-hoogte">Keep me posted <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+  </div></div>
 </div></section>
 <section class="notify" id="op-de-hoogte"><div class="w">
   <div><h2>Be the first to know?</h2><p>Get a message as soon as new introduction evenings are planned.</p></div>
@@ -209,7 +220,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 /* Portal link: shows Dashboard when the visitor is signed in */
 fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
   if(r.ok){var e=document.getElementById('nav-portal-link');
-    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/szinn-portal/pages/dashboard.html';}}
+    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/app';}}
 }).catch(function(){});
 </script>
 <script>
@@ -226,5 +237,6 @@ fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
 })();
 </script>
 <script>try{localStorage.setItem("szinn_lang",document.documentElement.lang.slice(0,2))}catch(e){}</script><!-- taal onthouden voor terugkeer van Stripe (zie intake/index.html) -->
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>

@@ -214,7 +214,7 @@ async function triggerBookPrint(order, email) {
   const res = await fetch(`${base}/.netlify/functions/print-book-background`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderId: order.id, book: order.book, email, name: order.client_name, secret: TRIGGER_SECRET }),
+    body: JSON.stringify({ orderId: order.id, book: order.book, kitFiles: order.kit_files, email, name: order.client_name, secret: TRIGGER_SECRET }),
   });
   console.log(`Boek naar Print&Bind getriggerd voor ${order.id}: HTTP ${res.status}`);
   return res.status >= 200 && res.status < 300;
@@ -403,7 +403,7 @@ async function failStuckOrders(orders) {
     if (!(at > Date.parse(o.generation_started_at || o.created_at))) { ids.add(o.id); continue; }
     if (Date.now() - at < 5 * 60 * 1000) continue; // net klaar: de db-lezing kan nog achterlopen (tot 60 s)
     console.error(`${o.id}: completed ging verloren, hersteld uit texts.json`);
-    await completeKitOrder({ orderId: o.id, lang: t.en ? 'en' : 'nl', mail: t.mail, pages: t.pages }, { print: false });
+    await completeKitOrder({ orderId: o.id, lang: t.en ? 'en' : 'nl', mail: t.mail, pages: t.pages, files: t.files }, { print: false });
     o.status = 'completed';
   }
   if (!ids.size) return;
@@ -429,6 +429,7 @@ function toOrder(o) {
     blueprintUrl: o.blueprint_url,
     blueprintLanguages: o.blueprint_languages || null,
     pdfAvailable: !!o.pdf_available,
+    editions: require('../../lib/kit-worker').editionsOf(o),
     pipeline: o.pipeline || null,
     generationError: o.status === 'failed' ? (o.generation_error || 'onbekende fout') : null,
     scores: (o.alignment_score != null) ? {
@@ -466,14 +467,35 @@ app.get('/api/gift/codes', async (req, res) => {
   res.json(codes);
 });
 
-app.post('/api/gift/generate', async (req, res) => {
-  if (!req.auth) return res.status(401).json({ error: 'Niet ingelogd' });
-  const db   = await loadDB();
-  const part = crypto.randomBytes(3).toString('hex').toUpperCase();
-  const code = { code: `SZINN-${part.slice(0,4)}-${part.slice(4)}`, owner_user_id: req.auth.userId, created_at: new Date().toISOString() };
-  db.giftCodes.push(code);
+// ── Cadeaubonnen voor de winkel (lib/card-codes.js): partij voorbetaalde codes ──
+// Alleen admin: een code is een betaalde Blueprint. (De oude /api/gift/generate gaf
+// elk ingelogd account gratis codes en is daarom vervallen.)
+const cardCodes = require('../../lib/card-codes');
+app.get('/api/admin/card-batches', async (req, res) => {
+  if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
+  res.json({ site: SITE_URL, batches: cardCodes.batches((await loadDB()).giftCodes) });
+});
+app.post('/api/admin/card-batches', async (req, res) => {
+  if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
+  const db = await loadDB();
+  db.giftCodes = db.giftCodes || [];
+  let made;
+  try { made = cardCodes.makeBatch(db.giftCodes, req.body?.count, req.body?.batch); }
+  catch (e) { return res.status(400).json({ error: e.message }); }
+  if (cardCodes.ofBatch(db.giftCodes, made[0].batch).length) return res.status(409).json({ error: 'Er bestaat al een partij met deze naam.' });
+  db.giftCodes.push(...made);
   await saveDB(db);
-  res.json({ code: code.code });
+  console.log(`cadeaubonnen: partij "${made[0].batch}" met ${made.length} codes aangemaakt`);
+  res.json({ ok: true, batch: made[0].batch, count: made.length });
+});
+// ?batch=<naam>&format=csv|qr — csv voor de drukker, qr = drukklaar vel met alle QR's.
+app.get('/api/admin/card-batch', async (req, res) => {
+  if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
+  const batch = String(req.query.batch || '');
+  const codes = cardCodes.ofBatch((await loadDB()).giftCodes, batch);
+  if (!codes.length) return res.status(404).json({ error: 'Partij niet gevonden' });
+  if (req.query.format === 'qr') return res.type('html').send(await cardCodes.sheet(codes, SITE_URL, batch));
+  res.type('text/csv').set('Content-Disposition', `attachment; filename="szinn-codes-${batch.replace(/[^\w-]+/g, '_')}.csv"`).send(cardCodes.csv(codes, SITE_URL));
 });
 
 // ── Cadeau-flow: betaling (mock) → ontvanger + datum → (ingeplande) mail ──────
@@ -592,6 +614,9 @@ app.post('/api/gift/create', async (req, res) => {
     paid: true, created_at: new Date().toISOString(), sent_at: null,
   };
   db.giftCodes.push(entry);
+  // Ook wie een cadeau koopt is koper: in Enormail (de ontvanger niet, die koos hier niet voor).
+  { const b = giftLib.giftSender(db, entry);
+    if (b.email) await addBuyerToEnormail({ name: b.name, email: b.email }).catch(err => console.error('enormail-cadeaukoper mislukt:', err.message)); }
   // Echte betaalsessie eenmalig markeren zodat dezelfde betaling geen tweede cadeau oplevert.
   if (stripeConfigured() && paidToken) {
     db.usedCheckoutSessions = db.usedCheckoutSessions || [];
@@ -721,9 +746,11 @@ app.get('/api/companion/blueprint', async (req, res) => {
     day: day && day.reading,
     texts: c.texts,
     mandala: generateMiniMandalaSVG(c.ctx.chart),
+    mandalaChart: require('../../lib/mandala-chart').mandalaChart(c.ctx.chart, c.order.birth_time),
     blueprintUrl: c.order.blueprint_url,
     blueprintLanguages: c.order.blueprint_languages || ['nl'],
     pdfAvailable: !!c.order.pdf_available,
+    editions: require('../../lib/kit-worker').editionsOf(c.order),
   });
 });
 
@@ -874,18 +901,23 @@ app.post('/api/companion/chat', async (req, res) => {
   let system = lang === 'en'
     ? 'You are the SZINN AI Companion — warm, clear, practical. No bullet points. Write flowing sentences in English.'
     : 'Je bent de SZINN AI Companion — warm, helder, praktisch. Spreek de gebruiker aan met jij/jouw. Geen bullet points. Schrijf vloeiende zinnen.';
-  let intakeRaw = null, name = null;
+  let intakeRaw = null, name = null, cc = null;
   try {
     const c = await companionContext(req.auth.userId, lang);
-    if (c.ctx) { system = companionSystem(c); intakeRaw = c.ctx.intake.raw; name = c.ctx.intake.clientName; }
+    if (c.ctx) { cc = c; system = companionSystem(c); intakeRaw = c.ctx.intake.raw; name = c.ctx.intake.clientName; }
   } catch (e) { /* generieke system prompt volstaat */ }
 
   const user = acc.user; // al geladen bij de toegangscheck hierboven
   if (!user) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
   user.companion = user.companion || emptyCompanionState();
+  // Tijdens de 30 dagen: de letterlijke Companion-systeemprompt met de gegevens van de klant (lib/challenge.js).
+  const chl = require('../../lib/challenge');
+  const coach = chl.coachContext(user.challenge, lang, new Date(), cc);
+  if (coach) system += '\n\n' + coach;
 
   try {
-    const content = await companionTurn({ state: user.companion, userMessage, baseSystem: system, name, intakeRaw, lang });
+    let content = await companionTurn({ state: user.companion, userMessage, baseSystem: system, name, intakeRaw, lang });
+    if (coach) content = chl.guardTurn(user.companion, userMessage, content, lang); // prijs alleen op vraag, crisisprotocol
     bumpCompanionUsage(user, acc.paid); // teller +1 na een gelukte beurt
     await saveDB(db);
     res.json({ content, companionLeft: Number.isFinite(acc.companionLeft) ? acc.companionLeft - 1 : null });
@@ -1031,7 +1063,7 @@ async function paidSession(db, sessionId) {
     const s = await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(sessionId)}`);
     // client_reference_id 'self' = boek voor jezelf via de cadeau-boeklink (homepage-knop).
     if (s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'))
-      return { ok: true, sid: sessionId, fresh: true, book: BOOK_PAYMENT_LINK_IDS.includes(s.payment_link) || s.client_reference_id === 'self' };
+      return { ok: true, sid: sessionId, fresh: true, buyer: s.customer_details || null, book: BOOK_PAYMENT_LINK_IDS.includes(s.payment_link) || s.client_reference_id === 'self' };
   } catch (e) { console.error('checkout-sessie verifiëren mislukt:', e.message); }
   return null;
 }
@@ -1042,12 +1074,14 @@ async function intakeAccess(req, db, { sessionId, code } = {}) {
   // Cadeaucode eerst: ook een ingelogde koper (met eigen concept/admin) moet de
   // order aan het cadeau gekoppeld krijgen. gift = nieuwe flow (koper vult stap 1 in).
   if (code) {
-    const find = d => (d.giftCodes || []).find(c => c.code === String(code).trim().toUpperCase());
+    const find = d => (d.giftCodes || []).find(c => cardCodes.sameCode(c.code, code));
     let g = find(db);
     // Direct na /api/gift/create opent de koper de intake; Blobs is eventually consistent,
     // dus het verse cadeau kan nog ontbreken. Even opnieuw lezen i.p.v. naar de betaallink sturen.
     for (let i = 0; !g && i < 4; i++) { await new Promise(r => setTimeout(r, 750)); g = find(await loadDB()); }
-    if (g && !g.redeemed_at) return { ok: true, code: g.code, fresh: true, gift: g.status === 'awaiting_intake' ? { sendDate: g.send_date, lang: g.lang, format: g.format || 'digital' } : null };
+    // card = cadeaubon uit de winkel: de ontvanger vult zelf alleen stap 1 in.
+    if (g && !g.redeemed_at) return { ok: true, code: g.code, fresh: true, gift: g.status === 'awaiting_intake' ? { sendDate: g.send_date, lang: g.lang, format: g.format || 'digital' }
+      : g.status === 'card' ? { card: true, sendDate: null, lang: null, format: 'digital' } : null };
   }
   // Boekbetaling ook vóór admin/concept: anders verliest een ingelogde koper de boekmodus.
   const paid = await paidSession(db, sessionId);
@@ -1058,7 +1092,15 @@ async function intakeAccess(req, db, { sessionId, code } = {}) {
     // Heractivering door admin: eenmalig een nieuwe intake zonder betaling;
     // de submit verbruikt de toekenning via grantUserId.
     if (u?.intake_grant) return { ok: true, grantUserId: u.id };
-    if (u?.intake_draft) return { ok: true }; // had al toegang: concept staat klaar
+    // Concept: opslaan kan alleen mét toegang (/api/intake/draft), en de betaling/code
+    // waarmee dat gebeurde wordt bij insturen verzilverd. Concept zonder access =
+    // admin-toekenning of van vóór deze poort.
+    const d = u?.intake_draft, a = d?.access;
+    if (d && !(a && (a.sid || a.code))) return { ok: true };
+    if (d) {
+      const used = (a.sid && (db.usedCheckoutSessions || []).includes(a.sid)) || (a.code && (db.giftCodes || []).find(c => c.code === a.code)?.redeemed_at);
+      if (!used) return { ok: true, sid: a.sid || null, code: a.code || null, book: !!a.book };
+    }
   }
   const cookies = cookieLib.parse(req.headers.cookie || '');
   if (cookies.szinn_intake) {
@@ -1087,6 +1129,8 @@ app.post('/api/intake/access', async (req, res) => {
   });
   if (!access.ok) return res.status(402).json({ ok: false, payLink: INTAKE_PAY_LINK, payLinkEn: INTAKE_PAY_LINK_EN });
   if (access.fresh) setIntakeCookie(res, { sid: access.sid || null, code: access.code || null, book: !!access.book });
+  // Terug van Stripe: de betaler meteen in Enormail, ook als de intake nooit wordt afgemaakt.
+  if (access.buyer?.email) await addBuyerToEnormail({ name: access.buyer.name, email: access.buyer.email }).catch(err => console.error('enormail-betaler mislukt:', err.message));
   // gift: de pagina toont dan alleen stap 1 (koper vult in voor de ontvanger).
   // book: stap 1 + bezorgadres/akkoord (enterBookMode).
   res.json({ ok: true, gift: access.gift ? { ...access.gift, code: access.code } : null, book: !!access.book });
@@ -1314,6 +1358,10 @@ app.post('/api/subscription/checkout', async (req, res) => {
   if (subIsActive(await userSubscription(db, user)))
     return res.status(400).json({ error: 'Je hebt al een lopend abonnement.' });
   const session = await createSubscriptionCheckout({ email: user.email, userId: user.id, baseUrl: SITE_URL, returnPath: req.body?.return });
+  // Sessie bewaren: sluit de klant het tabblad vóór de terugkeer, dan kan
+  // lib/followup.js de betaling alsnog bij Stripe terugvinden (geen webhook).
+  user.sub_checkout = session.id;
+  await saveDB(db);
   res.json({ url: session.url });
 });
 
@@ -1386,6 +1434,10 @@ app.post('/api/intake/draft', async (req, res) => {
   const db   = await loadDB();
   const mailLang = (data.language === 'en' || data.blueprint_taal === 'en') ? 'en' : 'nl';
 
+  // Zelfde poort als insturen: zonder betaling/code geen concept (en dus geen account).
+  const access = await intakeAccess(req, db, { sessionId: data.stripe_session_id || null, code: data.gift_code || null });
+  if (!access.ok) return res.status(402).json({ error: 'payment_required', payLink: INTAKE_PAY_LINK });
+
   let user = req.auth ? db.users.find(u => u.id === req.auth.userId) : null;
   let tempPassword = null;
   if (!user) {
@@ -1407,7 +1459,9 @@ app.post('/api/intake/draft', async (req, res) => {
 
   const draftPhone = normalizePhone(data.telefoon || data.phone);
   if (draftPhone) user.phone = draftPhone;
-  user.intake_draft = { data, updated_at: new Date().toISOString() };
+  // access: waarmee dit concept is betaald; blijft staan als een latere opslag er geen meer meestuurt.
+  const paidBy = (access.sid || access.code) ? { sid: access.sid || null, code: access.code || null, book: !!access.book } : user.intake_draft?.access;
+  user.intake_draft = { data, updated_at: new Date().toISOString(), ...(paidBy ? { access: paidBy } : {}) };
   await saveDB(db);
 
   if (tempPassword) {
@@ -1495,6 +1549,7 @@ app.post('/api/intake/submit', async (req, res) => {
     const g = (db.giftCodes || []).find(c => c.code === access.code);
     if (g) {
       g.redeemed_at = new Date().toISOString(); g.redeemed_order = orderId;
+      if (g.status === 'card') order.card_code = g.code; // cadeaubon uit de winkel
       if (g.status === 'awaiting_intake') {
         gift = g;
         g.order_id = orderId; g.recipient_email = user.email; g.recipient_name = data.voornaam || clientName || null;
@@ -1519,12 +1574,13 @@ app.post('/api/intake/submit', async (req, res) => {
         .catch(e => console.error('cadeau-bevestiging mislukt:', e.message));
     }
   } else {
-    // Koper automatisch in Enormail zetten (fire-and-forget; faalt stil).
-    addBuyerToEnormail({ name: user.name, email: user.email, birthday: order.birth_date })
+    // Koper in Enormail zetten. Met await: een losse call bevriest in een Netlify-
+    // function zodra de response weg is. Een fout mag de intake niet breken.
+    await addBuyerToEnormail({ name: user.name, email: user.email, birthday: order.birth_date })
       .catch(err => console.error('enormail-koper mislukt:', err.message));
 
     // Mail 1: bevestiging; inloggegevens volgen pas in de klaar-mail
-    await sendAccountEmail({ to: user.email, name: clientName || user.name, lang: mailLang }).catch(err => console.error('account-mail mislukt:', err.message));
+    await sendAccountEmail({ to: user.email, name: clientName || user.name, lang: mailLang, card: !!order.card_code }).catch(err => console.error('account-mail mislukt:', err.message));
   }
 
   // Admin-notificatie: nieuwe aanvraag binnengekomen
@@ -1602,7 +1658,10 @@ app.get('/api/orders/:id/pdf', async (req, res) => {
   const order = await authorizedOrder(req, req.params.id);
   if (!order) return res.status(403).json({ error: 'Geen toegang' });
   if (order.pipeline === 'kit-v4' && order.status === 'completed') {
-    return res.redirect(302, require('../../lib/kit-worker').signedFileUrl(order.id, 'digitaal'));
+    // ?soort= kiest een v7-editie; alleen wat de order heeft, anders de A4 Digitaal.
+    const kit = require('../../lib/kit-worker');
+    const soort = kit.editionsOf(order).includes(req.query.soort) ? req.query.soort : 'digitaal';
+    return res.redirect(302, kit.signedFileUrl(order.id, soort));
   }
   const lang  = req.query.lang === 'en' ? 'en' : 'nl';
   const store = blueprintStore();
@@ -1837,15 +1896,15 @@ app.post('/api/admin/regenerate/:orderId', async (req, res) => {
 // PDF's op de worker; hier worden alleen de dashboard-teksten en de status bewaard.
 app.post('/api/internal/blueprint-result', async (req, res) => {
   const kit = require('../../lib/kit-worker');
-  const { orderId, ok, error, hold, texts, mail, rondes, pages, secret } = req.body || {};
+  const { orderId, ok, error, hold, texts, mail, rondes, pages, files, secret } = req.body || {};
   if (!kit.validCallbackSecret(secret)) return res.status(403).json({ error: 'forbidden' });
   const lang = req.body?.lang === 'en' ? 'en' : 'nl';
   if (ok) {
     // Eigen blob per order: gaat de statuswijziging hieronder toch verloren, dan herstelt failStuckOrders hieruit.
     await blueprintStore().setJSON(`${orderId}.texts.json`, {
-      orderId, generatedAt: new Date().toISOString(), model: 'kit-v4', [lang]: texts, mail: mail || '', pages: pages || null,
+      orderId, generatedAt: new Date().toISOString(), model: 'kit-v4', [lang]: texts, mail: mail || '', pages: pages || null, files: files || null,
     });
-    if (!await completeKitOrder({ orderId, lang, mail, pages })) return res.status(404).json({ error: 'order niet gevonden' });
+    if (!await completeKitOrder({ orderId, lang, mail, pages, files })) return res.status(404).json({ error: 'order niet gevonden' });
     console.log(`${orderId}: kit-v4 opgeleverd (${rondes} ronde(s), 3× audit OK)`);
     return res.json({ ok: true });
   }
@@ -1865,7 +1924,7 @@ app.post('/api/internal/blueprint-result', async (req, res) => {
 
 // Order op 'completed' + boek naar Print&Bind + klaar-mail (met vers wachtwoord).
 // print=false bij herstel: de oorspronkelijke callback heeft het boek al geplaatst.
-async function completeKitOrder({ orderId, lang, mail, pages }, { print = true } = {}) {
+async function completeKitOrder({ orderId, lang, mail, pages, files }, { print = true } = {}) {
   const found = await updateDB(db => {
     const order = db.orders.find(o => o.id === orderId);
     if (!order) return null;
@@ -1877,6 +1936,8 @@ async function completeKitOrder({ orderId, lang, mail, pages }, { print = true }
     order.generation_error = null;
     order.pipeline = 'kit-v4';
     order.ready_mail_personal = mail || '';
+    // Welke bestanden de worker opleverde (v7: vier edities). Zonder lijst blijft de oude stand staan.
+    if (Array.isArray(files)) order.kit_files = files.filter(f => require('../../lib/kit-worker').SOORTEN.includes(f));
     if (order.book && pages) order.book.pages = pages;
     const u = db.users.find(u => u.id === order.user_id);
     // Cadeau: klaar-mail (met inloggegevens) pas op de verzenddatum (process-gifts).
@@ -1896,7 +1957,7 @@ async function completeKitOrder({ orderId, lang, mail, pages }, { print = true }
   if (giftWait) console.log(`${orderId}: cadeau, klaar-mail wacht tot ${giftDate}`);
   else if (user) {
     const { sendReadyEmail } = require('../../lib/email');
-    await sendReadyEmail({ to: user.email, name: order.client_name || user.name, orderId, lang, personal: mail, password, gift })
+    await sendReadyEmail({ to: user.email, name: order.client_name || user.name, orderId, lang, personal: mail, password, gift, editions: require('../../lib/kit-worker').editionsOf(order) })
       .catch(e => console.error('klaar-mail mislukt:', e.message));
   }
   return true;
@@ -1935,6 +1996,7 @@ app.post('/api/admin/order/:id/resend-ready', async (req, res) => {
     const r = await sendReadyEmail({
       to: user.email, name: order.client_name || user.name, orderId: order.id,
       lang: order.blueprint_language === 'en' ? 'en' : 'nl', personal: order.ready_mail_personal || '', password,
+      editions: require('../../lib/kit-worker').editionsOf(order),
     });
     if (r?.skipped) return res.status(500).json({ error: 'Geen RESEND_API_KEY ingesteld' });
     res.json({ ok: true, to: user.email, id: r?.id });
@@ -1946,7 +2008,7 @@ app.post('/api/admin/order/:id/resend-ready', async (req, res) => {
 // Drukbestanden en auditrapport (Print&Bind) — alleen admin.
 app.get('/api/admin/order/:id/file/:soort', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
-  if (!['digitaal', 'binnenwerk', 'omslag', 'audit'].includes(req.params.soort)) return res.status(400).json({ error: 'Onbekend bestand' });
+  if (!require('../../lib/kit-worker').SOORTEN.includes(req.params.soort)) return res.status(400).json({ error: 'Onbekend bestand' });
   const db = await loadDB();
   const order = db.orders.find(o => o.id === req.params.id);
   if (!order || order.pipeline !== 'kit-v4') return res.status(404).json({ error: 'Geen kit-Blueprint voor deze order' });
@@ -2178,10 +2240,52 @@ app.post('/api/admin/run-daily', async (req, res) => {
   res.json(await require('./daily-whatsapp').runDaily({ dryRun: !!req.body?.dryRun }));
 });
 
+// ── Opvolgmails na aankoop (lib/followup.js) ─────────────────────────────────
+// De dagelijkse run nu draaien. Body: { dryRun?: true, at?: ISO-tijd } — `at` doet
+// alsof het dat moment is (testen van dag 2 / dag 7 zonder te wachten).
+// { testTo, step?, lang? } stuurt alleen een voorbeeldmail, zonder iets op te slaan.
+app.post('/api/admin/run-followups', async (req, res) => {
+  if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
+  const { dryRun, at, testTo, step, lang } = req.body || {};
+  const fu = require('../../lib/followup');
+  try {
+    if (testTo) {
+      const { sendFollowupEmail } = require('../../lib/email');
+      return res.json(await sendFollowupEmail({ to: testTo, name: 'Test', step: step === 2 ? 2 : 1, lang: lang === 'en' ? 'en' : 'nl',
+        priceCents: require('../../lib/stripe').SUB_PRICE_CENTS, stopUrl: fu.stopUrl(0) }));
+    }
+    const now = at ? Date.parse(at) : Date.now();
+    if (Number.isNaN(now)) return res.status(400).json({ error: 'Ongeldige datum in at' });
+    const db = await loadDB();
+    const r = await fu.processFollowups(db, { now, dryRun: !!dryRun });
+    if (r.sent || r.changed) await saveDB(db);
+    res.json(r);
+  } catch (err) { res.status(502).json({ error: err.message }); }
+});
+
+// Afmeldlink onderaan de opvolgmail: geen login nodig, wel een ondertekend token.
+// GET toont alleen een bevestigknop (mailscanners en link-previews openen elke
+// link; die mogen niemand afmelden). POST meldt af: de knop, of de afmeldknop
+// van de mailclient zelf (List-Unsubscribe-Post).
+app.all('/api/followup/stop', async (req, res) => {
+  const { stopToken } = require('../../lib/followup');
+  const db = await loadDB();
+  const user = db.users.find(u => String(u.id) === String(req.query.u || ''));
+  const ok = !!user && String(req.query.t || '') === stopToken(user.id);
+  const done = ok && req.method === 'POST';
+  if (done && !user.followup?.off) { user.followup = { ...(user.followup || {}), off: new Date().toISOString() }; await saveDB(db); }
+  const en = ok && user.lang === 'en';
+  const body = !ok ? '<p>Deze link is niet (meer) geldig.<br>This link is not valid.</p>'
+    : done ? `<p>${en ? 'Done. You will not get any more reminders about the 30 days.' : 'Gelukt. Je krijgt geen herinnering meer over de 30 dagen.'}</p>`
+    : `<p>${en ? 'No more reminders about the 30 days?' : 'Geen herinnering meer over de 30 dagen?'}</p><form method="post" action="/api/followup/stop?u=${encodeURIComponent(user.id)}&t=${stopToken(user.id)}"><button style="font:500 13px Helvetica,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#8A6B2E;color:#fff;border:0;border-radius:4px;padding:14px 26px;min-height:44px;cursor:pointer">${en ? 'Yes, stop the reminders' : 'Ja, meld mij af'}</button></form>`;
+  res.status(ok ? 200 : 400).type('html').send(`<!doctype html><html lang="${en ? 'en' : 'nl'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SZINN</title><body style="margin:0;background:#F0EBE2;font:300 17px/1.7 Helvetica,Arial,sans-serif;color:#2c2622"><main style="max-width:460px;margin:18vh auto;padding:0 24px;text-align:center"><p style="font:600 28px Georgia,serif;letter-spacing:.2em;color:#A67C3A">SZINN</p>${body}<p><a href="/" style="color:#7a5a25">szinn.ai</a></p></main></body></html>`);
+});
+
 // ── 30 dagen-coaching (lib/challenge.js) ─────────────────────────────────────
 { const ch = require('../../lib/challenge');
   ch.registerChallengeRoutes(app, { userId: req => req.auth?.userId, paid: async req => hasSubscriptionAccess(await loadDB(), req),
-    context: companionContext, store: ch.blobsStore() }); }
+    context: companionContext, store: ch.blobsStore(),
+    isAdmin: req => !!req.auth?.isAdmin, participants: async () => (await loadDB()).users }); }
 
 // ── Foutafhandelaar ─────────────────────────────────────────────────────────────
 // Vangt alle doorgestuurde fouten op (arity 4 → Express herkent dit als error-handler).
@@ -2273,6 +2377,16 @@ if (require.main === module) {
     assert.strictEqual(a.ok, true);
     assert.strictEqual(a.grantUserId, 1);
     assert.strictEqual((await intakeAccess(req, { users: [expired()] }, {})).ok, false);
+    // Concept met code: toegang loopt via die code, en een gebruikte code sluit hem.
+    const now = new Date().toISOString(), card = { code: 'SZINN-AB2C-D3EF', status: 'card' };
+    const withDraft = (draft, codes = []) => ({ users: [expired({ intake_draft: draft })], giftCodes: codes });
+    const viaDraft = await intakeAccess(req, withDraft({ data: {}, updated_at: now, access: { code: card.code } }, [card]), {});
+    assert.deepStrictEqual([viaDraft.ok, viaDraft.code], [true, card.code]);
+    assert.strictEqual((await intakeAccess(req, withDraft({ data: {}, updated_at: now, access: { code: card.code } }, [{ ...card, redeemed_at: now }]), {})).ok, false);
+    // Cadeaubon: overgetypt zonder streepjes werkt, geeft de korte intake; gebruikt = dicht.
+    const typed = await intakeAccess({ headers: {} }, { users: [], giftCodes: [card] }, { code: 'ab2c d3ef' });
+    assert.deepStrictEqual([typed.ok, typed.code, typed.gift.card], [true, card.code, true]);
+    assert.strictEqual((await intakeAccess({ headers: {} }, { users: [], giftCodes: [{ ...card, redeemed_at: now }] }, { code: card.code })).ok, false);
     console.log('api access self-check ok');
   })().catch(e => { console.error(e); process.exit(1); });
 }

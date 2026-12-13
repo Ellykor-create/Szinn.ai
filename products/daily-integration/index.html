@@ -35,7 +35,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/article.css">
 <link rel="stylesheet" href="/assets/motion.css">
 <script src="/assets/motion.js" defer></script>
@@ -96,6 +96,7 @@
  ]
 }
 </script>
+<script src="/assets/js/ga.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -103,20 +104,13 @@
   <div class="wrap">
     <a class="brand" href="/"><img class="mark" src="/assets/img/mark.png" alt="SZINN logo"><span><img class="word" src="/assets/img/wordmark-black.png" alt="SZINN.AI"><small>Alignment Blueprint</small></span></a>
     <ul id="menu">
-      <li><a href="/insights">Insights</a></li>
-      <li><a href="/about">Who we are</a></li>
-      <li class="has"><a href="/products" aria-haspopup="true">Products</a>
-        <div class="dd"><a href="/products/alignment-blueprint" data-x="bp">Alignment Blueprint</a><a href="/products/daily-integration">Daily Integration</a><a href="/ai#companion">SZINN Companion</a><a href="/products/community">Community</a></div></li>
-      <li><a href="/gift">Gift</a></li>
-      <li><a href="/events">Events</a></li>
-      <li><a href="/#faq">FAQ</a></li>
-      <li class="has"><a href="/ai" aria-haspopup="true">AI</a>
-        <div class="dd"><a href="/ai#companion">What is the SZINN Companion?</a><a href="/ai#how">How SZINN uses AI</a><a href="/ai#privacy">Privacy &amp; your data</a></div></li>
+      <li><a href="/products">Blueprint</a></li><li><a href="/gift">Gift</a></li><li><a href="/about">Who we are</a></li><li class="mo mo-redeem"><a href="/activeer/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem a gift voucher</span></a></li><li class="mo mo-portal"><a href="/app">My portal</a></li><li class="mo mo-cta"><a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a></li>
     </ul>
     <div class="right">
-      <div class="lang"><a href="/products/daily-integration" lang="en" class="on">EN</a><a href="/nl/producten/dagelijkse-integratie" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/szinn-portal/pages/login.html" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
-      <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Get my Blueprint</a>
+      <div class="lang"><a href="/" class="on" lang="en">EN</a><a href="/nl/producten" lang="nl">NL</a></div>
+      <a class="redeem" href="/activeer/?lang=en" title="Redeem a gift voucher" aria-label="Redeem a gift voucher"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem gift</span></a>
+      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
+      <a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="var m=document.getElementById('menu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
     </div>
   </div>
@@ -130,7 +124,7 @@
       <p class="kicker">Turn insight into a more aligned everyday life.</p>
       <p>Daily Integration helps you apply your Blueprint with simple, personalised guidance: in the morning, during the day, in the evening and through reflection. The SZINN Companion AI is included, giving you a personal guide whenever you need support.</p>
       <div class="price">€3,69 <em>/ month</em><small>11-day free trial included with your Blueprint. Cancel monthly, no long-term commitment.</small></div>
-      <a class="btn btn-gold2" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Start with my Blueprint</a>
+      <a class="btn btn-gold2" href="/intake-en">Start with my Blueprint</a>
     </div>
     <div class="phone"><div class="screen">
       <img class="sun" src="/assets/icons/morning.png" alt="" loading="lazy">
@@ -162,7 +156,7 @@
   <div class="wrap">
     <h2>Try it for 11 days.</h2>
     <p>Daily Integration is free for the first 11 days with every Blueprint. After that it is €3,69 a month, and you can stop whenever you want.</p>
-    <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Start with my Blueprint →</a>
+    <a class="btn btn-gold" href="/intake-en">Start with my Blueprint →</a>
     
   </div>
 </section>
@@ -172,20 +166,21 @@
     <div class="cols">
       <div class="brandcol"><img src="/assets/img/mark.png" alt="SZINN"><em>Remember who you are.</em>
         <div class="soc"><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a><a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="#fff"/></svg></a></div></div>
-      <div><h4>Products</h4><ul><li><a href="/products">All products</a></li><li><a href="/products/alignment-blueprint">Alignment Blueprint</a></li><li><a href="/products/daily-integration">Daily Integration</a></li><li><a href="/ai#companion">SZINN Companion</a></li><li><a href="/products/community">Community</a></li></ul></div>
-      <div><h4>Discover</h4><ul><li><a href="/insights">Insights</a></li><li><a href="/reviews">Experiences</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-      <div><h4>SZINN</h4><ul><li><a href="/about">Who we are</a></li><li><a href="/guides-en/">Guides &amp; Centers</a></li><li><a href="/about#method">Our method</a></li><li><a href="mailto:info@szinn.ai">Contact</a></li><li><a href="/gift">Gift a Blueprint</a></li></ul></div>
-      <div><h4>AI</h4><ul><li><a href="/ai#how">How SZINN uses AI</a></li><li><a href="/ai#privacy">Privacy &amp; data</a></li><li><a href="https://szinn.ai/portaal/inloggen">My portal</a></li></ul></div>
+      <div><h4>Products</h4><ul><li><a href="/products">All products</a></li><li><a href="/products/alignment-blueprint">Alignment Blueprint</a></li><li><a href="/products#challenge">30-Day Challenge</a></li><li><a href="/ai#companion">SZINN Companion</a></li></ul></div>
+      <div><h4>Discover</h4><ul><li><a href="/insights">Insights</a></li><li><a href="/reviews">Experiences</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/events">Events</a></li></ul></div>
+      <div><h4>SZINN</h4><ul><li><a href="/guides-en/">Guides &amp; Centers</a></li><li><a href="/about">Who we are</a></li><li><a href="/about#method">Our method</a></li><li><a href="mailto:info@szinn.ai">Contact</a></li><li><a href="/gift">Gift a Blueprint</a></li><li><a href="/activeer/?lang=en">Redeem a gift voucher</a></li></ul></div>
+      <div><h4>AI</h4><ul><li><a href="/ai#how">How SZINN uses AI</a></li><li><a href="/ai#privacy">Privacy &amp; data</a></li><li><a href="/app">My portal</a></li></ul></div>
     </div>
-    <div class="bottom"><span><a href="https://szinn.ai/privacy-en">Privacy</a><a href="https://szinn.ai/terms">Terms</a><a href="https://szinn.ai/privacy-en#cookies">Cookies</a></span><span>© 2026 SZINN.AI · Elly Elizabeth Korving · Alterego BV</span></div>
+    <div class="bottom"><span><a href="/privacy-en">Privacy</a><a href="/terms">Terms</a><a href="/privacy-en#cookies">Cookies</a></span><span>© 2026 SZINN.AI · Elly Elizabeth Korving · Alterego BV</span></div>
   </div>
 </footer>
 <script>
 fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
   if(r.ok){var e=document.getElementById('nav-portal-link');
-    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/szinn-portal/pages/dashboard.html';}}
+    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/app';}}
 }).catch(function(){});
 </script>
 <script>try{localStorage.setItem("szinn_lang",document.documentElement.lang.slice(0,2))}catch(e){}</script><!-- taal onthouden voor terugkeer van Stripe (zie intake/index.html) -->
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>

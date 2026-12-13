@@ -344,6 +344,7 @@ const TX={
  "cards_s":["30 days · one card a day","30 dagen · elke dag een kaart"],
  "mandala_s":["My chart in 3D","Mijn kaart in 3D"],
  "card_day":["Card of the day","Kaart van de dag"],
+ "coach_guide":["My Coaching Guide","Mijn Coaching Guide"],
  "explore_parts":["Explore the separate parts","Ontdek de losse onderdelen"],
  "video_tx2":["Welcome to SZINN: what your Blueprint is, how to read it, and how the 30-day challenge works.","Welkom bij SZINN: wat je Blueprint is, hoe je hem leest, en hoe de 30 dagen challenge werkt."],
  "excl_ship":["excl. shipping costs","excl. verzendkosten"],
@@ -438,6 +439,14 @@ Object.assign(TX, {
   journey_s: ['Your Blueprint step by step', 'Je Blueprint stap voor stap'],
   pdf_dl: ['Download as PDF', 'Download als PDF'],
   pdf_dl_s: ['To read, print or keep', 'Om te lezen, printen of bewaren'],
+  ed_digitaal: ['A4 · Digital', 'A4 · Digitaal'],
+  ed_digitaal_s: ['To read on screen', 'Om op scherm te lezen'],
+  ed_a5digitaal: ['A5 · Travel Edition', 'A5 · Travel Edition'],
+  ed_a5digitaal_s: ['For phone or tablet', 'Voor telefoon of tablet'],
+  ed_a4boek: ['A4 · Book', 'A4 · Boek'],
+  ed_a4boek_s: ['To print and write in', 'Om te printen en in te schrijven'],
+  ed_a5boek: ['A5 · Book · Travel Edition', 'A5 · Boek · Travel Edition'],
+  ed_a5boek_s: ['To print, travel size', 'Om te printen, op reisformaat'],
   bp_load: ['Loading your Blueprint…', 'Je Blueprint wordt geladen…'],
   bp_err: ['Your Blueprint could not be loaded. Try again later.', 'Je Blueprint kon niet geladen worden. Probeer het later opnieuw.'],
   pw_change: ['Change password', 'Wachtwoord wijzigen'],
@@ -502,6 +511,11 @@ const SZ = window.SZ = {
   },
   addT(o) { Object.assign(TX, o); },
   img(n) { return '/szinn-portal/app/img/' + n + (n === 'logo' ? '.webp' : '.jpg'); },
+  // Video's in /szinn-portal/app/media: welkom (intro-sheet), blueprint (tijdens het maken),
+  // challenge (start 30 dagen), day1 (ochtend dag 1), evening (avondritueel).
+  vid(k) { return { src: '/szinn-portal/app/media/' + k + '-video.mp4', poster: ['welcome', 'blueprint'].includes(k) ? '/szinn-portal/app/media/' + k + '.jpg' : SZ.img(k) }; },
+  vidTag(k, attrs) { const v = SZ.vid(k); return `<video src="${v.src}" poster="${v.poster}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture ${attrs || ''}></video>`; },
+  vidTile(k, ti, su) { return `<button class="vtile" data-act="vid" data-v="${k}"><span class="vth" style="background-image:url(${SZ.vid(k).poster})"><span class="vpl">[[play]]</span></span><span class="vtx"><b>${t(ti)}</b><small>${t(su)}</small></span></button>`; },
   ico, esc, paras,
   firstName() {
     const n = (SZ.bp && SZ.bp.firstName) || (SZ.me && SZ.me.name) || '';
@@ -600,6 +614,7 @@ function sheet(h) {
   document.body.classList.add('sheeton');
   $('sheetin').innerHTML = ico(h);
   $('sheet').classList.add('on');
+  $('scr').inert = $('nav').inert = true; // focus blijft in de dialoog
   const f = $('sheetin').querySelector('button,a,input,textarea,select');
   if (f) f.focus({ preventScroll: true });
 }
@@ -607,6 +622,7 @@ function closeSheet() {
   if (!$('sheet').classList.contains('on')) return;
   document.querySelectorAll('#sheet video').forEach(v => v.pause());
   $('sheet').classList.remove('on');
+  $('scr').inert = $('nav').inert = false;
   document.body.classList.remove('sheeton');
   if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
@@ -622,7 +638,11 @@ function toast(m) {
 // ── Router ───────────────────────────────────────────────────────────────────
 function resolve(r) {
   if (!SZ.screens[r]) r = '';
-  if (!SZ.me) return PUBLIC.includes(r) ? r : 'land';
+  if (!SZ.me) {
+    // Deeplink (bv. /app#start30 uit de opvolgmail): onthouden tot na het inloggen.
+    if (r && !PUBLIC.includes(r)) SZ._want = r;
+    return PUBLIC.includes(r) ? r : 'land';
+  }
   // Gereset account (intake-toekenning, nog geen blueprint): direct naar de intake, zoals auth.js.
   if (SZ.me.mustIntake) { location.href = SZ.intakeUrl(); return null; }
   if (!SZ.hasBlueprint()) return ['making', 'code', 'birth'].includes(r) ? r : 'making';
@@ -732,7 +752,8 @@ S.acc = {
       try {
         await SZ.api('/api/auth/login', { body: { email, password, lang: SZ.lang, langPref: SZ.lang } });
         await SZ.refreshMe();
-        SZ.go('');
+        const want = SZ._want || ''; SZ._want = null;
+        SZ.go(want);
       } catch (x) { err.textContent = x.message; btn.disabled = false; }
     });
   },
@@ -774,7 +795,7 @@ S.making = {
     } else if (o.status === 'failed') {
       body = head(t('making_t'), `<div class="vid still" style="background-image:url(${SZ.img('welcome')})"></div><p class="lead c" style="margin-top:14px">${t('mk_fail')}</p>`);
     } else {
-      body = head(t('making_t'), `<div class="vid still" id="vidbox" style="background-image:url(${SZ.img('welcome')})"></div>
+      body = head(t('making_t'), `<div class="vid" id="vidbox">${SZ.vidTag('blueprint', 'id="bpv" autoplay muted')}<button class="snd" id="snd" data-act="sound">[[sound]] ${t('snd_on')}</button></div><div class="c"><button class="link" data-act="skipvid" style="color:#EBD9AE">${t('skip_vid')}</button></div>
        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pgw"><i id="pg"></i></div><div id="mk" class="note" style="color:#EBD9AE;text-align:center;min-height:22px" aria-live="polite"></div>
        <p class="note c" style="color:#CDBB98;margin:6px 0 0">${t('making_tx')}</p>`);
     }
@@ -839,9 +860,9 @@ S.book = {
 S.welcome = {
   render: () => `<div class="light scr-welcome"><div class="hero" style="height:300px;background-image:url(${SZ.img('pyramid')});background-position:center 30%"><div class="topabs" style="color:#FFF8EC">${topbar()}</div>
    <h2 class="t" style="font-size:36px">${t('glad')},<br>${esc(SZ.firstName())}</h2><p class="it" style="margin:0">${t('activated')}</p></div><div class="pad">
-   <div class="card" style="margin-top:-30px;position:relative"><div class="row" style="align-items:flex-start"><a href="/portaal/journey/" aria-label="${t('start_intro')}" style="width:96px;height:96px;border-radius:12px;background:url(${SZ.img('welcome')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></a>
+   <div class="card" style="margin-top:-30px;position:relative"><div class="row" style="align-items:flex-start"><a href="#" data-act="vid" data-v="welcome" aria-label="${t('start_intro')}" style="width:96px;height:96px;border-radius:12px;background:url(${SZ.img('welcome')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></a>
     <div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:23px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div>
-    <a class="btn" style="margin-top:12px" href="/portaal/journey/">${t('start_intro')} →</a></div>
+    <button class="btn" style="margin-top:12px" data-act="vid" data-v="welcome">${t('start_intro')} →</button></div>
    <div class="lbl" style="margin:18px 0 12px">${t('journey3')}</div>
    <div class="steps3"><div data-go="bp" role="button" tabindex="0" style="cursor:pointer"><span class="thumb" style="background-image:url(${SZ.img('pyramid')})"></span>1<br>${t('s1')}</div><div data-go="rhythm" role="button" tabindex="0" style="cursor:pointer"><span class="thumb" style="background-image:url(${SZ.img('sundial')})"></span>2<br>${t('s2')}</div><div data-go="today" role="button" tabindex="0" style="cursor:pointer"><span class="thumb" style="background-image:url(${SZ.img('olivetree')})"></span>3<br>${t('s3')}</div></div>
    <button class="btn dk" style="margin-top:20px" data-go="today">${t('n_today')} →</button></div></div>`,
@@ -891,11 +912,17 @@ S.bp = {
        <div class="bptg n${keys.length}">${keys.map(k => `<details class="bpt" name="bpx"><summary><span class="bi" style="background-image:url(${SZ.img(IMGSEC[k])})"></span><span class="bt"><b>${t(k)}</b><small>${sec[k].key ? esc(sec[k].key) + ' · ' : ''}${t(k + '_s')}</small><em class="rm"><span class="o">${t('read_more')}</span><span class="c">${t('close')}</span> ⌄</em></span></summary><div class="bx">${sec[k].html}</div></details>`).join('')}</div>`;
     }
     const tq = d && !d.birthTime ? `<div class="card tqcard"><div class="lbl">${t('tq_card_l')}</div><p>${t('tq_card_u')}</p></div>` : '';
-    const pdf = d && d.pdfAvailable && tok ? `<a class="mcard" href="/api/orders/${encodeURIComponent(tok)}/pdf?lang=${SZ.lang}"><span class="mi" style="background-image:url(${SZ.img('bookcover')})"><span>[[download]]</span></span><span><b>${t('pdf_dl')}</b><small>${t('pdf_dl_s')}</small></span></a>` : '';
-    return `<div class="light scr-bp"><div class="hero" style="height:400px;background-image:url(${SZ.img('pyramid')});background-position:center 25%"><div class="topabs">${topbar()}</div><div class="lbl">${t('bp_lbl')}</div><h2 class="t" style="font-size:38px">${t('bp_t')}</h2><p class="it" style="margin:0 0 12px">Discover. Align. Integrate.</p><a class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC" href="/portaal/journey/">[[play]] ${t('watch')} →</a></div>
-  <div class="pad" style="position:relative">${tok ? `<a class="btn bigbtn" href="/portaal/blueprint?t=${encodeURIComponent(tok)}${lq}">${t('open_pdf')} →</a>` : ''}${tq}${inner}
+    // v7: één kaart per editie die de order heeft; oudere orders houden de ene PDF-kaart.
+    const pdfCard = (q, b, sm) => `<a class="mcard" href="/api/orders/${encodeURIComponent(tok)}/pdf?lang=${SZ.lang}${q}"><span class="mi" style="background-image:url(${SZ.img('bookcover')})"><span>[[download]]</span></span><span><b>${b}</b><small>${sm}</small></span></a>`;
+    const eds = (d && d.editions) || [];
+    const pdf = !(d && d.pdfAvailable && tok) ? ''
+      : eds.length > 1 ? eds.map(e => pdfCard('&soort=' + e, t('ed_' + e), t('ed_' + e + '_s'))).join('')
+      : pdfCard('', t('pdf_dl'), t('pdf_dl_s'));
+    return `<div class="light scr-bp"><div class="hero" style="height:400px;background-image:url(${SZ.img('pyramid')});background-position:center 25%"><div class="topabs">${topbar()}</div><div class="lbl">${t('bp_lbl')}</div><h2 class="t" style="font-size:38px">${t('bp_t')}</h2><p class="it" style="margin:0 0 12px">Discover. Align. Integrate.</p><a class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC" href="#" data-act="vid" data-v="blueprint">[[play]] ${t('watch')} →</a></div>
+  <div class="pad" style="position:relative">${tok ? `<a class="btn bigbtn" href="/portaal/blueprint?t=${encodeURIComponent(tok)}${lq}">${t('open_pdf')}&nbsp;→</a>` : ''}${tq}${inner}
    <div class="mlist">
-   <a class="mcard" href="/portaal/mandala"><span class="mi" style="background-image:url(${SZ.img('flower')})"><span>[[mandala]]</span></span><span><b>${t('my_mandala')} ↗</b><small>${SZ.lang === 'nl' ? 'Je geboortekaart als levende 3D-mandala' : 'Your birth chart as a living 3D mandala'}</small></span></a>
+   <a class="mcard" href="/portaal/mandala?from=app"><span class="mi" style="background-image:url(${SZ.img('flower')})"><span>[[mandala]]</span></span><span><b>${t('my_mandala')} ↗</b><small>${SZ.lang === 'nl' ? 'Je geboortekaart als levende 3D-mandala' : 'Your birth chart as a living 3D mandala'}</small></span></a>
+   <a class="mcard" href="/szinn-portal/app/cards.html?lang=${SZ.lang}"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[cardsic]]</span></span><span><b>${t('cards')} ↗</b><small>${t('cards_s')}</small></span></a>
    <a class="mcard" href="/portaal/journey/"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[compass]]</span></span><span><b>${t('journey_t')} ↗</b><small>${t('journey_s')}</small></span></a>
    ${pdf}</div>
    <div class="c bpbook"><button class="link" data-go="book">${t('pref_book')}</button></div></div></div>`;
@@ -917,12 +944,13 @@ S.disc = { render: () => {
   const nl = SZ.lang === 'nl';
   const LK = {
     library: nl ? '/nl/inzichten/' : '/insights/',
-    mandala: '/portaal/mandala',
+    mandala: '/portaal/mandala?from=app',
+    cards: '/szinn-portal/app/cards.html?lang=' + SZ.lang,
     journey: '/portaal/journey/',
     centers: nl ? '/guides/' : '/guides-en/',
     events: nl ? '/nl/events/' : '/events/',
   };
-  const it = [['library', '[[library]]', t('know'), 'arch'], ['mandala', '[[mandala]]', t('mandala_s'), 'flower'], ['journey', '[[compass]]', t('journey_s'), 'milky'],
+  const it = [['library', '[[library]]', t('know'), 'arch'], ['mandala', '[[mandala]]', t('mandala_s'), 'flower'], ['cards', '[[cardsic]]', t('cards_s'), 'milky'], ['journey', '[[compass]]', t('journey_s'), 'milky'],
     ['freq', '[[wave]]', t('soon'), 'g03'], ['partner', '[[rings]]', t('more_info'), 'nile'], ['family', '[[tree]]', t('soon'), 'olivetree'],
     ['pbook', '[[book]]', t('bk_price'), 'pyramid'], ['centers', '[[pin]]', t('inner'), 'terrace'], ['events', '[[cal]]', t('online_live'), 'coast']];
   if (SZ.actions.prac) it.splice(3, 0, ['ground', '[[leaf]]', t('ground_ds'), 'stairs']);
@@ -971,6 +999,14 @@ S.rhythm = { render: () => `<div class="light"><div class="hero" style="backgrou
 // ── Acties ───────────────────────────────────────────────────────────────────
 Object.assign(SZ.actions, {
   closesheet: () => closeSheet(),
+  // Video in een sheet; welkom krijgt titel en uitleg erbij (video_t, video_tx2).
+  vid(el) {
+    const k = el.dataset.v;
+    sheet(`<div class="vbox">${SZ.vidTag(k, 'id="vsv"')}</div>${k === 'welcome' ? `<h2 class="t">${t('video_t')}</h2><p>${t('video_tx2')}</p>` : ''}<button class="btn dk" style="margin-top:12px" data-act="closesheet">${t('close')}</button>`);
+    const v = $('vsv'); if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  },
+  sound(el) { const v = $('bpv'); if (v) { v.muted = false; v.play().catch(() => {}); el.style.display = 'none'; } },
+  skipvid() { const v = $('bpv'); if (v) v.pause(); const b = $('vidbox'); if (b) b.classList.add('gone'); },
   voucher: () => sheet(`<div class="hero" style="height:180px;border-radius:16px;background-image:url(${SZ.img('gift')})"></div><h2 class="t">${t('voucher_t')}</h2><p>${t('voucher_tx')}</p><button class="btn" style="margin-bottom:10px" data-act="tocode">${t('to_code')} →</button><button class="btn dk" data-act="closesheet">${t('close')}</button>`),
   tocode: () => { closeSheet(); SZ.go('code'); },
   async logout() {
@@ -980,11 +1016,13 @@ Object.assign(SZ.actions, {
   },
   // Bestaande Companion-zijmenu (companion-drawer.js), pas geladen bij het eerste gebruik.
   comp() {
-    if (window.SzinnCompanion) return window.SzinnCompanion.open();
+    // Zijmenu zet zelf geen focus: wij zetten hem in het invoerveld.
+    const fx = () => setTimeout(() => { const i = document.querySelector('.szc-drawer.open input'); if (i) i.focus(); }, 350);
+    if (window.SzinnCompanion) { window.SzinnCompanion.open(); return fx(); }
     window.SZINN_LANG = SZ.lang;
     const s = document.createElement('script');
     s.src = '/szinn-portal/js/companion-drawer.js';
-    s.onload = () => window.SzinnCompanion && window.SzinnCompanion.open();
+    s.onload = () => { if (window.SzinnCompanion) { window.SzinnCompanion.open(); fx(); } };
     s.onerror = () => toast(t('net_err'));
     document.body.appendChild(s);
   },

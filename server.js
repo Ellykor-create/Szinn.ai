@@ -620,6 +620,8 @@ function toOrder(o) {
     birthTime: o.birth_time, birthLocation: o.birth_location,
     createdAt: o.created_at, completedAt: o.completed_at,
     blueprintUrl: o.blueprint_url,
+    // Pariteit met api.js; lokaal (SQLite, geen kit-v4/kit_files) altijd [] → één PDF-knop.
+    editions: require('./lib/kit-worker').editionsOf(o),
     scores: (o.alignment_score != null) ? {
       alignment: o.alignment_score, astro: o.astro_score,
       numerology: o.numerology_score, soulDirection: o.soul_direction_score,
@@ -1035,9 +1037,11 @@ app.get('/api/companion/blueprint', async (req, res) => {
     day: subscribed ? cDayFromBlueprint(c) : null,
     texts: c.texts,
     mandala: generateMiniMandalaSVG(c.ctx.chart),
+    mandalaChart: require('./lib/mandala-chart').mandalaChart(c.ctx.chart, c.order.birth_time),
     blueprintUrl: c.order.blueprint_url,
     blueprintLanguages: (() => { try { return JSON.parse(c.order.blueprint_languages); } catch { return ['nl']; } })(),
     pdfAvailable: !!c.order.pdf_available,
+    editions: require('./lib/kit-worker').editionsOf(c.order),
   });
 });
 
@@ -1342,15 +1346,23 @@ app.post('/api/companion/chat', async (req, res) => {
   let system = lang === 'en'
     ? 'You are the SZINN AI Companion — warm, clear, practical. No bullet points. Write flowing sentences in English.'
     : 'Je bent de SZINN AI Companion — warm, helder, praktisch. Spreek de gebruiker aan met jij/jouw. Geen bullet points. Schrijf vloeiende zinnen.';
-  let intakeRaw = null, name = null;
+  let intakeRaw = null, name = null, cc = null;
   try {
     const c = companionContext(req.session.userId, lang);
-    if (c.ctx) { system = cCompanionSystem(c); intakeRaw = c.ctx.intake.raw; name = c.ctx.intake.clientName; }
+    if (c.ctx) { cc = c; system = cCompanionSystem(c); intakeRaw = c.ctx.intake.raw; name = c.ctx.intake.clientName; }
   } catch (e) { /* generieke system prompt volstaat */ }
 
+  // Tijdens de 30 dagen: de letterlijke Companion-systeemprompt met de gegevens van de klant (lib/challenge.js).
+  const chl = require('./lib/challenge');
+  let coach = '';
+  try {
+    coach = chl.coachContext(await chl.sqliteStore(db).read(req.session.userId), lang, new Date(), cc);
+    if (coach) system += '\n\n' + coach;
+  } catch (e) { /* zonder 30 dagen */ }
   const state = loadCompanionState(req.session.userId) || emptyCompanionState();
   try {
-    const content = await companionTurn({ state, userMessage, baseSystem: system, name, intakeRaw, lang });
+    let content = await companionTurn({ state, userMessage, baseSystem: system, name, intakeRaw, lang });
+    if (coach) content = chl.guardTurn(state, userMessage, content, lang); // prijs alleen op vraag, crisisprotocol
     saveCompanionState(req.session.userId, state);
     if (!unlimited) companionQuota.bump(db, req.session.userId, SUB_COMPANION_LIMIT); // teller +1 na een gelukte beurt
     res.json({ content, companionLeft: unlimited ? null : companionLeftFor(req.session.userId) });
@@ -1616,6 +1628,7 @@ async function generateBlueprint(orderId) {
       orderId,
       lang: order.blueprint_language === 'en' ? 'en' : 'nl',
       password,
+      editions: require('./lib/kit-worker').editionsOf(order),
     }).catch(e => console.error('klaar-mail mislukt:', e.message));
   }
 }
@@ -1878,7 +1891,9 @@ app.post('/api/admin/user/:userId/reset-intake', (req, res) => {
 // ── 30 dagen-coaching (lib/challenge.js) ─────────────────────────────────────
 { const ch = require('./lib/challenge');
   ch.registerChallengeRoutes(app, { userId: req => req.session.userId, paid: req => hasSubscriptionAccess(req),
-    context: companionContext, store: ch.sqliteStore(db) }); }
+    context: companionContext, store: ch.sqliteStore(db),
+    isAdmin, participants: () => db.prepare(`SELECT u.id, u.name, u.email, c.state FROM challenge_state c JOIN users u ON u.id = c.user_id`)
+      .all().map(r => ({ id: r.id, name: r.name, email: r.email, challenge: (() => { try { return JSON.parse(r.state); } catch { return null; } })() })) }); }
 
 // Serve admin page
 app.get('/admin', (req, res) => {

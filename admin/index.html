@@ -148,6 +148,8 @@ textarea:focus { border-color: var(--gold); }
       <button class="nav-tab" data-panel="orders" onclick="showPanel('orders')">Aanvragen<span class="count" id="count-orders"></span></button>
       <button class="nav-tab" data-panel="users" onclick="showPanel('users')">Gebruikers &amp; toegang<span class="count" id="count-users"></span></button>
       <button class="nav-tab" data-panel="feedback" onclick="showPanel('feedback')">Feedback<span class="count" id="count-feedback"></span></button>
+      <button class="nav-tab" data-panel="challenge" onclick="showPanel('challenge')">30 dagen<span class="count" id="count-challenge"></span></button>
+      <button class="nav-tab" data-panel="cards" onclick="showPanel('cards')">Cadeaubonnen<span class="count" id="count-cards"></span></button>
       <button class="nav-tab" data-panel="settings" onclick="showPanel('settings')">Prompt-instellingen</button>
     </div>
 
@@ -244,6 +246,45 @@ textarea:focus { border-color: var(--gold); }
         <tbody id="users-body">
           <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted)">Laden…</td></tr>
         </tbody>
+      </table>
+    </div>
+    </section>
+
+    <!-- 30 dagen (coach) -->
+    <section class="panel" id="panel-challenge">
+    <div class="orders-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Naam</th>
+            <th>Email</th>
+            <th>Gestart</th>
+            <th>Dag</th>
+            <th>Doel</th>
+            <th>Voortgang (ochtend / avond per dag)</th>
+            <th>Coaching Guide</th>
+          </tr>
+        </thead>
+        <tbody id="challenge-body">
+          <tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">Laden…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <!-- Cadeaubonnen (winkel): partijen voorbetaalde codes + QR -->
+    <section class="panel" id="panel-cards">
+    <form onsubmit="makeCardBatch(event)" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <input id="card-batch" class="search" placeholder="Naam van de partij (bv. Primera dec 2026)" maxlength="60" style="max-width:320px" aria-label="Naam van de partij">
+      <input id="card-count" class="search" type="number" min="1" max="2000" value="300" style="max-width:110px" aria-label="Aantal codes">
+      <button class="btn btn-sm" type="submit" id="card-make">Partij aanmaken</button>
+      <span id="card-msg" role="status" style="font-size:12px;color:var(--muted)"></span>
+    </form>
+    <p id="card-site" style="font-size:12px;color:var(--muted);margin:0 0 12px"></p>
+    <div class="orders-wrap">
+      <table>
+        <thead><tr><th>Partij</th><th>Aangemaakt</th><th>Codes</th><th>Verzilverd</th><th>Voor de drukker</th></tr></thead>
+        <tbody id="cards-body"><tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted)">Laden…</td></tr></tbody>
       </table>
     </div>
     </section>
@@ -345,12 +386,13 @@ function showApp() {
   loadOrders();
   loadUsers();
   loadFeedback();
+  loadChallenge();
   loadPromptSettings();
   showPanel(LOADERS[location.hash.slice(1)] ? location.hash.slice(1) : 'orders');
 }
 
 // ── Tabs + zoeken ─────────────────────────────────────────────────────────────
-const LOADERS = { orders: loadOrders, users: loadUsers, feedback: loadFeedback, settings: loadPromptSettings };
+const LOADERS = { orders: loadOrders, users: loadUsers, feedback: loadFeedback, challenge: loadChallenge, cards: loadCards, settings: loadPromptSettings };
 let currentPanel = 'orders';
 
 function showPanel(name) {
@@ -404,6 +446,8 @@ async function loadOrders() {
 const STATUS_LABELS = { questionnaire:'Vragenlijst', processing:'In behandeling', completed:'Klaar', failed:'Mislukt', waiting:'Wachtend' };
 function statusLabel(s) { return STATUS_LABELS[s] || s; }
 
+// v7-edities naast "Bekijk Blueprint" (= A4 Digitaal); oude orders hebben geen kit_files.
+const ADMIN_ED = { a5digitaal: 'A5 · Travel Edition', a4boek: 'A4 · Boek', a5boek: 'A5 · Boek · Travel' };
 function statusBadge(s) {
   const cls = { processing:'badge-processing', completed:'badge-completed', failed:'badge-failed' };
   return `<span class="badge ${cls[s] || 'badge-waiting'}">${statusLabel(s)}</span>`;
@@ -461,6 +505,7 @@ function renderOrders(orders) {
           ${hasBlueprint ? `<a href="${o.blueprint_url}" target="_blank" class="btn btn-ghost btn-sm">Bekijk Blueprint</a>` : ''}
           ${o.pipeline === 'kit-v4' && o.status === 'completed' ? `
             <button class="btn btn-ghost btn-sm" onclick="resendReady('${o.id}', '${(o.email || '').replace(/'/g,"\\'")}')">✉ Klaar-mail opnieuw</button>
+            ${(o.kit_files || []).filter(f => f in ADMIN_ED).map(f => `<a href="/api/admin/order/${o.id}/file/${f}" target="_blank" class="btn btn-ghost btn-sm">${ADMIN_ED[f]}</a>`).join('')}
             <a href="/api/admin/order/${o.id}/file/binnenwerk" class="btn btn-ghost btn-sm">Binnenwerk</a>
             <a href="/api/admin/order/${o.id}/file/omslag" class="btn btn-ghost btn-sm">Omslag</a>
             <a href="/api/admin/order/${o.id}/file/audit" class="btn btn-ghost btn-sm">Auditrapport</a>
@@ -498,6 +543,69 @@ async function loadFeedback() {
       <td style="font-size:11px;text-transform:uppercase">${esc(f.lang) || 'nl'}</td>
       <td style="white-space:nowrap;color:var(--gold)">${f.rating ? '★'.repeat(f.rating) : '—'}</td>
       <td style="font-size:13px;max-width:420px;white-space:pre-wrap">${esc(f.message)}</td>
+    </tr>`;
+  }).join('');
+  applyFilter();
+}
+
+// ── Cadeaubonnen: partijen voorbetaalde codes voor de winkel ─────────────────
+async function loadCards() {
+  const tbody = document.getElementById('cards-body');
+  const r = await fetch('/api/admin/card-batches');
+  if (!r.ok) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted)">Kon de partijen niet laden</td></tr>'; return; }
+  const { site, batches } = await r.json();
+  // De QR's wijzen naar déze site: voor echte bonnen dus aanmaken op de live site.
+  document.getElementById('card-site').textContent = `De QR-codes van partijen die je hier aanmaakt wijzen naar ${site}/activeer.`;
+  setCount('cards', batches.length);
+  tbody.innerHTML = batches.length ? batches.map(b => {
+    const q = encodeURIComponent(b.batch);
+    return `<tr data-q="${esc(b.batch.toLowerCase())}">
+      <td><strong>${esc(b.batch)}</strong></td>
+      <td style="font-size:11px;color:var(--muted)">${new Date(b.created_at).toLocaleDateString('nl-NL', { day:'2-digit', month:'2-digit', year:'numeric' })}</td>
+      <td>${b.count}</td><td>${b.redeemed}</td>
+      <td><a href="/api/admin/card-batch?batch=${q}&format=csv" class="btn btn-ghost btn-sm">CSV (code + link)</a>
+          <a href="/api/admin/card-batch?batch=${q}&format=qr" target="_blank" class="btn btn-ghost btn-sm">QR-vel</a></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted)">Nog geen partijen</td></tr>';
+  applyFilter();
+}
+async function makeCardBatch(ev) {
+  ev.preventDefault();
+  const msg = document.getElementById('card-msg'), btn = document.getElementById('card-make');
+  btn.disabled = true; msg.textContent = 'Bezig…';
+  const r = await fetch('/api/admin/card-batches', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ batch: document.getElementById('card-batch').value, count: document.getElementById('card-count').value }) });
+  const d = await r.json().catch(() => ({}));
+  btn.disabled = false;
+  msg.textContent = r.ok ? `${d.count} codes aangemaakt.` : (d.error || 'Aanmaken is niet gelukt.');
+  if (r.ok) { document.getElementById('card-batch').value = ''; loadCards(); }
+}
+
+// ── 30 dagen (coach): deelnemers, voortgang en Coaching Guide ────────────────
+async function loadChallenge() {
+  const tbody = document.getElementById('challenge-body');
+  const r = await fetch('/api/admin/challenge');
+  if (!r.ok) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">Kon de deelnemers niet laden</td></tr>'; return; }
+  const rows = await r.json();
+  setCount('challenge', rows.length);
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">Nog geen deelnemers aan de 30 dagen</td></tr>';
+    return;
+  }
+  // Per dag één blokje: ☀ = ochtend gedaan, ☾ = avond gedaan (✓ stap gezet, ~ deels, ✗ niet), · = niets.
+  const cell = d => `<span title="Dag ${d.n}: ochtend ${d.morning ? 'ja' : 'nee'}, avond ${d.evening ? (d.did || 'ja') : 'nee'}" style="display:inline-block;min-width:34px;font-size:10px;text-align:center;border:1px solid var(--border);border-radius:4px;margin:1px;padding:1px 2px;${d.morning || d.evening ? '' : 'color:var(--muted)'}">${d.n} ${d.morning ? '☀' : '·'}${d.evening ? '☾' + ({ yes: '✓', partly: '~', no: '✗' }[d.did] || '') : '·'}</span>`;
+  tbody.innerHTML = rows.map(p => {
+    const start = p.startedAt ? new Date(p.startedAt).toLocaleDateString('nl-NL', { day:'2-digit', month:'2-digit', year:'numeric' }) : '—';
+    const day = p.status === 'done' ? '<span class="badge badge-completed">Afgerond</span>' : p.status === 'active' ? `${p.day} / 30` : '—';
+    const canGuide = p.hasGuide || p.goal;
+    return `<tr data-q="${esc([p.name, p.email, p.goal].join(' ').toLowerCase())}">
+      <td style="font-size:12px"><strong>${esc(p.name) || '—'}</strong></td>
+      <td style="font-size:12px;color:var(--muted)">${esc(p.email)}</td>
+      <td style="font-size:11px;color:var(--muted)">${start}</td>
+      <td style="white-space:nowrap">${day}</td>
+      <td style="font-size:12px;max-width:260px">${esc(p.goal) || '<span style="color:var(--muted)">Nog geen doel</span>'}</td>
+      <td style="max-width:420px"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">${p.doneDays} dagen geleefd · ${p.stepsDone} stappen gezet</div>${p.days.map(cell).join('')}</td>
+      <td>${canGuide ? `<a href="/szinn-portal/app/guide.html?user=${encodeURIComponent(p.userId)}&lang=nl" target="_blank" class="btn btn-ghost btn-sm">Coaching Guide${p.hasGuide ? '' : ' (wordt gemaakt)'}</a>` : '<span style="font-size:11px;color:var(--muted)">Pas na het doel</span>'}</td>
     </tr>`;
   }).join('');
   applyFilter();

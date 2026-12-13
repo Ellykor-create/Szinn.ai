@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SZINN · Coaching Guide</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  calm, practical, a personal workbook
+IDEA   the Coaching Guide as a printed document lying on the night sky of the app
+TYPE   Playfair Display headings and quotes, Jost text (as the app and the deck)
+PRINT  white paper, dark ink, one column, sections not split
+*/
+:root{--gold:#C9A96E;--gold2:#A8884A;--ink:#F3E9D6;--soft:#CDBB98;--mute:#9C8B6E;--line:rgba(201,169,110,.28);--card:rgba(255,248,236,.05);--bg:#14081a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.sky{position:fixed;inset:0;z-index:-1;background:#14081a url(/szinn-portal/app/img/sky.jpg) center top/cover no-repeat}
+.sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,26,.45),rgba(20,8,26,.8) 50%,rgba(20,8,26,.92))}
+@media(min-width:900px){.sky{background-image:url(/szinn-portal/app/img/sky-wide.jpg)}}
+.wrap{max-width:860px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 110px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}header>.chip{justify-self:start}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.brand img{width:40px;filter:drop-shadow(0 0 10px rgba(201,169,110,.45))}
+.brand span{font-family:'Playfair Display',serif;letter-spacing:.42em;padding-left:.42em;font-size:15px;color:#FFF6E6}
+.chip{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(201,169,110,.55);background:rgba(10,8,6,.5)}
+.chip button{font:500 12px Jost,sans-serif;letter-spacing:.06em;border:0;background:none;color:#D9BE86;border-radius:999px;padding:7px 12px;cursor:pointer;min-height:44px;min-width:44px}
+.chip button.on{background:var(--gold);color:#14081a}
+.pbtn{font:500 13px Jost,sans-serif;border:1px solid rgba(201,169,110,.55);background:rgba(10,8,6,.5);color:#D9BE86;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+h1{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;text-align:center;margin:22px 0 4px;color:#FFF6E6;text-wrap:balance}
+.meta{text-align:center;color:var(--soft);font-size:14px;margin:0}
+.hero-q{font:italic 400 clamp(19px,4.4vw,24px)/1.35 'Playfair Display',serif;color:#EBD9AE;text-align:center;max-width:620px;margin:20px auto 6px;text-wrap:balance}
+h2{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(23px,4.6vw,30px);color:#FFF6E6;margin:0 0 10px;line-height:1.2}
+h3{font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#D9BE86;margin:18px 0 8px}
+section{background:rgba(20,8,26,.55);border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:18px 0}
+@media(min-width:640px){section{padding:28px 30px}}
+p{margin:0 0 10px}.lead{color:var(--soft)}
+.anchor{border-left:2px solid var(--gold);padding:6px 0 6px 14px;margin:16px 0 4px;font:italic 400 18px/1.4 'Playfair Display',serif;color:#EBD9AE}
+.anchor small{display:block;font:500 11px Jost,sans-serif;font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+ol.pr,ul.pr{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.pr li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pr b{display:block;font-weight:500;color:#FFF6E6;margin-bottom:2px}
+.rows{display:grid;gap:10px}
+.row{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.row .k{font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#D9BE86}
+.row .f{color:#FFF6E6;font-weight:400}.row .s{color:var(--soft);font-style:italic}
+@media(min-width:720px){.row{grid-template-columns:1.1fr 1fr 1.4fr;gap:16px;align-items:start}}
+.act .row{grid-template-columns:1fr}
+@media(min-width:720px){.act .row{grid-template-columns:.7fr 1.3fr 1fr}}
+.tag{font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:block}
+.swot{display:grid;gap:14px}@media(min-width:720px){.swot{grid-template-columns:1fr 1fr}}
+.swot>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.swot ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.swot b{font-weight:500;color:#FFF6E6}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.perm li{font:400 17px/1.4 'Playfair Display',serif;color:#FFF6E6;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.perm{padding:0;margin:0}
+.sign{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--mute);font-size:13px}
+.sign span{flex:1;min-width:180px;border-bottom:1px solid var(--gold2);padding-top:22px}
+.qs{padding-left:20px;margin:0;display:grid;gap:8px}
+.score{display:grid;gap:10px}
+.score .row{grid-template-columns:1fr}
+@media(min-width:720px){.score .row{grid-template-columns:.6fr 1.6fr .5fr;align-items:center}}
+.box{border:1px dashed rgba(201,169,110,.45);border-radius:8px;min-height:34px;min-width:64px;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.box::before{content:attr(data-p)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.pbtn:hover,.chip button:not(.on):hover,#szback:hover{background:rgba(201,169,110,.16)}
+.btn:hover{filter:brightness(1.08)}
+.hd{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+@media(max-width:480px){header{grid-template-columns:auto 1fr}.brand{grid-column:1/-1;order:-1;margin-bottom:2px}}
+.state{text-align:center;padding:40px 16px;color:var(--soft)}
+.state a,.state button{margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:500 15px Jost,sans-serif;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;border:1.3px solid rgba(201,169,110,.6);background:rgba(255,248,236,.05);color:#F3E9D6;text-decoration:none}
+.btn.gold{background:linear-gradient(140deg,#D8BD86,#A8884A);color:#1A140C;border:0}
+.note{color:var(--mute);font-size:13px}
+.spin{width:28px;height:28px;border-radius:50%;border:2px solid rgba(201,169,110,.25);border-top-color:var(--gold);margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+#szback{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(201,169,110,.55);background:rgba(10,8,6,.5);color:#D9BE86;font:500 13px Jost,sans-serif;text-decoration:none;white-space:nowrap}
+@media print{
+ @page{margin:16mm 14mm}
+ :root{--ink:#2A2118;--soft:#5C4A36;--mute:#7A6750;--line:#D9CBB0;--card:transparent}
+ html,body{background:#fff!important;color:#2A2118;font-size:11pt}
+ .sky,#szback,.chip,.pbtn,.noprint{display:none!important}
+ .wrap{max-width:none;padding:0}
+ h1,h2,.row .f,.pr b,.swot b,.perm li{color:#2A2118}
+ .hero-q,.anchor{color:#6E5A44}.row .k,h3{color:#8A6D3B}
+ section{background:none;border:0;border-top:1px solid #C9A96E;border-radius:0;padding:14px 0 4px;margin:10px 0;break-inside:auto}
+ .row,.pr li,.swot>div{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ .brand img{filter:none}.brand span{color:#2A2118}
+ .box{border:1px solid #A8884A;color:transparent}.box::before{content:''}
+ .chk input{appearance:none;-webkit-appearance:none;border:1px solid #A8884A;border-radius:3px;width:14px;height:14px}
+ a[href]{color:inherit;text-decoration:none}
+}
+</style></head><body>
+<div class="sky"></div>
+<div class="wrap">
+ <header><div class="chip" id="lang"></div><div class="brand"><img src="/szinn-portal/app/img/logo.webp" alt=""><span>SZINN</span></div><div class="hd"><button class="pbtn" id="print" type="button"></button><a href="/app#today" id="szback">&#8592; Dashboard</a></div></header>
+ <main id="out" aria-live="polite"></main>
+</div>
+<script>
+{
+const T={
+ title:['Coaching Guide','Coaching Guide'],from:['From your SZINN Alignment Blueprint','Uit je SZINN Alignment Blueprint'],print:['Save as PDF','Bewaar als PDF'],
+ glance:['Your Blueprint at a glance','Je Blueprint in één oogopslag'],lens:['Lens','Lens'],shows:['What the Blueprint shows','Wat de Blueprint laat zien'],means:['What it means for you','Wat het voor jou betekent'],
+ think:['How to think','Hoe je denkt'],anchor:['Your anchor sentence','Je ankerzin'],act:['How to act','Hoe je handelt'],area:['Area','Gebied'],more:['Do more of','Doe meer'],less:['Do less of','Doe minder'],rhythm:['Daily rhythm','Dagritme'],
+ feel:['How to feel','Hoe je voelt'],swot:['Strengths, weaknesses, opportunities, risks','Sterktes, zwaktes, kansen, risico’s'],s:['Strengths','Sterktes'],w:['Weaknesses','Zwaktes'],o:['Opportunities','Kansen'],r:['Risks','Risico’s'],
+ todo:['What to do','Wat je gaat doen'],months:['Month by month','Maand voor maand'],weekly:['Weekly practices','Wekelijkse oefeningen'],monthly:['Monthly practices','Maandelijkse oefeningen'],
+ perms:['Inner Permissions to sign','Inner Permissions om te ondertekenen'],permsTx:['Read these aloud and sign the one that chafes most.','Lees ze hardop en onderteken de toestemming die het meest schuurt.'],signed:['Signature','Handtekening'],date:['Date','Datum'],tikkun:['From your Tikkun','Uit je Tikkun'],
+ shadow:['Shadow sides and their anchors','Schaduwkanten en hun ankers'],refl:['Reflection questions and check-ins','Reflectievragen en check-ins'],reflTx:['Carry one question per week rather than answering them all; write on paper.','Neem één vraag per week mee in plaats van ze allemaal te beantwoorden; schrijf op papier.'],
+ qs:['Coaching questions','Coachingvragen'],check:['Monthly self check-in (score 1 to 10)','Maandelijkse check-in (cijfer 1 tot 10)'],score:['Score','Cijfer'],paper:['on paper','op papier'],
+ use:['A note on using this','Hoe je dit gebruikt'],useTx:['This guide is a mirror, not a verdict and not a prediction: keep what lands, let go of what does not. It works best together with a living conversation, with your Companion or with someone you trust who asks the question you would rather avoid. Bring it to that conversation once a month.','Deze gids is een spiegel, geen oordeel en geen voorspelling: houd wat raakt, laat los wat niet past. Hij werkt het best samen met een levend gesprek, met je Companion of met iemand die je vertrouwt en die de vraag stelt die je liever ontwijkt. Neem hem één keer per maand mee in dat gesprek.'],
+ load:['Your Coaching Guide is being written from your Blueprint. This can take a few seconds.','Je Coaching Guide wordt geschreven uit je Blueprint. Dat kan een paar seconden duren.'],
+ err:['Your Coaching Guide could not be loaded. Please try again.','Je Coaching Guide kon niet geladen worden. Probeer het opnieuw.'],retry:['Try again','Opnieuw proberen'],
+ login:['Log in to see your own Coaching Guide.','Log in om je eigen Coaching Guide te zien.'],loginBtn:['Log in','Inloggen'],
+ pay:['Your Coaching Guide is part of the 30-day coaching subscription.','Je Coaching Guide hoort bij het abonnement op de 30 dagen coaching.'],payBtn:['To my dashboard','Naar mijn dashboard'],
+ nobp:['Your Coaching Guide appears once your Blueprint is ready.','Je Coaching Guide verschijnt zodra je Blueprint klaar is.'],
+ partial:['A few parts are still general while yours are being written. Open this page again in a moment for your full guide.','Een paar delen zijn nog algemeen terwijl die van jou geschreven worden. Open deze pagina zo opnieuw voor je volledige gids.']
+};
+const q=new URLSearchParams(location.search);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
+let lang=q.get('lang')||ls.get('szinn_lang')||'nl';if(lang!=='en'&&lang!=='nl')lang='nl';
+const D={},L=()=>lang==='nl'?1:0,t=k=>T[k][L()],$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st={k:'load'};
+const coachUser=q.get('user'); // coach (admin) bekijkt de gids van een deelnemer
+if(coachUser){const bk=document.getElementById('szback');bk.href='/admin#challenge';bk.textContent='\u2190 Admin'}
+async function load(){
+ if(D[lang]){st={k:'ok'};return render()}
+ st={k:'load'};render();
+ try{
+  const r=await fetch((coachUser?'/api/admin/challenge/'+encodeURIComponent(coachUser)+'/guide':'/api/challenge/guide')+'?lang='+lang,{credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  if(coachUser&&!r.ok)st={k:'coach',msg:j.error||('HTTP '+r.status)};
+  else if(r.status===401)st={k:'login'};
+  else if(r.status===402)st={k:'pay'};
+  else if(r.status===409&&j.noBlueprint)st={k:'nobp'};
+  else if(!r.ok)st={k:'err'};
+  else{D[lang]=j;st={k:'ok'}}
+ }catch(e){st={k:'err'}}
+ render();
+}
+const date=iso=>{try{return new Date(iso||Date.now()).toLocaleDateString(lang==='en'?'en-GB':'nl-NL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+const li=a=>(a||[]).map(x=>`<li><b>${esc(x.title)}</b>${esc(x.text)}</li>`).join('');
+function guide(g){
+ const sw=(k,a)=>`<div><h3>${t(k)}</h3><ul>${(a||[]).map(x=>`<li><b>${esc(x.title)}</b><br>${esc(x.text)}</li>`).join('')}</ul></div>`;
+ return `<h1>${esc(g.name?g.name+' · ':'')}${t('title')}</h1><p class="meta">${t('from')} · ${esc(date(g.at))}</p>
+ <p class="hero-q">“${esc(g.anchor)}”</p>
+ ${g.complete?'':`<p class="note noprint" style="text-align:center" role="status">${t('partial')}</p>`}
+ <section><h2>${t('glance')}</h2><p>${esc(g.brief)}</p>
+  <div class="rows">${(g.glance||[]).map(x=>`<div class="row"><div><span class="k">${esc(x.lens)}</span><div class="f">${esc(x.facts)}</div></div><div class="s">${esc(x.shows)}</div><div>${esc(x.means)}</div></div>`).join('')}</div></section>
+ <section><h2>${t('think')}</h2><ol class="pr">${li(g.think)}</ol><div class="anchor"><small>${t('anchor')}</small>${esc(g.anchor)}</div></section>
+ <section class="act"><h2>${t('act')}</h2><p class="lead">${esc(g.actLead)}</p>
+  <div class="rows">${(g.act||[]).map(x=>`<div class="row"><div class="f">${esc(x.area)}</div><div><span class="tag">${t('more')}</span>${esc(x.more)}</div><div><span class="tag">${t('less')}</span>${esc(x.less)}</div></div>`).join('')}</div>
+  <h3>${t('rhythm')}</h3><p>${esc(g.rhythm)}</p>
+  <h3>${t('feel')}</h3><ul class="pr">${li(g.feel)}</ul></section>
+ <section><h2>${t('swot')}</h2><p class="lead">${esc(g.swotLead)}</p><div class="swot">${sw('s',g.strengths)}${sw('w',g.weaknesses)}${sw('o',g.opportunities)}${sw('r',g.risks)}</div></section>
+ <section><h2>${t('todo')}</h2><p class="lead">${esc(g.planLead)}</p>
+  ${(g.months||[]).length?`<h3>${t('months')}</h3><div class="rows">${g.months.map(m=>`<div class="row"><div class="f">${esc(m.label)}</div><div class="s">${esc(m.theme)}</div><div>${esc(m.focus)}</div></div>`).join('')}</div>`:''}
+  <h3>${t('weekly')}</h3><ul class="chk">${(g.weekly||[]).map(x=>`<li><label><input type="checkbox">${esc(x)}</label></li>`).join('')}</ul>
+  <h3>${t('monthly')}</h3><ul class="chk">${(g.monthly||[]).map(x=>`<li><label><input type="checkbox">${esc(x)}</label></li>`).join('')}</ul></section>
+ <section><h2>${t('perms')}</h2><p class="lead">${t('permsTx')}</p><ul class="perm">${(g.permissions||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="sign"><span>${t('signed')}</span><span>${t('date')}</span></div>
+  <div class="anchor"><small>${t('tikkun')}</small>${esc(g.tikkunLine)}</div></section>
+ <section><h2>${t('shadow')}</h2><ul class="pr">${(g.shadows||[]).map(x=>`<li>${esc(x.shadow)}<b style="margin:6px 0 0;font-family:'Playfair Display',serif;font-style:italic;font-weight:400">→ ${esc(x.anchor)}</b></li>`).join('')}</ul></section>
+ <section><h2>${t('refl')}</h2><p class="lead">${t('reflTx')}</p><h3>${t('qs')}</h3><ol class="qs">${(g.questions||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <h3>${t('check')}</h3><div class="score">${(g.checkin||[]).map(x=>`<div class="row"><div class="f">${esc(x.label)}</div><div>${esc(x.q)}</div><div class="box" data-p="${t('paper')}" aria-label="${t('score')}: ${t('paper')}"></div></div>`).join('')}</div></section>
+ <section><h2>${t('use')}</h2><p>${t('useTx')}</p></section>`;
+}
+function render(){
+ document.documentElement.lang=lang;document.title='SZINN · '+t('title');
+ $('lang').innerHTML=['en','nl'].map(l=>`<button type="button" data-l="${l}" class="${l==lang?'on':''}">${l.toUpperCase()}</button>`).join('');
+ $('print').textContent=t('print');$('print').style.visibility=st.k==='ok'?'':'hidden';
+ const back='/app';
+ const msg=(k,btn)=>`<div class="state"><p>${t(k)}</p>${btn||''}</div>`;
+ $('out').innerHTML=st.k==='ok'?guide(D[lang])
+  :st.k==='load'?`<div class="state" role="status"><div class="spin"></div><p>${t('load')}</p></div>`
+  :st.k==='login'?msg('login',`<a class="btn gold" href="/app">${t('loginBtn')}</a>`)
+  :st.k==='pay'?msg('pay',`<a class="btn gold" href="${back}">${t('payBtn')}</a>`)
+  :st.k==='nobp'?msg('nobp',`<a class="btn" href="${back}">${t('payBtn')}</a>`)
+  :st.k==='coach'?`<div class="state"><p>${esc(st.msg)}</p><a class="btn" href="/admin#challenge">Admin</a></div>`
+  :msg('err',`<button class="btn" type="button" id="retry">${t('retry')}</button>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l){lang=b.dataset.l;load();return}
+ if(b.id==='retry'){delete D[lang];load();return}
+ if(b.id==='print'){window.print();return}
+});
+load();
+}
+</script></body></html>

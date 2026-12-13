@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0B1119; --night2:#121B27; --panel:rgba(255,255,255,.045);
@@ -25,7 +25,7 @@
   --gold:#C9A455; --gold-l:#E2C88A; --gold-d:#A8863C;
   --ink:#141210; --ink2:#4C463F; --soft:#8B8379;
   --onnight:rgba(247,242,234,.72); --onnight2:rgba(247,242,234,.48);
-  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --serif:'Playfair Display',Georgia,serif; --sans:'Jost',system-ui,-apple-system,sans-serif;
   --line:rgba(201,164,85,.24); --linedark:rgba(226,200,138,.20);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -345,7 +345,16 @@ footer{background:#140F0A;color:rgba(247,242,234,.66);font-size:14px;line-height
   .bp-circle{width:168px;height:168px}
   .gate,#months-sec{padding-left:0;padding-right:0}
 }
+
+/* Eenvoudige navigatie (nov 2026) */
+.menu{gap:34px}.menu a{font-size:15px;font-weight:500;letter-spacing:.015em;color:#0D0A07}
+/* desktop: zelfde 1180-raster als de andere pagina's; CTA kreeg geen padding (.menu a won van .nav-cta); NL liep over op 1081-1240 */
+@media(min-width:1081px){.nav-in{max-width:1180px;padding:11px 32px;gap:24px}.menu{gap:22px}.menu a.nav-cta{padding:13px 22px}.menu .lang a{color:#9A938A}.menu .lang a:hover{color:var(--gold-d)}}
+@media(min-width:1081px) and (max-width:1240px){.nav-in{gap:16px}.menu{gap:14px}.menu a,.portal{font-size:13.5px}.menu a.nav-cta{padding:11px 14px}.lang{margin-left:0}}
+@media(max-width:1080px){.menu.open a.mi{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:400;letter-spacing:0;border-bottom:1px solid rgba(20,18,16,.08)}}
+@media(max-width:1080px){.menu.open{background:#FAF6F0;min-height:calc(100dvh - 70px);box-shadow:none}}
 </style>
+<script src="/assets/js/ga.js" defer></script>
 </head>
 <body>
 
@@ -356,19 +365,11 @@ footer{background:#140F0A;color:rgba(247,242,234,.66);font-size:14px;line-height
       <span class="brand-t"><b>SZINN.AI</b><i>Alignment Blueprint</i></span>
     </a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="menu" id="menu">
-      <a href="/insights">Insights</a>
-      <a href="/about">Who we are</a>
-      <a href="/products">Products<span class="cv" aria-hidden="true">&#9662;</span></a>
-      <a href="/gift">Gift</a>
-      <a href="/events">Events</a>
-      <a href="/#faq">FAQ</a>
-      <a href="/ai">AI<span class="cv" aria-hidden="true">&#9662;</span></a>
-      <span class="lang"><b>EN</b><span>NL</span></span>
-      <a class="portal" href="https://szinn.ai/portaal/inloggen">
+    <div class="menu" id="menu"> <a class="mi" href="/products">Blueprint</a> <a class="mi" href="/gift">Gift</a> <a class="mi" href="/about">Who we are</a> <a class="mi redeem" href="/activeer/?lang=en">Redeem gift</a> <span class="lang"><b>EN</b><span>NL</span></span>
+      <a class="portal" href="/app">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>
         My portal</a>
-      <a href="/#blueprint" class="nav-cta">Get my Blueprint</a>
+      <a href="/#blueprint" class="nav-cta">Get my digital Blueprint</a>
     </div>
   </div>
 </nav>
@@ -577,7 +578,7 @@ footer{background:#140F0A;color:rgba(247,242,234,.66);font-size:14px;line-height
         <h3>One number gives you a glimpse.<em>Your full pattern tells a deeper story.</em></h3>
         <p>Your Personal Year is one layer of your numerology. Your SZINN Alignment Blueprint brings your Numerology, Astrology and Tikkun together - revealing the patterns beneath the chapter you are living now.</p>
         <div class="bp-foot">
-          <a class="btn" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Explore my full Blueprint <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn" href="/intake-en">Explore my full Blueprint <span aria-hidden="true">&rarr;</span></a>
           <div class="bp-meta">&euro;39,90 &middot; Personalised &middot; One-time purchase</div>
         </div>
       </div>
@@ -605,16 +606,15 @@ footer{background:#140F0A;color:rgba(247,242,234,.66);font-size:14px;line-height
     <div class="f-col">
       <h5>Products</h5>
       <a href="/products">All products</a>
-      <a href="/products#alignment-blueprint">Alignment Blueprint</a>
-      <a href="/products#daily-integration">Daily Integration</a>
-      <a href="/products#companion">SZINN Companion</a>
-      <a href="/products#community">Community</a>
+      <a href="/products/alignment-blueprint">Alignment Blueprint</a>
+      <a href="/products#challenge">30-Day Challenge</a>
+      <a href="/ai#companion">SZINN Companion</a>
     </div>
     <div class="f-col">
       <h5>Discover</h5>
       <a href="/insights">Insights</a>
       <a href="/reviews">Experiences</a>
-      <a href="/#faq">FAQ</a>
+      <a href="/#faq">FAQ</a> <a href="/events">Events</a>
     </div>
     <div class="f-col">
       <h5>SZINN</h5>
@@ -623,16 +623,17 @@ footer{background:#140F0A;color:rgba(247,242,234,.66);font-size:14px;line-height
       <a href="/about#method">Our method</a>
       <a href="mailto:info@szinn.ai">Contact</a>
       <a href="/gift">Gift a Blueprint</a>
+      <a href="/activeer/?lang=en">Redeem a gift voucher</a>
     </div>
     <div class="f-col">
       <h5>AI</h5>
       <a href="/ai">How SZINN uses AI</a>
       <a href="/ai#privacy">Privacy &amp; data</a>
-      <a href="https://szinn.ai/portaal/inloggen">My portal</a>
+      <a href="/app">My portal</a>
     </div>
   </div>
   <div class="f-bar">
-    <nav aria-label="Legal"><a href="/privacy-en">Privacy</a><a href="/terms">Terms</a><a href="https://szinn.ai/privacy-en#cookies">Cookies</a></nav>
+    <nav aria-label="Legal"><a href="/privacy-en">Privacy</a><a href="/terms">Terms</a><a href="/privacy-en#cookies">Cookies</a></nav>
     <div class="cp">&copy; 2026 SZINN.AI &middot; Elly Elizabeth Korving &middot; Alterego BV</div>
   </div>
 </footer>
@@ -890,5 +891,6 @@ burger.addEventListener('click', function(){
 });
 </script>
 <script>try{localStorage.setItem("szinn_lang",document.documentElement.lang.slice(0,2))}catch(e){}</script><!-- taal onthouden voor terugkeer van Stripe (zie intake/index.html) -->
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>

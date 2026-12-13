@@ -29,6 +29,7 @@ h2.t{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.1;mar
 .btn.ghost{background:transparent;border:1.3px solid var(--gold);color:inherit;box-shadow:none}
 .btn.dk{background:#2A2118;color:#FFF8EC;box-shadow:none}
 .link{background:none;border:0;font:inherit;color:var(--gold);text-decoration:underline;cursor:pointer;padding:6px}
+.note .link{padding:13px 6px;margin:-7px 0}
 .field{display:flex;align-items:center;gap:10px;background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:8px 0;color:var(--ink)}
 .field input,.field select{flex:1;border:0;background:transparent;font:inherit;font-size:16px;padding:12px 0;color:var(--ink);outline:none;min-width:0}
 .lbl{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold3);font-weight:600}
@@ -63,7 +64,7 @@ h2.t{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.1;mar
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .opts button{min-height:var(--tap);font:inherit;font-size:15px;border:1px solid var(--line);background:#FFFDF8;border-radius:999px;padding:9px 15px;cursor:pointer;color:var(--ink)}
 .opts button.on{background:var(--gold2);color:#FFF8EC;border-color:var(--gold2)}
-textarea{width:100%;font:inherit;font-size:15.5px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#FFFDF8;color:var(--ink);resize:vertical}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#FFFDF8;color:var(--ink);resize:vertical}
 #nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);z-index:10;background:#0D0A07;display:none;justify-content:space-around;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(201,169,110,.25)}
 #nav.on{display:flex}
 #nav button{background:none;border:0;color:#BBA987;font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;width:20%;min-height:var(--tap)}
@@ -71,6 +72,7 @@ textarea{width:100%;font:inherit;font-size:15.5px;border:1px solid var(--line);b
 #nav button.on{color:var(--gold)}#nav button.on::after{content:'';width:22px;height:2px;background:var(--gold);border-radius:2px}
 .sheet{position:absolute;inset:0;background:rgba(13,10,7,.5);display:none;align-items:flex-end;z-index:20}
 .sheet.on{display:flex}
+body.sheeton #scr{overflow:hidden}
 .sheet .in{background:var(--cream);width:100%;max-height:86%;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:10px var(--gutter) calc(30px + var(--safe-b))}
 .sheet .btn.dk{background:#2A2118;color:#FFF8EC;border:0}
 .sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 10px}
@@ -278,7 +280,10 @@ body.desk .mk .mkp{max-width:760px}
 
 .bookopt{padding:0 0 12px;overflow:hidden}.mock{aspect-ratio:1;background:#0b0907 center/cover;margin:0 0 10px;transition:transform .4s ease}
 .bookopt:hover .mock{transform:scale(1.04)}
-.bigbtn{font-size:19px;padding:20px 24px;margin:10px 0 6px;letter-spacing:.02em}
+.bigbtn{font-size:19px;padding:20px 24px;margin:10px 0 6px;letter-spacing:.02em;text-align:center;text-wrap:balance}
+/* Gouden labels/italics op lichte foto's (piramide-lichtstraal) bleven onleesbaar. */
+.hero .lbl,.hero .it{text-shadow:0 1px 10px rgba(0,0,0,.85)}
+.hero .lbl{color:#EBD9AE}
 .bookcta{display:block;width:100%;border:0;padding:0;margin:16px 0 8px;background:#F6EEDF;color:var(--ink);border-radius:22px;overflow:hidden;cursor:pointer;font:inherit;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 0 1px rgba(201,169,110,.5);transition:transform .3s ease,box-shadow .3s ease}
 .bookcta:hover,.bookcta:active{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 0 1px rgba(226,198,141,.9),0 0 30px rgba(201,169,110,.3)}
 .bkimgs{display:grid;grid-template-columns:1fr 1fr;background:#0b0907;overflow:hidden}
@@ -324,7 +329,7 @@ body.desk #bdfx{position:fixed}
 .steps .cnt{font-weight:500;color:#A8884A}.strow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(201,169,110,.3);cursor:pointer}
 .strow input,.stepchk input{width:20px;height:20px;accent-color:#A8884A;flex:none;margin-top:2px}.strow b{display:block;font-weight:500;color:var(--ink)}.strow small{color:#7A6650}
 .strow:has(input:checked) small{text-decoration:line-through;opacity:.6}.ghost2{margin-top:10px;background:transparent!important;border:1px solid #A8884A!important;color:#7A5C22!important;box-shadow:none!important}
-.stepchk{display:flex;gap:8px;align-items:center;margin:0 16px 14px;color:#7A6650;font-size:14px;cursor:pointer}
+.stepchk{display:flex;gap:8px;align-items:center;min-height:var(--tap);margin:0 16px 4px;color:#7A6650;font-size:14px;cursor:pointer}
 .bul{list-style:none;padding:0;margin:10px 0}.bul li{padding:8px 0 8px 14px;border-left:2px solid #C9A96E;margin:0 0 8px}.bul b{display:block;font-weight:500;color:#7A5C22;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.bul span{display:block;line-height:1.55}
 .evtop{background:#F4E7CB}.evg{font-family:var(--serif);font-size:20px;color:var(--ink)}.evs{color:#3A2E22;line-height:1.55}
 .tmrw{border:1px solid #C9A96E;background:#FFF6E4}.sleep{margin-top:18px;padding-top:16px;border-top:1px solid #E6D3A8;text-align:center}.slimg{height:120px;border-radius:14px;background:#120d08 center/cover;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.slimg span{width:40px;height:40px;border-radius:50%;background:rgba(13,10,7,.6);color:#F3E3BE;display:flex;align-items:center;justify-content:center}.slmin{display:inline-block;margin:4px 0 2px;padding:7px 14px;border-radius:999px;background:#F1E4C8;border:1px solid #C9A96E;color:#4A3A22;font-size:14px}.sleep p{text-wrap:balance}.slt{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.25;margin:0;color:var(--ink);text-wrap:balance}.tmrw .sleep{margin-top:0;padding-top:0;border-top:0}.slsteps{text-align:left;margin:12px 0 4px;padding-left:22px;font-size:15.5px;line-height:1.5;color:var(--ink)}.slsteps li{margin:0 0 8px;padding-left:2px}.slsteps li::marker{color:#A8884A;font-weight:600}.mdx .mcard{margin:10px 0}body.desk .mdx{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}body.desk .mdx .mcard{flex-direction:column;align-items:stretch;margin:0;padding:10px 10px 14px}body.desk .mdx .mcard .mi{width:100%;height:150px}.sleep p{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.45;color:var(--ink);margin:8px 0 0}.tmrw .mtag{color:#7A5C22;background:#F4E7CB;border-color:#C9A96E}.ywish{background:#FFF6E4;border:1px solid #C9A96E}.ywish .it{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink)}
@@ -351,7 +356,9 @@ a.btn,a.mcard,a.ptile,a.link{text-decoration:none}
 .btn[disabled]{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #scr:focus{outline:none}
-.av{background:transparent;padding:0;cursor:pointer;font:inherit}
+.av{background:rgba(10,8,6,.45);padding:0;cursor:pointer;font:500 17px var(--serif)}
+/* Terugknop en avatar op lichte foto-luchten: zelfde donkere ondergrond als de taalchip. */
+.top>.ib{background:rgba(10,8,6,.45);font-size:24px;line-height:1}
 .ld{min-height:60vh;display:flex;align-items:center;justify-content:center;color:#BFAF92;font-size:14px;letter-spacing:.1em}
 .ld::before{content:'';width:22px;height:22px;margin-right:12px;border-radius:50%;border:2px solid rgba(201,169,110,.35);border-top-color:var(--gold);animation:szspin 1s linear infinite}
 @keyframes szspin{to{transform:rotate(360deg)}}
@@ -360,3 +367,48 @@ a.btn,a.mcard,a.ptile,a.link{text-decoration:none}
 .okmsg{color:#5E8A4A;font-size:14px;min-height:20px;margin:2px 4px}
 .vid.still{background:#14100b center/cover}
 @media (prefers-reduced-motion:reduce){.ld::before{animation:none}}
+/* Companion-zijmenu (szinn-portal/js/companion-drawer.js) binnen de app: 16px tegen iOS-zoom, 44px sluitknop, app-serif (Cormorant wordt hier niet geladen). */
+body .szc-inrow input{font-size:16px}
+body .szc-close{width:44px;height:44px;top:10px;right:10px}
+body .szc-title{font-family:var(--serif);font-weight:500}
+
+/* ===== Desktop-pas (dec 2026). Alles hieronder geldt alleen vanaf 781px of op body.desk (>=1000px). ===== */
+/* Tablet 781-999: geen telefoonframe in een donker vlak, maar volle breedte met een rustige kolom. */
+@media (min-width:781px) and (max-width:999px){#stage{padding:0}#phone{width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}body{background:var(--cream)}.pad,.top{max-width:760px;margin-left:auto;margin-right:auto}}
+/* Lees- en invulschermen (dag, doel, ritme, meer): smallere kolom; top-balk lijnt mee via --maxw. Galerijen (Blueprint, Ontdek) houden 1100. */
+body.desk :is(.light,.dark):has(.tseg,#q1,[data-c=rtab],.chacts),body.desk .scr-more{--maxw:920px}
+body.desk .mlist.tb-m,body.desk .mlist.tb-e{max-width:none}
+/* Denken/voelen/handelen: "Gedaan" onderaan elke kaart, zodat de drie kaarten gelijk eindigen. */
+body.desk .trio .stp{display:flex;flex-direction:column}
+body.desk .trio .stp>.stepchk{margin-top:auto;padding-bottom:6px}
+/* Tegelrijen zonder wees: 2 tegels = 2 kolommen, 3 of 6 tegels = 3 kolommen. */
+body.desk .grid2:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+body.desk .grid2:is(:has(>:nth-child(3):last-child),:has(>:nth-child(6):last-child)){grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Zijbalk: hover en een duidelijke actieve streep. */
+body.desk.inapp #nav button{transition:background .2s ease,color .2s ease}
+body.desk.inapp #nav button:hover:not(.on){background:rgba(255,248,236,.05);color:#F3E9D6}
+body.desk.inapp #nav button.on{box-shadow:inset 3px 0 0 var(--gold)}
+/* Dialogen op desktop: gecentreerd, geen sleepgreep, ruimere binnenmarge; video groter. */
+body.desk .sheet .grab{display:none}
+body.desk .sheet .in{width:calc(100% - 48px);padding:28px 32px 30px}
+body.desk .sheet .in:has(.vbox,.vid){max-width:960px}
+body.desk .sheet .in h2.t:first-child{margin-top:0}
+/* Onboarding: logo boven de foto-helft i.p.v. op de naad tussen foto en inhoud. */
+body.desk:not(.inapp) .full>.top{right:44%}
+/* Ontdek: kop niet tegen de tegels. */
+body.desk .scr-disc .g5{margin-top:var(--s5)}
+/* Meer: opslaanknop niet 800px breed. */
+body.desk .scr-more .remsave{width:fit-content;min-width:220px;padding-left:40px;padding-right:40px}
+/* Mijlpalen die nog dicht zijn: uitleg bij tik/hover (zie mslock in challenge.js). */
+.ms[aria-disabled=true]{cursor:help}
+/* Companion-zijmenu: eigen bericht donker met lichte tekst (wit op goud was te laag contrast); op desktop iets breder en leesbaarder. */
+body .szc-bubble.szc-me{background:#2A2118;color:#FFF8EC}
+body.desk .szc-drawer{width:440px}
+body.desk .szc-bubble{font-size:15px;line-height:1.6}
+/* Brede foto achter "Dag 1 van 30": de zon viel precies achter de kop. Op desktop donkerder midden + zwaardere schaduw. */
+body.desk.inapp .full::after{background:linear-gradient(180deg,rgba(10,8,6,.55) 0%,rgba(10,8,6,.38) 28%,rgba(10,8,6,.55) 52%,rgba(10,8,6,.85) 80%,#0A0806 100%)}
+body.desk.inapp .full .pad>.row :is(div,.note){text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 16px rgba(0,0,0,.7)}
+/* Ritme: voortgang en doel naast elkaar i.p.v. twee halflege balken. */
+body.desk .pad>.card.row:has(>.ring),body.desk .pad>.card.row.rgoal{float:left;width:calc(50% - 6px);min-height:118px;margin-top:0}
+body.desk .pad>.card.row.rgoal{float:right}
+body.desk .pad>.card.row.rgoal+.msrow{clear:both}

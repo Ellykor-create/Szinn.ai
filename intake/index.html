@@ -1913,13 +1913,13 @@ function enterGiftMode(gift) {
   if (gift.format === 'book') giftBookStep2(consent, btn, en);
   else { nav0.innerHTML = ''; if (consent) sec0.insertBefore(consent, nav0); nav0.appendChild(btn); }
   var bn = btn.querySelector('.nl-text'), be = btn.querySelector('.en-text');
-  if (bn) bn.innerHTML = 'Cadeau afronden &rarr;';
-  if (be) be.innerHTML = 'Finish gift &rarr;';
+  if (bn) bn.innerHTML = gift.card ? 'Activeer mijn Blueprint &rarr;' : 'Cadeau afronden &rarr;';
+  if (be) be.innerHTML = gift.card ? 'Activate my Blueprint &rarr;' : 'Finish gift &rarr;';
   document.querySelectorAll('.btn-save-draft').forEach(function (b) { b.remove(); });
   var pw = document.getElementById('progress-wrap');
   if (pw) pw.style.display = 'none';
   var lbl = document.querySelector('#field-email .field-label');
-  if (lbl) {
+  if (lbl && !gift.card) {
     lbl.setAttribute('data-nl', 'E-mailadres van de ontvanger');
     lbl.setAttribute('data-en', "Recipient's email address");
     lbl.textContent = lbl.getAttribute(en ? 'data-en' : 'data-nl');
@@ -1928,7 +1928,11 @@ function enterGiftMode(gift) {
   var banner = Array.prototype.find.call(document.querySelectorAll('p'), function (p) { return /aankoop|purchase/i.test(p.textContent); });
   if (banner && banner.parentNode) {
     var ps = banner.parentNode.querySelectorAll('p');
-    var txt = en
+    // Cadeaubon uit de winkel: de ontvanger vult zelf in en krijgt zelf de mails.
+    var txt = gift.card ? (en
+      ? ['✦ Gift voucher', 'Your code is accepted. Fill in your own details below.', 'Your Blueprint is then made right away. You receive an email with your login details as soon as it is ready.']
+      : ['✦ Cadeaubon', 'Je code is geaccepteerd. Vul hieronder je eigen gegevens in.', 'Daarna wordt je Blueprint direct gemaakt. Je krijgt een e-mail met je inloggegevens zodra hij klaarstaat.'])
+      : en
       ? ['✦ Gift', 'Fill in the details of the person you are giving this Blueprint to.',
          'On ' + giftDateText(true) + ' they receive an email with their login details and a link to their Blueprint. You receive a confirmation by email.']
       : ['✦ Cadeau', 'Vul de gegevens in van degene aan wie je deze Blueprint cadeau geeft.',
@@ -2004,6 +2008,8 @@ function showThankYou() {
       ? 'Your Blueprint is now being composed and then printed as a book. You will receive an email with your login details as soon as it is ready.'
       : 'Je Blueprint wordt nu samengesteld en daarna als boek gedrukt en verstuurd. Zodra hij klaar is krijg je een mail met je inloggegevens.';
   }
+  // Cadeaubon: je bent nu ingelogd; het dashboard toont de voortgang.
+  if (window.GIFT && window.GIFT.card) { location.href = '/app?lang=' + lang + '#making'; return; }
   if (window.GIFT) {
     var en = lang === 'en';
     var mail = document.getElementById('email').value.trim().replace(/[<>&]/g, '');

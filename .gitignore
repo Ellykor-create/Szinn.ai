@@ -16,3 +16,6 @@ new_modules/
 
 # Ruwe bronvideo (258 MB, boven GitHubs limiet); de site gebruikt journey/assets/intro-mobiel.mp4
 /Mobil Szinn intro.mp4
+
+# Aangeleverd bronmateriaal (video-bronnen, coachingdocumenten, voorbeeldklanten) — niet committen
+/additionInfo/

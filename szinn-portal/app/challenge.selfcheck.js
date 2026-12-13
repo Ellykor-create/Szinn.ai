@@ -47,7 +47,37 @@ setTimeout(() => {
   assert.ok(h.includes('Dag 3 van 30') && h.includes('Run 5k &lt;b&gt;'));
   location.hash = '#evening'; assert.ok(SZ.screens.evening.render({}).includes('a?'));
   assert.ok(SZ.screens.rhythm.render({}).includes('Week 4'));
+  // Sectie S6: dag met q-array → alle negen delen in beeld (ochtend, avond, label), voelwoorden en 1-10-schaal.
+  const q = ['QT1?', 'QF2?', 'QA3?', 'QD4?', 'ET5?', 'EF6?', 'PV7?', 'Label 8', 'Bron 9'];
+  Object.assign(day, { q, feels: ['kalm', 'open', 'stevig'], didQ: 'Stap gezet?', timing: { key: 'pd4', label: 'Label 8', src: 'Bron 9' } });
+  location.hash = '#morning'; const mh = SZ.screens.morning.render({});
+  for (const x of ['QT1?', 'QF2?', 'QA3?', 'QD4?', 'Label 8', 'data-c="feelw"', 'stevig', '>S<']) assert.ok(mh.includes(x), 'S6 ochtend: ' + x);
+  assert.ok(mh.indexOf('QT1?') < mh.indexOf('QF2?') && mh.indexOf('QF2?') < mh.indexOf('QA3?'), 'S6-volgorde denken, voelen, handelen');
+  location.hash = '#evening'; const eh = SZ.screens.evening.render({});
+  for (const x of ['ET5?', 'EF6?', 'PV7?', 'Stap gezet?']) assert.ok(eh.includes(x), 'S6 avond: ' + x);
+  assert.strictEqual((eh.match(/data-f="score"/g) || []).length, 10, 'avondcijfer 1 tot 10');
+  // S3 SUN: zondag → vier extra 1-10-schalen (c1..c4) naast de vaste.
+  Object.assign(day, { sunday: true, checks: [{ key: 'c1', q: 'C1?' }, { key: 'c2', q: 'C2?' }, { key: 'c3', q: 'C3?' }, { key: 'c4', q: 'C4?' }, { key: 'vital', q: 'V?' }] });
+  const sh = SZ.screens.evening.render({});
+  assert.strictEqual((sh.match(/data-f="(score|c\d)"/g) || []).length, 50, 'zondag: vijf schalen van tien');
+  for (const x of ['C1?', 'C4?', 'id="everr"']) assert.ok(sh.includes(x), 'zondag: ' + x);
+  delete day.sunday;
+  // Vandaag: Waar ik sta, de Shift; afronding pas vanaf dag 29; voorgesteld doel (§12.2).
+  location.hash = '#today';
+  let th = SZ.screens.today.render({});
+  assert.ok(th.includes('data-c="stand"') && th.includes('data-c="shift"') && !th.includes('data-c="endq"'));
+  st.canComplete = true; st.pendingGoal = { q1: 'Nieuw <i>' };
+  th = SZ.screens.today.render({});
+  assert.ok(th.includes('data-c="endq"') && th.includes('data-m="goal_change"') && th.includes('Nieuw &lt;i&gt;'), 'afronding + voorgesteld doel');
+  // Doelscherm: intake (gesprek + vier velden, exacte §12.1-vragen) en aanpassen.
+  st.status = 'none'; let gh = SZ.screens.goal.render({});
+  assert.ok(gh.includes('data-m="intake"') && gh.includes('id="intention"') && gh.includes('Wat is een meetbare uitkomst die je wilt creëren in de komende 30 dagen?'));
+  st.status = 'active'; assert.ok(SZ.screens.today.render({}).includes('data-c="editgoal"'), 'doel aanpassen bereikbaar');
+  st.pendingGoal = null; st.canComplete = false;
   st.status = 'done'; assert.ok(SZ.screens.today.render({}).includes('data-mode="extend"'));
+  assert.ok(SZ.screens.today.render({}).includes('data-c="endq"'), 'dag 30: afrondingsgesprek');
+  // Elke cx_-sleutel heeft EN en NL.
+  for (const [k, v] of Object.entries(T)) if (k.startsWith('cx_')) assert.ok(Array.isArray(v) && v[0] && v[1], 'tweetalig: ' + k);
   st.status = 'none'; assert.ok(SZ.screens.today.render({}).includes('id="q1"'));
   st.paid = false; assert.ok(SZ.screens.today.render({}).includes('data-to="start30"')); assert.ok(SZ.screens.start30.render({}).includes('data-c="pay"'));
   console.log('challenge selfcheck OK');

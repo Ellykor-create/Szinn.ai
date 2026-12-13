@@ -76,7 +76,23 @@ SZ.addT({
   ch_i5: ['A short guided practice that suits you: breath, meditation or movement.', 'Een korte begeleide oefening die bij je past: adem, meditatie of beweging.'],
   per30: ['€3.69 per 30 days', '€3,69 per 30 dagen'], start_j: ['Start my Journey', 'Start mijn Reis'], ch_pay: ['Pay €3.69 securely via Stripe', 'Betaal €3,69 veilig via Stripe'],
   goal_t: ['My goal', 'Mijn doel'], ch_goal_tx: ['Answer three questions. From your answers and your Blueprint your 30-day plan is made.', 'Beantwoord drie vragen. Uit je antwoorden en je Blueprint wordt je 30-dagenplan gemaakt.'],
-  q1: ['What measurable result do you want to create in the next 30 days?', 'Welk meetbaar resultaat wil je de komende 30 dagen neerzetten?'], q2: ['Why is that important to you?', 'Waarom is dat belangrijk voor jou?'], q3: ['When you have reached it, what does that make possible in your life?', 'Als je het bereikt hebt, wat maakt dat dan mogelijk in je leven?'],
+  q1: ['What is a measurable outcome you want to create in the next 30 days?', 'Wat is een meetbare uitkomst die je wilt creëren in de komende 30 dagen?'], q2: ['Why is that important to you?', 'Waarom is dat belangrijk voor jou?'], q3: ['And once you have reached your outcome, what does that make possible in your life?', 'En als je je uitkomst hebt bereikt, wat maakt dat dan mogelijk in je leven?'],
+  cx_int: ['Your intention, in one sentence you can carry through each day', 'Je intentie, in één zin die je elke dag kunt meedragen'],
+  cx_talk_i: ['Talk it through with the Companion first', 'Praat het eerst door met de Companion'], cx_talk_is: ['One or two questions at a time. Then your answers fill in the form below.', 'Eén of twee vragen tegelijk. Daarna vullen je antwoorden het formulier hieronder.'],
+  cx_fill: ['Use this for my goal', 'Gebruik dit voor mijn doel'], cx_filled: ['Your answers are in the form. Read them, change what you like, and start when you are ready.', 'Je antwoorden staan in het formulier. Lees ze, pas aan wat je wilt, en begin als je er klaar voor bent.'],
+  cx_when: ['You choose when Day 1 starts: it starts when you press the button.', 'Jij kiest wanneer dag 1 begint: dat is als je op de knop drukt.'],
+  cx_adj_t: ['Adjust my goal', 'Mijn doel aanpassen'], cx_adj_tx: ['Your goal may change as you go. Keep it about your own part, and small enough to live every day.', 'Je doel mag onderweg veranderen. Houd het bij je eigen aandeel, en klein genoeg om elke dag te leven.'],
+  cx_adj_b: ['Talk it through with the Companion', 'Bespreek het met de Companion'], cx_adj_keep: ['Your steps stay as they are until you have talked it through. Your days so far stay too.', 'Je stappen blijven zoals ze zijn tot je het hebt besproken. Je dagen tot nu toe blijven ook.'],
+  cx_pend: ['New goal, not yet confirmed', 'Nieuw doel, nog niet bevestigd'], cx_conf: ['Confirm my new goal', 'Bevestig mijn nieuwe doel'], cx_keep: ['Keep my current goal', 'Houd mijn huidige doel'], cx_talk: ['Talk it through', 'Bespreek het'],
+  cx_send: ['Send', 'Verstuur'], cx_msg: ['Your answer', 'Jouw antwoord'], cx_thinking: ['The Companion is thinking…', 'De Companion denkt na…'], cx_full: ['This conversation is full.', 'Dit gesprek is vol.'],
+  cx_stand_t: ['Talk about where I stand', 'Praat over waar ik sta'], cx_stand_s: ['Three questions, then talk it through', 'Drie vragen, daarna het gesprek'],
+  cx_s1: ['Where are you now, compared to day 1?', 'Waar sta je nu, vergeleken met dag 1?'], cx_s2: ['What is working, and what gets in the way?', 'Wat werkt er, en wat zit in de weg?'], cx_s3: ['What do you need for the coming days?', 'Wat heb je nodig voor de komende dagen?'],
+  cx_one: ['Answer at least one question.', 'Beantwoord minstens één vraag.'], cx_on: ['Talk with the Companion', 'Praat met de Companion'],
+  cx_end_t: ['Look back on your 30 days', 'Kijk terug op je 30 dagen'], cx_end_s: ['Five questions to complete your journey', 'Vijf vragen om je reis af te ronden'],
+  cx_e1: ['What did you create, including the result and who you became?', 'Wat heb je gecreëerd, het resultaat én wie je geworden bent?'], cx_e2: ['What did you learn about the place where your old pattern and your growth are tied together?', 'Wat heb je geleerd over de plek waar je oude patroon en je groei aan elkaar vastzitten?'],
+  cx_e3: ["What's not finished, and is that okay?", 'Wat is nog niet af, en is dat oké?'], cx_e4: ['Who do you want to thank or acknowledge, including yourself?', 'Wie wil je bedanken of erkennen, jezelf ook?'], cx_e5: ['What will you keep doing from tomorrow?', 'Wat blijf je vanaf morgen doen?'],
+  cx_shift_t: ['Feeling stuck? The Shift', 'Vast? De Shift'], cx_shift_s: ['Five small steps for a stuck moment', 'Vijf kleine stappen voor een vastgelopen moment'], cx_shift_x: ['Take them gently, and skip a step if you are already calm.', 'Neem ze rustig, en sla een stap over als je al rustig bent.'],
+  cx_sun: ['Sunday: all five scores', 'Zondag: alle vijf cijfers'], cx_sun_err: ['On Sundays all five scores belong to your evening.', 'Op zondag horen alle vijf cijfers bij je avond.'],
   goal_err: ['Fill in at least your goal.', 'Vul in elk geval je doel in.'], start_d1: ['Start Day 1', 'Start dag 1'],
   gm: ['Good morning', 'Goedemorgen'], ge: ['Good evening', 'Goedenavond'], ryw: ['Remember who you are.', 'Remember who you are.'], start_here: ['Start here', 'Start hier'], first_step: ['My first step', 'Mijn eerste stap'], first_tx: ['Get to know your Blueprint and discover how to use it.', 'Leer jouw Blueprint kennen en ontdek hoe je het gaat gebruiken.'],
   journey30: ['My 30-day journey', 'Mijn 30 dagen reis'], ch_t: ['Integrate your Blueprint in 30 days', 'Integreer je Blueprint in 30 dagen'], ch_tx: ['One goal of your own, five minutes a day: a short Morning and Evening, built from your Blueprint.', 'Eén eigen doel, vijf minuten per dag: een korte Ochtend en Avond, opgebouwd uit je Blueprint.'], ch_tip: ['Read your Blueprint first, in your own time. Most people start after about a week.', 'Lees eerst rustig je Blueprint. De meeste mensen starten na ongeveer een week.'], ch_btn: ['Start my 30-day challenge', 'Start mijn 30 dagen challenge'],
@@ -93,7 +109,7 @@ SZ.addT({
   rh_t: ['My Rhythm', 'Mijn Ritme'], rh_sub: ['My 30-day plan for more alignment', 'Mijn 30-dagenplan voor meer alignment'], not_started: ['Your 30 days have not started yet.', 'Je 30 dagen zijn nog niet begonnen.'],
   overview: ['Overview', 'Overzicht'], calendar: ['Calendar', 'Kalender'], insights: ['Insights', 'Inzichten'], ofdays: ['{d} of 30 days', '{d} van 30 dagen'], wdays: ['{a} of {b} days', '{a} van {b} dagen'], you_here: ['you are here', 'hier ben je nu'],
   cal_moon: ['Moon phase', 'Maanstand'], j_morning: ['Morning', 'Ochtend'], j_evening: ['Evening', 'Avond'], cal_tap: ['Tap a day you have done to see what you did.', 'Tik op een dag die je gedaan hebt om te zien wat je deed.'],
-  align_n: ['alignment {n}/5', 'alignment {n}/5'], no_note: ['no note', 'geen notitie'], mornings: ['Mornings done', 'Ochtenden gedaan'], evenings: ['Evenings done', 'Avonden gedaan'], steps_t: ['Steps taken', 'Stappen gezet'], avg_al: ['Average alignment', 'Gemiddelde afstemming'], what_did: ['What I have done', 'Wat ik gedaan heb'], nothing_yet: ['Nothing yet. Your first morning will appear here.', 'Nog niets. Je eerste ochtend verschijnt hier.'],
+  align_n: ['alignment {n}/10', 'alignment {n}/10'], no_note: ['no note', 'geen notitie'], mornings: ['Mornings done', 'Ochtenden gedaan'], evenings: ['Evenings done', 'Avonden gedaan'], steps_t: ['Steps taken', 'Stappen gezet'], avg_al: ['Average alignment', 'Gemiddelde afstemming'], what_did: ['What I have done', 'Wat ik gedaan heb'], nothing_yet: ['Nothing yet. Your first morning will appear here.', 'Nog niets. Je eerste ochtend verschijnt hier.'],
   ms_row: ['My milestones', 'Mijn mijlpalen'], ms_togo1: ['1 more day to your next gift', 'Nog 1 dag tot je volgende cadeau'], ms_togo: ['{n} more days to your next gift', 'Nog {n} dagen tot je volgende cadeau'], ms_all: ['All six gifts opened', 'Alle zes cadeaus geopend'], ch_ms_open: ['Tap a gift to open it', 'Tik op een cadeau om het te openen'],
   ms_reached: ['You reached {n} days!', 'Je hebt {n} dagen gehaald!'], ms_open: ['Open my gift', 'Open mijn cadeau'], ms_gift: ['Your gift', 'Jouw cadeau'], ms_prog: ['{d} of 30 days done · {s} steps taken', '{d} van 30 dagen gedaan · {s} stappen gezet'], ms_close: ['{p}% of the way to your goal', '{p}% van de weg naar je doel'],
   ms_sign: ['I sign this', 'Ik onderteken dit'], ms_signed: ['Signed', 'Ondertekend'], ms_score: ['How close do you feel to your goal now?', 'Hoe dichtbij voel je je doel nu?'], ms_moved: ['What has moved since day 1?', 'Wat is er in beweging gekomen sinds dag 1?'], ms_ans: ['My answer', 'Mijn antwoord'], ms_half_was: ['Halfway you gave yourself a {n}.', 'Halverwege gaf je jezelf een {n}.'],
@@ -104,7 +120,11 @@ SZ.addT({
   ch_loading: ['Loading…', 'Laden…'], ch_day_loading: ['Your day is being written for you. This can take a few seconds.', 'Je dag wordt voor je geschreven. Dat kan een paar seconden duren.'],
   ch_err: ['Something went wrong. Please try again.', 'Er ging iets mis. Probeer het opnieuw.'], ch_retry: ['Try again', 'Opnieuw proberen'], ch_login: ['Please log in again to continue.', 'Log opnieuw in om verder te gaan.'],
   ch_paying: ['To payment…', 'Naar betalen…'], ch_confirming: ['Confirming your payment…', 'Je betaling wordt bevestigd…'], ch_making: ['Your plan is being made…', 'Je plan wordt gemaakt…'], ch_saving: ['Saving…', 'Bewaren…'],
-  ch_done_t: ['Your 30 days are complete', 'Je 30 dagen zijn klaar'], ch_done_sub: ['Look back at where you started, and choose how you go on.', 'Kijk terug naar waar je begon, en kies hoe je verdergaat.'], ch_eq: ['Questions for tonight', 'Vragen voor vanavond']
+  ch_done_t: ['Your 30 days are complete', 'Je 30 dagen zijn klaar'], ch_done_sub: ['Look back at where you started, and choose how you go on.', 'Kijk terug naar waar je begon, en kies hoe je verdergaat.'], ch_eq: ['Questions for tonight', 'Vragen voor vanavond'],
+  tm_t: ["Today's timing", 'De timing van vandaag'], feel_pick: ['Choose your word for today', 'Kies je woord voor vandaag'], do_t: ['When and how long', 'Wanneer en hoe lang'],
+  ms_lock: ['This gift opens once you have done {n} days', 'Dit cadeau gaat open als je {n} dagen gedaan hebt'],
+  mk1: ['Reading your goal…', 'Je doel wordt gelezen…'], mk2: ['Bringing in your Blueprint…', 'Je Blueprint wordt erbij gepakt…'], mk3: ['Giving your four weeks a theme…', 'Je vier weken krijgen een thema…'], mk4: ['Writing your Day 1…', 'Je dag 1 wordt geschreven…'], mk5: ['Almost ready…', 'Bijna klaar…'],
+  tmrw_t: ['Tomorrow', 'Morgen'], km_t: ['Key moments', 'Sleutelmomenten']
 });
 
 // Mijlpalen: titel/ondertitel/soort uit het prototype. De cadeautekst komt bij voorkeur van de server
@@ -117,11 +137,19 @@ const MS = {
   25: { t: ['Your soul task', 'Je zielstaak'], g: ['From your Tikkun', 'Uit je Tikkun'], x: ['I trust what I am building, one day at a time.', 'Ik vertrouw op wat ik bouw, dag voor dag.'], k: 'sign' },
   30: { t: ['You did it', 'Je hebt het gedaan'], g: ['Thirty days of you', 'Dertig dagen van jou'], x: ['Look back at where you started, and at who you have become on the way.', 'Kijk terug naar waar je begon, en naar wie je onderweg bent geworden.'], k: 'end' }
 };
-const WEEKS = [['Start gently', 'Rustig beginnen'], ['Find what feels good', 'Vind wat goed voelt'], ['Steady, not strict', 'Stevig, niet streng'], ['Make it yours', 'Maak het van jou']];
-const WKTX = [['Arrive in your rhythm. Small steps, no pressure: you learn what your morning and evening ask of you.', 'Kom aan in je ritme. Kleine stappen, geen druk: je leert wat je ochtend en avond van je vragen.'], ['Notice what works for you. Keep what gives energy, adjust what does not.', 'Merk wat voor jou werkt. Houd vast wat energie geeft, pas aan wat dat niet doet.'], ['Keep going with kindness. Consistency matters more than perfection; a missed day is just a new start.', 'Ga door met mildheid. Volhouden telt meer dan perfectie; een gemiste dag is gewoon een nieuw begin.'], ['Make the practice your own and look back on how far you have come towards your goal.', 'Maak de oefening van jezelf en kijk terug hoe ver je bent gekomen richting je doel.']];
+const WEEKS = [['See the pattern', 'Zie het patroon'], ['See what is possible', 'Zie wat mogelijk is'], ['Move in your direction', 'Beweeg in je richting'], ['Become it', 'Word het']];
+const WKTX = [['Recognition. Notice where your old pattern shows up around your goal, without judging it.', 'Herkenning. Merk op waar je oude patroon opduikt rond je doel, zonder oordeel.'], ['Clarity. What does the old pattern give you, and what does it cost you?', 'Helderheid. Wat levert het oude patroon je op, en wat kost het je?'], ['Direction. Small, slightly uncomfortable steps toward your goal. Every attempt counts.', 'Richting. Kleine, net iets spannende stappen naar je doel. Elke poging telt.'], ['Integration. Notice what is becoming natural, and choose what you keep after day 30.', 'Integratie. Merk wat vanzelf begint te gaan, en kies wat je na dag 30 houdt.']];
 const MOONN = [['New moon', 'Nieuwe maan'], ['Waxing crescent', 'Wassende sikkel'], ['First quarter', 'Eerste kwartier'], ['Waxing gibbous', 'Wassende maan'], ['Full moon', 'Volle maan'], ['Waning gibbous', 'Afnemende maan'], ['Last quarter', 'Laatste kwartier'], ['Waning crescent', 'Afnemende sikkel']];
 const MOONTX = [['The moon is dark. A good moment to begin and set an intention.', 'De maan is donker. Een goed moment om te beginnen en een intentie te zetten.'], ['A thin, growing moon. Take small first steps.', 'Een dunne, groeiende maan. Zet kleine eerste stappen.'], ['Half of the moon is lit and growing. Keep going, also when it feels hard.', 'De helft van de maan is verlicht en groeit. Zet door, ook als het lastig voelt.'], ['The moon is almost full. Fine-tune what you started and trust the process.', 'De maan is bijna vol. Stel bij wat je begon en vertrouw het proces.'], ['The moon is full. See what has grown, and celebrate it.', 'De maan is vol. Zie wat er gegroeid is, en vier het.'], ['The moon is getting smaller again. Share what you have learned.', 'De maan wordt weer kleiner. Deel wat je hebt geleerd.'], ['Half of the moon is lit and shrinking. Let go of what no longer helps you.', 'De helft van de maan is verlicht en neemt af. Laat los wat je niet meer helpt.'], ['A thin, shrinking moon. Rest and look back before something new begins.', 'Een dunne, afnemende maan. Rust en kijk terug voordat er iets nieuws begint.']];
 const PRACIMG = { breath: 'coast', meditation: 'g08', movement: 'hills' };
+// §8 de Shift, vijf stappen in gewone taal (EN, NL).
+const SHIFT = [
+  [['Spot the moment', 'What just happened? Where do you feel stuck?'], ['Zie het moment', 'Wat gebeurde er net? Waar voel je je vastzitten?']],
+  [['Name the pattern', "What's this about underneath? Fear of looking bad? Losing control? Not knowing? Needing someone's approval?"], ['Benoem het patroon', 'Waar gaat dit onder de oppervlakte over? Angst om af te gaan? Controle verliezen? Niet weten? Iemands goedkeuring nodig hebben?']],
+  [['Calm the system', 'Put a hand on your chest and breathe slowly into the heart area, about 5 seconds in and 5 seconds out, for a minute. Recall a moment of real appreciation or care. Or: feet on the floor, shoulders down, one long breath out.'], ['Kalmeer je systeem', 'Leg een hand op je borst en adem rustig naar je hart, ongeveer 5 tellen in en 5 tellen uit, een minuut lang. Denk aan een moment van echte waardering of zorg. Of: voeten op de grond, schouders omlaag, één lange uitademing.']],
+  [['Reframe it', 'What could this be teaching you? What would your future self make this mean?'], ['Kijk er anders naar', 'Wat kan dit je leren? Welke betekenis zou je toekomstige zelf hieraan geven?']],
+  [['Choose the smallest next experiment', "What's one small, testable thing you could do in the next 24 hours?"], ['Kies het kleinste volgende experiment', 'Wat is één klein ding dat je in de komende 24 uur kunt uitproberen?']],
+];
 const moon = () => P2(MOONN[moonIdx(new Date())]);
 const moonTx = () => P2(MOONTX[moonIdx(new Date())]);
 function moonIco(d) {
@@ -199,12 +227,13 @@ const errorCard = (e, act) => `<div class="card chfail" role="alert"><p>${errMsg
 const page = (img, title, sub, body) => `<div class="light"><div class="hero" style="background-image:url(${IMG(img)})"><div class="topabs">${topbar()}</div><h2 class="t">${title}</h2>${sub ? `<p class="it" style="margin:0">${sub}</p>` : ''}</div><div class="pad">${body}</div></div>`;
 const MC = (img, title, sub, attr) => `<button class="mcard" ${attr}><span class="mi" style="background-image:url(${IMG(img)})"><span>[[play]]</span></span><span><b>${title}</b><small>${sub}</small></span></button>`;
 const tile = (go, img, icon, label) => `<button class="ptile" data-c="go" data-to="${go}" style="background-image:url(${IMG(img)})">[[${icon}]]<b>${label}</b></button>`;
+const vTile = (k, ti, su) => (SZ.vidTile ? SZ.vidTile(k, ti, su) : '');
 const compTile = () => `<button class="ptile" data-c="comp" style="background-image:url(${IMG('milky')})">[[spark]]<b>${t('companion')}</b></button>`;
 
 function msRow() {
   const d = (S.st && S.st.doneDays) || 0, nx = nextMilestone(d), ms = (S.st && S.st.milestones) || {};
   const all = MSN.every(n => ms[n] && ms[n].seen);
-  return `<div class="msrow"><div class="lbl" style="color:#D9BE86">${t('ms_row')}</div><div class="msd">${MSN.map(n => `<button class="ms ${d >= n ? 'on' : ''}" ${d >= n ? `data-c="ms" data-n="${n}"` : 'disabled'} aria-label="${n}">${d >= n ? '[[gift]]' : ''}<b>${n}</b></button>`).join('')}</div><div class="note" style="color:#BFAF92">${nx ? (nx - d === 1 ? t('ms_togo1') : t('ms_togo', { n: nx - d })) : all ? t('ms_all') : t('ch_ms_open')}</div></div>`;
+  return `<div class="msrow"><div class="lbl" style="color:#D9BE86">${t('ms_row')}</div><div class="msd">${MSN.map(n => `<button class="ms ${d >= n ? 'on' : ''}" ${d >= n ? `data-c="ms" data-n="${n}"` : `data-c="mslock" data-n="${n}" aria-disabled="true" title="${t('ms_lock', { n })}"`} aria-label="${d >= n ? n : t('ms_lock', { n })}">${d >= n ? '[[gift]]' : ''}<b>${n}</b></button>`).join('')}</div><div class="note" style="color:#BFAF92" aria-live="polite">${nx ? (nx - d === 1 ? t('ms_togo1') : t('ms_togo', { n: nx - d })) : all ? t('ms_all') : t('ch_ms_open')}</div></div>`;
 }
 
 /* ---------- Schermen ---------- */
@@ -220,7 +249,7 @@ function gate() {
 function invite() {
   const h = new Date().getHours(), nm = esc(firstName());
   return `<div class="light"><div class="hero" style="background-image:url(${IMG('welcome')})"><div class="topabs">${topbar()}</div><h2 class="t">${h < 17 ? t('gm') : t('ge')}${nm ? ', ' + nm : ''}</h2><p class="it" style="margin:0">${t('ryw')}</p></div><div class="pad">
-   <div class="card"><div class="row" style="align-items:flex-start"><div data-c="go" data-to="bp" role="button" tabindex="0" style="cursor:pointer;width:80px;height:80px;border-radius:12px;background:url(${IMG('ready')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[book]]</span></div><div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:21px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div></div>
+   <div class="card"><div class="row" style="align-items:flex-start"><div data-act="vid" data-v="welcome" aria-label="${t('video_t')}" role="button" tabindex="0" style="cursor:pointer;width:80px;height:80px;border-radius:12px;background:url(${IMG('ready')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></div><div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:21px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div></div>
    <div class="card" style="background:#FBF1DC;border-color:var(--gold2)"><div class="lbl">${t('journey30')}</div><div style="font-family:var(--serif);font-size:25px;margin:4px 0">${t('ch_t')}</div><p style="margin:0 0 8px">${t('ch_tx')}</p><p class="note" style="margin:0 0 12px">${t('ch_tip')}</p><button class="btn" data-c="go" data-to="start30">${t('ch_btn')} →</button><p class="note c" style="margin:8px 0 0">${t('per30')}</p></div>
    <div class="grid2">${tile('bp', 'pyramid', 'book', t('my_bp'))}${tile('disc', 'nile', 'compass', t('n_disc'))}${compTile()}${tile('more', 'coast', 'menu', t('n_more'))}</div></div></div>`;
 }
@@ -231,6 +260,7 @@ function start30() {
   return `<div class="light full" style="--bg:url(${IMG('starpyr')});--h:560px">${topbar('today')}<div class="pad" style="text-align:center">
    <h1 class="t" style="font-size:36px;margin-top:8px">${t('s30h')}</h1><p class="lead" style="margin:0 0 6px">${t('s30sub')}</p>
    <div class="spc" style="height:150px"></div>
+   <button class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC;margin:0 auto 14px" data-act="vid" data-v="challenge">[[play]] ${t('v_ch_b')} →</button>
    <div class="cardc" style="text-align:left">${rows.map(r => `<div class="rw" data-c="info" data-k="${r[0]}" data-r="${r[2]}" role="button" tabindex="0">[[${r[1]}]]<span>${t(r[2])}${r[3] ? `<small>${t(r[3])}</small>` : ''}</span><span class="chev">›</span></div>`).join('')}</div>
    <p class="lead" style="font-family:var(--serif);font-size:24px;margin:10px 0">${t('per30')}</p>
    <button class="btn" data-c="pay" ${S.busy === 'pay' ? 'disabled' : ''}>${S.busy === 'pay' ? t('ch_paying') : t('start_j') + ' →'}</button>
@@ -239,11 +269,16 @@ function start30() {
 }
 
 function goalScreen() {
-  const g = (S.st && S.st.goal) || {}, busy = S.busy === 'goal';
-  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar(S.st && S.st.status !== 'none' ? 'today' : undefined)}</div><h2 class="t">${t('goal_t')}</h2></div><div class="pad"><p class="lead" style="color:#E4D6BC;margin:0 0 var(--s2)">${t('ch_goal_tx')}</p>
-   ${['q1', 'q2', 'q3'].map(q => `<div class="card"><label class="lbl" for="${q}" style="display:block;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">${t(q)}</label><textarea id="${q}" rows="2" style="margin-top:8px" ${busy ? 'disabled' : ''}>${esc(g[q] || '')}</textarea></div>`).join('')}
+  const active = S.st && S.st.status === 'active', busy = S.busy === 'goal';
+  const g = S.draft || (active ? (S.st.pendingGoal || S.st.goal) : S.st && S.st.goal) || {};
+  const lbl = 'style="display:block;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)"';
+  const field = (q, k) => `<div class="card"><label class="lbl" for="${q}" ${lbl}>${t(k || q)}</label><textarea id="${q}" rows="2" style="margin-top:8px" ${busy ? 'disabled' : ''}>${esc(g[q] || '')}</textarea></div>`;
+  const talk = active ? '' : `<button class="card chtalk" data-c="talk" data-m="intake"><span>[[chat]]</span><span><b>${t('cx_talk_i')}</b><small>${t('cx_talk_is')}</small></span><span class="chev">›</span></button>${S.filled ? `<p class="note" role="status">${t('cx_filled')}</p>` : ''}`;
+  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar(S.st && S.st.status !== 'none' ? 'today' : undefined)}</div><h2 class="t">${active ? t('cx_adj_t') : t('goal_t')}</h2></div><div class="pad"><p class="lead" style="color:#E4D6BC;margin:0 0 var(--s2)">${active ? t('cx_adj_tx') : t('ch_goal_tx')}</p>
+   ${talk}${field('q1')}${field('q2')}${field('q3')}${field('intention', 'cx_int')}
    <div class="err" id="cherr" role="alert">${S.goalErr || ''}</div>
-   <button class="btn" data-c="goal" ${busy ? 'disabled' : ''}>${busy ? t('ch_making') : t('start_d1') + ' →'}</button>${busy ? loadingCard(t('ch_making')) : ''}</div></div>`;
+   ${active ? `<p class="note">${t('cx_adj_keep')}</p>` : `<p class="note">${t('cx_when')}</p>`}
+   <button class="btn" data-c="goal" ${busy ? 'disabled' : ''}>${busy ? t('ch_saving') : (active ? t('cx_adj_b') : t('start_d1')) + ' →'}</button>${busy && !active ? loadingCard(`${t('ch_making')}<small id="chmk" style="display:block;margin-top:2px">${t('mk' + Math.min(5, 1 + (S.mkI || 0)))}</small>`) : ''}</div></div>`;
 }
 
 function doneScreen() {
@@ -254,34 +289,49 @@ function doneScreen() {
    ${msRow()}
    <div class="grid2"><div class="tile"><b style="font-family:var(--serif);font-size:30px">${s.ev}</b><small>${t('evenings')}</small></div><div class="tile"><b style="font-family:var(--serif);font-size:30px">${s.st}</b><small>${t('steps_t')}</small></div><div class="tile"><b style="font-family:var(--serif);font-size:30px">${s.mo}</b><small>${t('mornings')}</small></div><div class="tile"><b style="font-family:var(--serif);font-size:30px">${s.avg == null ? '–' : s.avg.toFixed(1)}</b><small>${t('avg_al')}</small></div></div>
    ${sc ? `<p class="note">${t('ms_half_was', { n: esc(sc) })}</p>` : ''}
+   ${endBtn()}
    <div class="msend" style="margin-top:14px">${resetBtns()}</div>
    <div class="grid2" style="margin-top:14px">${tile('rhythm', 'sundial', 'chart', t('my_prog'))}${tile('bp', 'pyramid', 'book', t('my_bp'))}</div></div></div>`;
 }
+const endBtn = () => `<button class="card chtalk" data-c="endq"><span>[[spark]]</span><span><b>${t('cx_end_t')}</b><small>${t('cx_end_s')}</small></span><span class="chev">›</span></button>`;
 const resetBtns = () => S.busy === 'reset' ? loadingCard(t('ch_saving')) : `<button class="btn" data-c="reset" data-mode="extend"><b>${t('ms_ext')}</b><small>${t('ms_ext_s')}</small></button><button class="btn dk" data-c="reset" data-mode="new"><b>${t('ms_new')}</b><small>${t('ms_new_s')}</small></button>`;
 
+// Sectie S6: q = [ochtend denken, voelen, handelen, doen, avond denken, voelen, morgen, label, bron].
+const qOf = d => (Array.isArray(d.q) && d.q.length === 9 ? d.q : [d.think, d.feel, d.act, '', (d.eveningQuestions || [])[0], t('e_q2'), (d.eveningQuestions || [])[1], d.title, '']);
 function morningList(n, d) {
-  const im = dayImgs(n - 1), l = locDay(n), c = l.c || {}, r = rec(S.st.days, n), md = mDone(r);
+  const im = dayImgs(n - 1), l = locDay(n), c = l.c || {}, r = rec(S.st.days, n), md = mDone(r), q = qOf(d);
   const pr = d.practice || {}, prImg = PRACIMG[pr.kind] || 'olive';
-  const trio = [['think', 'th', d.think], ['act', 'ac', d.act], ['feel', 'fe', d.feel]].map((x, i) => `<div class="card stp ${c[x[1]] ? 'dn' : ''}" style="padding:0;overflow:hidden"><div class="hero" ${c[x[1]] ? 'data-c="peek" role="button" tabindex="0"' : ''} style="height:110px;padding:0 16px 10px;background-image:url(${IMG(im[i])})"><h3 style="margin:0;font-family:var(--serif);font-weight:500;font-size:26px">${t(x[0])}</h3>${c[x[1]] ? `<span class="dnb">[[check]] ${t('done_step')}<i class="o">· ${t('gd_tap')}</i><i class="c">· ${t('gd_close')}</i></span>` : ''}</div><p style="margin:12px 16px 10px">${esc(x[2])}</p><label class="stepchk"><input type="checkbox" data-cstep="${x[1]}" data-n="${n}" ${c[x[1]] ? 'checked' : ''}> ${t('done_step')}</label></div>`).join('');
+  const fw = l.f || (r.morning && r.morning.feel) || '';
+  const feels = Array.isArray(d.feels) && d.feels.length ? `<div class="lbl" style="margin:0 16px 6px">${t('feel_pick')}</div><div class="opts chfeel" role="radiogroup" aria-label="${t('feel_pick')}" style="margin:0 16px 10px">${d.feels.map(w => `<button data-c="feelw" data-v="${esc(w)}" data-n="${n}" class="${fw === w ? 'on' : ''}" role="radio" aria-checked="${fw === w}">${esc(w)}</button>`).join('')}</div>` : '';
+  const under = { th: '', fe: feels, ac: `${d.step ? `<div class="chstep"><div class="lbl">${t('step_t')}</div><p>${esc(d.step)}</p></div>` : ''}${q[3] ? `<div class="chstep"><div class="lbl">${t('do_t')}</div><p>${esc(q[3])}</p></div>` : ''}` };
+  const trio = [['think', 'th', q[0]], ['feel', 'fe', q[1]], ['act', 'ac', q[2]]].map((x, i) => `<div class="card stp ${c[x[1]] ? 'dn' : ''}" style="padding:0;overflow:hidden"><div class="hero" ${c[x[1]] ? 'data-c="peek" role="button" tabindex="0"' : ''} style="height:110px;padding:0 16px 10px;background-image:url(${IMG(im[i])})"><h3 style="margin:0;font-family:var(--serif);font-weight:500;font-size:26px">${t(x[0])}</h3>${c[x[1]] ? `<span class="dnb">[[check]] ${t('done_step')}<i class="o">· ${t('gd_tap')}</i><i class="c">· ${t('gd_close')}</i></span>` : ''}</div><p class="chq" style="margin:12px 16px 10px">${esc(x[2])}</p>${under[x[1]]}<label class="stepchk"><input type="checkbox" data-cstep="${x[1]}" data-n="${n}" ${c[x[1]] ? 'checked' : ''}> ${t('done_step')}</label></div>`).join('');
   const intent = l.i != null ? l.i : ((r.morning && r.morning.intention) || '');
-  return `${d.theme ? `<div class="mtag">${esc(d.theme)}</div>` : ''}<div class="trio">${trio}</div>
+  return `${n === 1 ? vTile('day1', 'v_d1', 'v_d1_s') : ''}${q[7] ? `<div class="mtag">${esc(q[7])}</div>` : d.theme ? `<div class="mtag">${esc(d.theme)}</div>` : ''}<div class="trio">${trio}</div>
    <div class="mdx">${MC(prImg, t('ground'), esc(pr.title || '') + (l.p ? ' · ' + t('done_short') : ''), 'data-c="prac"')}${MC('geo', t('ins_t'), tn('go_deeper') + (d.title ? ' · ' + esc(d.title) : ''), 'data-c="insight"')}</div>
    <div class="card"><label class="lbl" for="intent">${t('intention')}</label><textarea id="intent" data-cin="i" data-n="${n}" rows="2" style="margin-top:6px">${esc(intent)}</textarea></div>
    <div class="mbar"><button class="btn mgo ${md ? 'sv' : ''}" data-c="mdone" style="--mi:url(${IMG('milky')})" ${S.busy === 'mdone' ? 'disabled' : ''}>${S.busy === 'mdone' ? t('ch_saving') : (md ? '[[check]] ' + t('save_m') : '[[sun]] ' + t('start_day')) + ' →'}</button></div>`;
 }
 
+// Eén 1-10-schaal; f = 'score' (vital) of de check-sleutel c1..c4.
+const scale = (n, f, v, lb) => `<div class="opts msc" role="radiogroup" aria-label="${esc(lb || '')}" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => `<button data-c="ev" data-f="${f}" data-v="${x}" data-n="${n}" class="${+v === x ? 'on' : ''}" role="radio" aria-checked="${+v === x}">${x}</button>`).join('')}</div>`;
+function sundayChecks(n, d, ev, dr) {
+  if (!d.sunday || !Array.isArray(d.checks)) return '';
+  const ck = Object.assign({}, ev.checks, dr.checks);
+  return `<div class="card"><div class="lbl">${t('cx_sun')}</div>${d.checks.filter(x => x.key !== 'vital').map(x => `<div style="margin-top:12px"><div style="font-size:15px;color:var(--ink)">${esc(x.q)}</div>${scale(n, x.key, ck[x.key], x.q)}</div>`).join('')}</div>`;
+}
 function eveningList(n, d) {
-  const r = rec(S.st.days, n), ev = r.evening || {}, l = locDay(n), dr = l.e || {};
+  const r = rec(S.st.days, n), ev = r.evening || {}, l = locDay(n), dr = l.e || {}, q = qOf(d);
   const did = dr.did || ev.did, sc = dr.score || ev.score, note = dr.note != null ? dr.note : (ev.note || '');
-  const eq = Array.isArray(d.eveningQuestions) ? d.eveningQuestions.filter(Boolean) : [];
   const sleep = Array.isArray(d.sleep) ? d.sleep : null, m = Math.min(7, 1 + Math.floor((n - 1) / 4));
   return `<div class="card evtop"><div class="lbl">${t('step_t')}</div><div class="evs">${esc(d.step || d.act || '')}</div></div>
-   <div class="card"><div class="lbl">${t('e_q1')}</div><div class="opts">${[['yes', 'yes'], ['partly', 'partly'], ['no', 'notyet']].map(x => `<button data-c="ev" data-f="did" data-v="${x[0]}" data-n="${n}" class="${did === x[0] ? 'on' : ''}" aria-pressed="${did === x[0]}">${t(x[1])}</button>`).join('')}</div></div>
-   <div class="card"><div class="lbl">${t('e_q2')}</div><div class="scale" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-c="ev" data-f="score" data-v="${v}" data-n="${n}" class="${+sc === v ? 'on' : ''}" aria-pressed="${+sc === v}">${v}</button>`).join('')}</div></div>
-   <div class="card"><label class="lbl" for="eline">${t('e_q3')}</label>${eq.length ? `<ul class="note" style="margin:6px 0 0;padding-left:18px">${eq.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}<textarea id="eline" data-cin="note" data-n="${n}" rows="2" style="margin-top:6px">${esc(note)}</textarea></div>
+   <div class="card"><div class="lbl">${esc(d.didQ || t('e_q1'))}</div><div class="opts" role="radiogroup" aria-label="${esc(d.didQ || t('e_q1'))}">${[['yes', 'yes'], ['partly', 'partly'], ['no', 'notyet']].map(x => `<button data-c="ev" data-f="did" data-v="${x[0]}" data-n="${n}" class="${did === x[0] ? 'on' : ''}" role="radio" aria-checked="${did === x[0]}">${t(x[1])}</button>`).join('')}</div></div>
+   <div class="card"><label class="lbl" for="eline" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">${esc(q[4] || t('e_q3'))}</label><textarea id="eline" data-cin="note" data-n="${n}" rows="2" style="margin-top:6px">${esc(note)}</textarea></div>
+   <div class="card"><div class="lbl" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">${esc(q[5] || t('e_q2'))}</div>${scale(n, 'score', sc, q[5] || t('e_q2'))}</div>
+   ${sundayChecks(n, d, ev, dr)}<div class="err" id="everr" role="alert">${S.evErr || ''}</div>
+   ${q[6] ? `<div class="card"><div class="lbl">${t('tmrw_t')}</div><p class="chq" style="margin:6px 0 0">${esc(q[6])}</p></div>` : ''}
    <div class="mbar"><button class="btn mgo ${r.evening ? 'sv' : ''}" data-c="edone" style="--mi:url(${IMG('milky')})" ${S.busy === 'edone' ? 'disabled' : ''}>${S.busy === 'edone' ? t('ch_saving') : (r.evening ? '[[check]] ' : '[[moon]] ') + t('close_day') + ' →'}</button></div>
    <div style="height:12px"></div>${MC('milky', t('moon_now') + ': ' + moon(), moonTx(), 'data-c="insight"')}
-   ${sleep ? `<div class="card tmrw"><div class="sleep"><div class="slimg" style="background-image:url(${IMG('milky')})"><span>[[moon]]</span></div><h3 class="slt">${tn('sleep_t')}</h3><div class="note" style="margin-top:4px">${t('sleep_s')}</div><ol class="slsteps">${sleep.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="slmin">${t('sl_min', { m: m === 1 ? t('sl_m1') : t('sl_mn', { m }) })}</div><p>${t('sleep_end')}</p></div></div>` : ''}`;
+   <div class="card tmrw"><div class="sleep"><div class="slimg" style="background-image:url(${IMG('milky')})"><span>[[moon]]</span></div><h3 class="slt">${tn('sleep_t')}</h3><div class="note" style="margin-top:4px">${t('sleep_s')}</div>${vTile('evening', 'v_ev', 'v_ev_s')}${sleep ? `<ol class="slsteps">${sleep.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="slmin">${t('sl_min', { m: m === 1 ? t('sl_m1') : t('sl_mn', { m }) })}</div>` : ''}<p>${t('sleep_end')}</p></div></div>`;
 }
 
 function todayScreen() {
@@ -297,10 +347,23 @@ function todayScreen() {
    <div class="dots">${dots}</div>
    <div class="seg tseg">${[['m', 'sun', 't_m'], ['e', 'moon', 't_e']].map(x => `<button data-c="tab" data-v="${x[0]}" class="${tb === x[0] ? 'on' : ''}">[[${x[1]}]] ${t(x[2])}</button>`).join('')}</div>
    <div class="cardc row" style="padding:12px 14px"><span style="color:var(--gold2)">[[target]]</span><span style="flex:1"><b>${t('my_goal')}</b><small style="display:block;color:var(--soft)">${goalText()}</small></span><button class="ib" data-c="editgoal" aria-label="${t('goal_t')}" style="color:var(--gold2)">[[pen]]</button></div>
+   ${pendCard()}
    <div class="mlist tb-${tb}">${list}</div>
-   <div class="grid2" style="margin-top:14px">${tile('bp', 'pyramid', 'book', t('my_bp'))}${tile('rhythm', 'sundial', 'chart', t('my_prog'))}<a class="ptile" href="/portaal/mandala" style="background-image:url(${IMG('flower')});text-decoration:none">[[mandala]]<b>${t('my_mandala')} ↗</b></a>${compTile()}</div></div></div>`;
+   <div class="chacts">${S.st.canComplete ? endBtn() : ''}<button class="card chtalk" data-c="stand"><span>[[chat]]</span><span><b>${t('cx_stand_t')}</b><small>${t('cx_stand_s')}</small></span><span class="chev">›</span></button><button class="card chtalk" data-c="shift"><span>[[lotus]]</span><span><b>${t('cx_shift_t')}</b><small>${t('cx_shift_s')}</small></span><span class="chev">›</span></button></div>
+   <div class="grid2" style="margin-top:14px">${tile('bp', 'pyramid', 'book', t('my_bp'))}${tile('rhythm', 'sundial', 'chart', t('my_prog'))}<a class="ptile" href="/portaal/mandala?from=app" style="background-image:url(${IMG('flower')});text-decoration:none">[[mandala]]<b>${t('my_mandala')} ↗</b></a><a class="ptile" href="/szinn-portal/app/cards.html?lang=${L()}&day=${n}" style="background-image:url(${IMG('milky')});text-decoration:none">[[cardsic]]<b>${t('card_day')} ↗</b></a>${compTile()}<a class="ptile" href="/szinn-portal/app/guide.html?lang=${L()}" style="background-image:url(${IMG('arch')});text-decoration:none">[[book]]<b>${t('coach_guide')} ↗</b></a></div></div></div>`;
 }
 
+// §12.2: nieuw doel wacht op het gesprek; stappen en dagen blijven tot bevestiging.
+function pendCard() {
+  const p = S.st && S.st.pendingGoal; if (!p) return '';
+  return `<div class="card chpend"><div class="lbl">${t('cx_pend')}</div><p style="margin:4px 0 6px">${esc(p.q1)}</p><p class="note" style="margin:0 0 10px">${t('cx_adj_keep')}</p><button class="btn" data-c="talk" data-m="goal_change">${t('cx_talk')} →</button><button class="btn dk" style="margin-top:8px" data-c="gcancel">${t('cx_keep')}</button></div>`;
+}
+
+// S5: na de weektekst de sleutelmomenten van die week (datum · label).
+function kmLine(wi) {
+  const w = S.st && S.st.weeks && S.st.weeks[wi], km = (w && w.moments) || [];
+  return km.length ? `<p class="note chkm"><b>${t('km_t')}:</b> ${km.map(x => `${dLong(x.n)} · ${esc(x.label)}`).join('; ')}</p>` : '';
+}
 function rhythmScreen() {
   if (!S.st || !S.st.paid || S.st.status === 'none') {
     const body = !S.st ? (S.err ? errorCard(S.err) : loadingCard()) : `<div class="card"><p>${t('not_started')}</p><button class="btn" data-c="go" data-to="start30">${t('ch_btn')} →</button></div>`;
@@ -308,7 +371,7 @@ function rhythmScreen() {
   }
   const k = Math.max(1, Math.min(30, S.st.day || 1)), days = S.st.days || {}, tab = S.rtab, cw = weekIdx(k), p = Math.round(100 * k / 30);
   let body = '';
-  if (tab === 'ov') body = [0, 1, 2, 3].map(wi => { const [a, b] = weekRange(wi), dn = weekDone(days, wi, k), len = b - a + 1; return `<div class="wk2 ${wi === cw ? 'cur' : ''} ${wi < cw ? 'past' : ''}"><div class="wkh"><span>Week ${wi + 1} · <i>${weekTheme(wi)}</i></span><span class="note">${t('wdays', { a: dn, b: len })}</span>${dn === len ? '<span class="ok">[[check]]</span>' : ''}</div><p>${weekIntro(wi)}</p><small>${dShort(a)} – ${dShort(b)}${wi === cw ? ' · ' + t('you_here') : ''}</small></div>`; }).join('');
+  if (tab === 'ov') body = [0, 1, 2, 3].map(wi => { const [a, b] = weekRange(wi), dn = weekDone(days, wi, k), len = b - a + 1; return `<div class="wk2 ${wi === cw ? 'cur' : ''} ${wi < cw ? 'past' : ''}"><div class="wkh"><span>Week ${wi + 1} · <i>${weekTheme(wi)}</i></span><span class="note">${t('wdays', { a: dn, b: len })}</span>${dn === len ? '<span class="ok">[[check]]</span>' : ''}</div><p>${weekIntro(wi)}</p>${kmLine(wi)}<small>${dShort(a)} – ${dShort(b)}${wi === cw ? ' · ' + t('you_here') : ''}</small></div>`; }).join('');
   else if (tab === 'cal') body = `<div class="cal cal2">${Array.from({ length: 30 }, (_, i) => { const n = i + 1, r = rec(days, n), ok = n <= k, tag = ok ? 'button' : 'div'; return `<${tag} ${ok ? `data-c="cday" data-n="${n}"` : ''} class="${cellState(days, n, k)}"><b>${n}</b><em>${dShort(n)}</em><span class="mph">${moonIco(dateOf(n))}</span><span class="mk">${mDone(r) ? '[[sun]]' : ''}${eDone(r) ? '[[moon]]' : ''}</span></${tag}>`; }).join('')}</div><p class="note">${moonIco(new Date(2026, 0, 3))} ${t('cal_moon')} · [[sun]] ${t('j_morning')} · [[moon]] ${t('j_evening')}</p><p class="note">${t('cal_tap')}</p>`;
   else {
     const s = stats(days, k); let rows = '';
@@ -331,7 +394,7 @@ function msSheet(n) {
   const sg = srv.signed || lm.sg, sc = srv.score || lm.sc, ans = srv.answer != null ? srv.answer : (lm.a || ''), x = srv.text ? esc(srv.text) : P2(m.x);
   let body = '';
   if (m.k === 'sign') body = `<button class="btn" data-c="mssign" data-n="${n}">${sg ? '[[check]] ' + t('ms_signed') : t('ms_sign')}</button>`;
-  if (m.k === 'score' || m.k === 'end') { const h15 = ((st.milestones && st.milestones[15]) || {}).score || locMs(15).sc; body = `${m.k === 'end' && h15 ? `<p class="note">${t('ms_half_was', { n: esc(h15) })}</p>` : ''}<div class="lbl" style="margin-top:6px">${t('ms_score')}</div><div class="opts msc">${Array.from({ length: 10 }, (_, j) => `<button data-c="mssc" data-n="${n}" data-v="${j + 1}" class="${+sc === j + 1 ? 'on' : ''}">${j + 1}</button>`).join('')}</div><label class="lbl" for="msans" style="display:block;margin-top:12px">${t('ms_moved')}</label><textarea id="msans" rows="3" style="margin-top:6px">${esc(ans)}</textarea><button class="btn" style="margin-top:10px" data-c="mssave" data-n="${n}">${t('save')}</button>`; }
+  if (m.k === 'score' || m.k === 'end') { const h15 = ((st.milestones && st.milestones[15]) || {}).score || locMs(15).sc; body = `${m.k === 'end' && h15 ? `<p class="note">${t('ms_half_was', { n: esc(h15) })}</p>` : ''}<div class="lbl" style="margin-top:6px">${t('ms_score')}</div><div class="opts msc" role="radiogroup" aria-label="${t('ms_score')}">${Array.from({ length: 10 }, (_, j) => `<button data-c="mssc" data-n="${n}" data-v="${j + 1}" class="${+sc === j + 1 ? 'on' : ''}" role="radio" aria-checked="${+sc === j + 1}">${j + 1}</button>`).join('')}</div><label class="lbl" for="msans" style="display:block;margin-top:12px">${t('ms_moved')}</label><textarea id="msans" rows="3" style="margin-top:6px">${esc(ans)}</textarea><button class="btn" style="margin-top:10px" data-c="mssave" data-n="${n}">${t('save')}</button>`; }
   if (m.k === 'ask') body = `<label class="lbl" for="msans" style="display:block;margin-top:6px">${t('ms_ans')}</label><textarea id="msans" rows="3" style="margin-top:6px">${esc(ans)}</textarea><button class="btn" style="margin-top:10px" data-c="mssave" data-n="${n}">${t('save')}</button>`;
   if (m.k === 'end') body += `<div class="msend">${resetBtns()}</div>`;
   sheet(`<div class="mshero" style="background-image:url(${IMG('starpyr')})"><span class="msgift">[[gift]]</span><div class="lbl" style="color:#E9D3A4">${t('ms_reached', { n })}</div><h3>${P2(m.t)}</h3></div>
@@ -389,12 +452,40 @@ function daySheet(n) {
   const r = rec(S.st.days, n), l = locDay(n), c = l.c || {}, e = r.evening || {}, intent = (r.morning && r.morning.intention) || l.i;
   const ok = k => (c[k] ? '<span class="okc">[[check]]</span>' : '');
   sheet(`<div class="lbl">${t('dayof', { d: n })} · ${dLong(n)}</div><h2 class="t" style="margin:4px 0 8px">${t('day_sum')}</h2>${d.theme ? `<div class="mtag" style="color:#7A5C22;background:#F4E7CB;border-color:#C9A96E">${esc(d.theme)}</div>` : ''}
-   <div class="sumb"><b>${t('think')} ${ok('th')}</b><p>${esc(d.think)}</p><b>${t('act')} ${ok('ac')}</b><p>${esc(d.act)}</p><b>${t('feel')} ${ok('fe')}</b><p>${esc(d.feel)}</p></div>
+   <div class="sumb"><b>${t('think')} ${ok('th')}</b><p>${esc(d.think)}</p><b>${t('feel')} ${ok('fe')}</b><p>${esc(d.feel)}${(r.morning && r.morning.feel) || l.f ? ' · <b>' + esc((r.morning && r.morning.feel) || l.f) + '</b>' : ''}</p><b>${t('act')} ${ok('ac')}</b><p>${esc(d.act)}${d.step ? '<br>' + esc(d.step) : ''}</p></div>
    ${intent ? `<div class="sumb"><b>${t('intention')}</b><p>${esc(intent)}</p></div>` : ''}
    ${d.practice && d.practice.title ? `<div class="sumb"><b>${t('ground')}</b><p>${esc(d.practice.title)}${l.p ? ' · ' + t('done_short') : ''}</p></div>` : ''}
-   ${r.evening ? `<div class="sumb"><b>${t('evening_ref')}</b><p>${e.did ? t('e_q1') + ' <b>' + t(e.did === 'yes' ? 'yes' : e.did === 'partly' ? 'partly' : 'notyet') + '</b><br>' : ''}${e.score ? t('e_q2') + ' <b>' + esc(e.score) + '/5</b><br>' : ''}${e.note ? '"' + esc(e.note) + '"' : ''}</p></div>` : ''}
+   ${r.evening ? `<div class="sumb"><b>${t('evening_ref')}</b><p>${e.did ? t('e_q1') + ' <b>' + t(e.did === 'yes' ? 'yes' : e.did === 'partly' ? 'partly' : 'notyet') + '</b><br>' : ''}${e.score ? t('e_q2') + ' <b>' + esc(e.score) + '/10</b><br>' : ''}${e.note ? '"' + esc(e.note) + '"' : ''}</p></div>` : ''}
    ${closeBtn()}`);
 }
+
+// Gesprek met de Companion binnen de 30 dagen (intake, goal_change, question, completion).
+const TK = { m: '', msgs: [], busy: false, err: '', full: false };
+function talkSheet() {
+  const extra = TK.m === 'intake' && TK.msgs.some(m => m.role === 'user') ? `<button class="btn" style="margin-top:10px" data-c="tsum" ${TK.busy ? 'disabled' : ''}>${t('cx_fill')} →</button>`
+    : TK.m === 'goal_change' ? `<button class="btn" style="margin-top:10px" data-c="gconf" ${TK.busy ? 'disabled' : ''}>${t('cx_conf')}</button><button class="btn dk" style="margin-top:8px" data-c="gcancel">${t('cx_keep')}</button>` : '';
+  sheet(`<div class="lbl">${t('companion')}</div><div class="chlog" aria-live="polite">${TK.msgs.map(m => `<p class="chm ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</p>`).join('')}${TK.busy ? `<p class="chm">${t('cx_thinking')}</p>` : ''}</div>
+   ${TK.full ? `<p class="note">${t('cx_full')}</p>` : `<label class="lbl" for="tmsg" style="display:block;margin-top:8px">${t('cx_msg')}</label><textarea id="tmsg" rows="2" style="margin-top:6px" ${TK.busy ? 'disabled' : ''}></textarea><button class="btn" style="margin-top:8px" data-c="tsend" ${TK.busy ? 'disabled' : ''}>${t('cx_send')}</button>`}
+   <div class="err" role="alert">${esc(TK.err)}</div>${extra}${closeBtn()}`);
+  const lg = document.querySelector('#sheet .chlog'); if (lg && lg.lastElementChild) lg.scrollTop += lg.lastElementChild.getBoundingClientRect().top - lg.getBoundingClientRect().top; // begin van het laatste bericht in beeld
+  const ta = document.getElementById('tmsg'); if (ta && ta.focus) ta.focus({ preventScroll: true });
+}
+async function openTalk(m) {
+  Object.assign(TK, { m, msgs: [], busy: true, err: '', full: false }); talkSheet();
+  try { const r = await call('/api/challenge/talk?moment=' + m + '&lang=' + L()); TK.msgs = r.messages || []; TK.full = r.turns >= r.max; }
+  catch (e) { TK.err = e && e.status === 401 ? t('ch_login') : (e && e.message) || t('ch_err'); }
+  TK.busy = false; talkSheet();
+}
+const fields = (ids) => ids.map(id => ((document.getElementById(id) || {}).value || '').trim());
+function standSheet(err) {
+  const s0 = (S.st && S.st.stand) || {};
+  sheet(`<h2 class="t">${t('cx_stand_t')}</h2>${['cx_s1', 'cx_s2', 'cx_s3'].map((k, i) => `<label class="lbl" for="sa${i + 1}" style="display:block;margin-top:12px;text-transform:none;letter-spacing:0;font-size:15px">${t(k)}</label><textarea id="sa${i + 1}" rows="2" style="margin-top:6px">${esc(s0.n === (S.st && S.st.day) ? s0['a' + (i + 1)] || '' : '')}</textarea>`).join('')}<div class="err" role="alert">${err || ''}</div><button class="btn" style="margin-top:10px" data-c="standgo">${t('cx_on')} →</button>${closeBtn()}`);
+}
+function endSheet(err) {
+  const a = ((S.st && S.st.completion) || {}).answers || [];
+  sheet(`<h2 class="t">${t('cx_end_t')}</h2>${['cx_e1', 'cx_e2', 'cx_e3', 'cx_e4', 'cx_e5'].map((k, i) => `<label class="lbl" for="ea${i}" style="display:block;margin-top:12px;text-transform:none;letter-spacing:0;font-size:15px">${t(k)}</label><textarea id="ea${i}" rows="2" style="margin-top:6px">${esc(a[i] || '')}</textarea>`).join('')}<div class="err" role="alert">${err || ''}</div><button class="btn" style="margin-top:10px" data-c="endgo">${t('cx_on')} →</button>${closeBtn()}`);
+}
+const shiftSheet = () => sheet(`<h2 class="t">${t('cx_shift_t')}</h2><p class="note">${t('cx_shift_x')}</p><ol class="slsteps">${SHIFT.map(x => `<li><b>${P2(x)[0]}</b><br>${P2(x)[1]}</li>`).join('')}</ol><button class="btn" style="margin-top:10px" data-c="talk" data-m="question">${t('cx_on')} →</button>${closeBtn()}`);
 
 function celebrate() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.getElementById('chfx')) return;
@@ -445,7 +536,42 @@ async function act(el) {
     case 'info': return sheet(`<h2 class="t">${t(el.dataset.r)}</h2><p>${t(el.dataset.k)}</p>${closeBtn()}`);
     case 'peek': return el.closest('.stp').classList.toggle('op');
     case 'ms': return msSheet(n);
-    case 'editgoal': S.goalEdit = true; return SZ.go('goal'); // server behoudt startdatum bij actieve challenge
+    case 'mslock': { const no = el.closest('.msrow').querySelector('.note'); if (no) no.textContent = t('ms_lock', { n }); return; }
+    case 'editgoal': S.goalEdit = true; S.draft = null; return SZ.go('goal'); // §12.2: voorstel, server behoudt alles tot bevestiging
+    case 'talk': return openTalk(el.dataset.m);
+    case 'shift': return shiftSheet();
+    case 'stand': return standSheet();
+    case 'endq': return endSheet();
+    case 'tsend': {
+      const ta = document.getElementById('tmsg'), msg = ((ta && ta.value) || '').trim(); if (!msg || TK.busy) return;
+      TK.msgs.push({ role: 'user', content: msg }); TK.busy = true; TK.err = ''; talkSheet();
+      try { const r = await call('/api/challenge/talk', { method: 'POST', body: { moment: TK.m, message: msg, lang: L() } }); TK.msgs = r.messages || TK.msgs; TK.full = r.turns >= r.max; }
+      catch (e) { TK.msgs.pop(); TK.err = e && e.status === 401 ? t('ch_login') : (e && e.message) || t('ch_err'); }
+      TK.busy = false; talkSheet(); const ta2 = document.getElementById('tmsg'); if (ta2 && TK.err) ta2.value = msg;
+      return;
+    }
+    case 'tsum': {
+      TK.busy = true; talkSheet();
+      try { const r = await call('/api/challenge/intake/summary', { method: 'POST', body: { lang: L() } }); S.draft = r.goal || null; S.filled = true; TK.busy = false; SZ.closeSheet(); paint(); }
+      catch (e) { TK.busy = false; TK.err = (e && e.message) || t('ch_err'); talkSheet(); }
+      return;
+    }
+    case 'gconf': case 'gcancel': {
+      TK.busy = true; if (c === 'gconf') talkSheet();
+      try { setState(await call('/api/challenge/goal/' + (c === 'gconf' ? 'confirm' : 'cancel'), { method: 'POST', body: { lang: L() } })); TK.busy = false; S.day = {}; SZ.closeSheet(); SZ.toast(t('saved')); paint(); }
+      catch (e) { TK.busy = false; TK.err = (e && e.message) || t('ch_err'); talkSheet(); }
+      return;
+    }
+    case 'standgo': {
+      const [a1, a2, a3] = fields(['sa1', 'sa2', 'sa3']); if (!a1 && !a2 && !a3) return standSheet(t('cx_one'));
+      try { setState(await call('/api/challenge/stand', { method: 'POST', body: { a1, a2, a3, lang: L() } })); return openTalk('question'); }
+      catch (e) { return standSheet(esc((e && e.message) || t('ch_err'))); }
+    }
+    case 'endgo': {
+      const answers = fields(['ea0', 'ea1', 'ea2', 'ea3', 'ea4']); if (!answers.some(Boolean)) return endSheet(t('cx_one'));
+      try { setState(await call('/api/challenge/complete', { method: 'POST', body: { answers, lang: L() } })); return openTalk('completion'); }
+      catch (e) { return endSheet(esc((e && e.message) || t('ch_err'))); }
+    }
     case 'cday': delete S.dayErr[dkey(n)]; return daySheet(n);
     case 'pay': {
       S.busy = 'pay'; S.payErr = ''; paint();
@@ -458,17 +584,32 @@ async function act(el) {
       return;
     }
     case 'goal': {
-      const v = id => ((document.getElementById(id) || {}).value || '').trim(), g = { q1: v('q1'), q2: v('q2'), q3: v('q3') };
+      const v = id => ((document.getElementById(id) || {}).value || '').trim(), g = { q1: v('q1'), q2: v('q2'), q3: v('q3'), intention: v('intention') };
       if (!g.q1) { S.goalErr = t('goal_err'); const e = document.getElementById('cherr'); if (e) e.textContent = S.goalErr; return; }
-      S.goalErr = ''; S.busy = 'goal'; const fresh = !S.st || S.st.status !== 'active'; if (S.st) S.st.goal = g; paint();
-      try { setState(await call('/api/challenge/goal', { method: 'POST', body: Object.assign({ lang: L() }, g) })); S.busy = ''; S.goalEdit = false; S.day = {}; if (fresh) { LOC = { d: {}, ms: {} }; saveLoc(); } S.tab = 'm'; SZ.go('morning'); }
-      catch (e) { S.busy = ''; S.goalErr = esc(e && e.status === 401 ? t('ch_login') : (e && e.message) || t('ch_err')); paint(); }
+      let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
+      S.goalErr = ''; S.busy = 'goal'; S.draft = g; const fresh = !S.st || S.st.status !== 'active'; S.mkI = 0; paint();
+      // Plan maken duurt ~8 s: voortgangstekst in beeld en elke 2 s een stap verder.
+      const mk = () => document.getElementById('chmk'); if (mk()) mk().closest('.chload').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const mkT = setInterval(() => { S.mkI = Math.min(4, (S.mkI || 0) + 1); if (mk()) mk().textContent = t('mk' + (S.mkI + 1)); }, 2000);
+      try {
+        setState(await call('/api/challenge/goal', { method: 'POST', body: Object.assign({ lang: L(), tz }, g) })); clearInterval(mkT); S.busy = ''; S.goalEdit = false; S.draft = null; S.filled = false;
+        if (fresh) { S.day = {}; LOC = { d: {}, ms: {} }; saveLoc(); S.tab = 'm'; SZ.go('morning'); } else { SZ.go('today'); openTalk('goal_change'); }
+      }
+      catch (e) { clearInterval(mkT); S.busy = ''; S.goalErr = esc(e && e.status === 401 ? t('ch_login') : (e && e.message) || t('ch_err')); paint(); }
       return;
     }
-    case 'ev': { const k = +el.dataset.n, l = locDay(k); l.e = l.e || {}; l.e[el.dataset.f] = el.dataset.f === 'score' ? +el.dataset.v : el.dataset.v; saveLoc(); el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); return; }
+    case 'ev': { const k = +el.dataset.n, l = locDay(k), f = el.dataset.f; l.e = l.e || {}; if (/^c\d$/.test(f)) { l.e.checks = l.e.checks || {}; l.e.checks[f] = +el.dataset.v; } else l.e[f] = f === 'score' ? +el.dataset.v : el.dataset.v; saveLoc(); el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-checked', b === el); }); return; }
+    case 'feelw': { const l = locDay(+el.dataset.n); l.f = el.dataset.v; saveLoc(); el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-checked', b === el); }); return; }
     case 'mdone': case 'edone': {
       const k = (S.st && S.st.day) || 1, l = locDay(k), d = dayData(k) || {};
-      const body = c === 'mdone' ? { part: 'morning', intention: l.i || '', steps: l.c || {}, practice: !!l.p } : { part: 'evening', did: (l.e || {}).did || ((rec(S.st.days, k).evening || {}).did) || null, score: (l.e || {}).score || ((rec(S.st.days, k).evening || {}).score) || null, note: (l.e || {}).note != null ? l.e.note : ((rec(S.st.days, k).evening || {}).note || '') };
+      const ev0 = rec(S.st.days, k).evening || {}, le = l.e || {};
+      const body = c === 'mdone' ? { part: 'morning', intention: l.i || '', feel: l.f || '', steps: l.c || {}, practice: !!l.p } : { part: 'evening', did: le.did || ev0.did || null, score: le.score || ev0.score || null, note: le.note != null ? le.note : (ev0.note || '') };
+      if (c === 'edone') {
+        const ck = Object.assign({}, ev0.checks, le.checks); if (body.score) ck.vital = body.score;
+        if (Object.keys(ck).length) body.checks = ck;
+        if (d.sunday && ['c1', 'c2', 'c3', 'c4', 'vital'].some(x => !ck[x])) { S.evErr = t('cx_sun_err'); const e = document.getElementById('everr'); if (e) e.textContent = S.evErr; return; }
+        S.evErr = '';
+      }
       S.busy = c; paint();
       try {
         setState(await call('/api/challenge/day/' + k, { method: 'POST', body }));
@@ -486,10 +627,10 @@ async function act(el) {
     case 'pracdone': { const k = (S.st && S.st.day) || 1; locDay(k).p = 1; saveLoc(); SZ.closeSheet(); SZ.toast(t('saved')); return paint(); }
     case 'insight': {
       const k = (S.st && S.st.day) || 1, d = dayData(k) || {};
-      return sheet(`<div class="hero" style="height:160px;border-radius:16px;background-image:url(${IMG('geo')})"><h3 style="margin:0;font-family:var(--serif);font-weight:500;font-size:26px">${t('ins_t')}</h3></div><div class="lbl" style="margin-top:12px">${tn('go_deeper')}${d.theme ? ' · ' + esc(d.theme) : ''}</div>${d.title ? `<h3 class="t" style="margin:6px 0">${esc(d.title)}</h3>` : ''}${d.intro ? `<p>${esc(d.intro)}</p>` : ''}<p><b>${moonIco(new Date())} ${t('moon_now')}: ${moon()}</b>. ${moonTx()}</p>${closeBtn()}`);
+      return sheet(`<div class="hero" style="height:160px;border-radius:16px;background-image:url(${IMG('geo')})"><h3 style="margin:0;font-family:var(--serif);font-weight:500;font-size:26px">${t('ins_t')}</h3></div><div class="lbl" style="margin-top:12px">${tn('go_deeper')}${d.theme ? ' · ' + esc(d.theme) : ''}</div>${d.title ? `<h3 class="t" style="margin:6px 0">${esc(d.title)}</h3>` : ''}${d.intro ? `<p>${esc(d.intro)}</p>` : ''}${d.timing && d.timing.label ? `<div class="sumb"><b>${t('tm_t')}</b><p>${esc(d.timing.label)}${d.timing.src ? `<br><small class="note">${esc(d.timing.src)}</small>` : ''}</p></div>` : ''}<p><b>${moonIco(new Date())} ${t('moon_now')}: ${moon()}</b>. ${moonTx()}</p>${closeBtn()}`);
     }
     case 'mssign': { locMs(n).sg = 1; saveLoc(); msPost(n, { signed: true }); el.innerHTML = ic('[[check]] ' + t('ms_signed')); return SZ.toast(t('saved')); }
-    case 'mssc': { locMs(n).sc = +el.dataset.v; saveLoc(); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); return; }
+    case 'mssc': { locMs(n).sc = +el.dataset.v; saveLoc(); el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-checked', b === el); }); return; }
     case 'mssave': { const ta = document.getElementById('msans'), lm = locMs(n); if (ta) lm.a = ta.value; saveLoc(); msPost(n, { score: lm.sc || null, answer: lm.a || '' }); return SZ.toast(t('saved')); }
     case 'reset': {
       const mode = el.dataset.mode; S.busy = 'reset'; paint();
@@ -514,6 +655,12 @@ async function act(el) {
 }
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-c]'); if (!el) return; e.preventDefault(); act(el); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-c][role=button]')) { e.preventDefault(); act(e.target); } });
+// Radiogroepen (schalen, voelwoorden, ja/deels/nog niet): pijltjes kiezen de volgende/vorige.
+document.addEventListener('keydown', e => {
+  const g = /^Arrow/.test(e.key) && e.target.closest && e.target.closest('[role=radiogroup]'); if (!g) return;
+  const bs = [...g.querySelectorAll('[role=radio]')], i = bs.indexOf(e.target), nx = bs[(i + (/Right|Down/.test(e.key) ? 1 : -1) + bs.length) % bs.length];
+  if (i < 0 || !nx) return; e.preventDefault(); nx.focus(); nx.click();
+});
 document.addEventListener('change', e => {
   const x = e.target; if (!x.dataset || !x.dataset.cstep) return;
   const l = locDay(+x.dataset.n); l.c = l.c || {}; l.c[x.dataset.cstep] = x.checked; saveLoc(); paint();
@@ -544,5 +691,6 @@ if (sid) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && SZ.me) load(true); });
 
 // Als de schil al een van onze schermen toonde vóór dit script laadde: opnieuw tonen.
-if (MINE.includes(curName())) SZ.go(curName());
+// Pas als de schil al ingelogd is: anders stuurt de router een koude deep-link (#rhythm) naar #land.
+if (SZ.me && MINE.includes(curName())) SZ.go(curName());
 })();

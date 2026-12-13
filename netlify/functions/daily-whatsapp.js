@@ -114,6 +114,13 @@ exports.handler = async (event) => {
   try { connectLambda(event); } catch (e) { console.error('connectLambda:', e.message); }
   const hourNL = Number(new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', hour12: false }).format(new Date()));
   if (hourNL !== 12) return { statusCode: 200, body: 'buiten NL-venster' };
+  // Opvolgmails na aankoop (dag 2 en vijf dagen later, lib/followup.js). Eigen
+  // try: een fout hier mag de dagelijkse reading niet tegenhouden, en andersom.
+  try {
+    const db = await loadDB();
+    const f = await require('../../lib/followup').processFollowups(db);
+    if (f.sent || f.changed) await saveDB(db);
+  } catch (e) { console.error('opvolgmails mislukt:', e.message); }
   const { sent } = await runDaily();
   return { statusCode: 200, body: JSON.stringify({ sent }) };
 };

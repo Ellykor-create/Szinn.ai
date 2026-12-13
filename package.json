@@ -21,6 +21,7 @@
     "express-session": "^1.18.0",
     "jsonwebtoken": "^9.0.3",
     "puppeteer-core": "^25.3.0",
+    "qrcode": "^1.5.4",
     "serverless-http": "^4.0.0"
   }
 }

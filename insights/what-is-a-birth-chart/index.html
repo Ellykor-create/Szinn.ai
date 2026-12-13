@@ -36,7 +36,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/article.css">
 <script type="application/ld+json">
 {
@@ -98,6 +98,7 @@
 </script>
 <link rel="stylesheet" href="/assets/motion.css">
 <script src="/assets/motion.js" defer></script>
+<script src="/assets/js/ga.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -105,20 +106,13 @@
   <div class="wrap">
     <a class="brand" href="/"><img class="mark" src="/assets/img/mark.png" alt="SZINN logo"><span><img class="word" src="/assets/img/wordmark-black.png" alt="SZINN.AI"><small>Alignment Blueprint</small></span></a>
     <ul id="menu">
-      <li><a href="/insights" aria-current="page">Insights</a></li>
-      <li><a href="/about">Who we are</a></li>
-      <li class="has"><a href="/products" aria-haspopup="true">Products</a>
-        <div class="dd"><a href="/products/alignment-blueprint">Alignment Blueprint</a><a href="/products/daily-integration">Daily Integration</a><a href="/ai#companion">SZINN Companion</a><a href="/products/community">Community</a></div></li>
-      <li><a href="/gift">Gift</a></li>
-      <li><a href="/events">Events</a></li>
-      <li><a href="#faq">FAQ</a></li>
-      <li class="has"><a href="/ai" aria-haspopup="true">AI</a>
-        <div class="dd"><a href="/ai#companion">What is the SZINN Companion?</a><a href="/ai#how">How SZINN uses AI</a><a href="/ai#privacy">Privacy &amp; your data</a></div></li>
+      <li><a href="/products">Blueprint</a></li><li><a href="/gift">Gift</a></li><li><a href="/about">Who we are</a></li><li class="mo mo-redeem"><a href="/activeer/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem a gift voucher</span></a></li><li class="mo mo-portal"><a href="/app">My portal</a></li><li class="mo mo-cta"><a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a></li>
     </ul>
     <div class="right">
       <div class="lang"><a href="/" class="on" lang="en">EN</a><a href="/nl/inzichten/wat-is-een-geboortekaart" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/szinn-portal/pages/login.html" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
-      <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Get my Blueprint</a>
+      <a class="redeem" href="/activeer/?lang=en" title="Redeem a gift voucher" aria-label="Redeem a gift voucher"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.8 9h18.4v3.5H2.8zM12 9v11.5M12 9c-1.8-3.6-6-4-6-1.6C6 9 10 9 12 9c2 0 6 0 6-1.6 0-2.4-4.2-2-6 1.6"/></svg><span>Redeem gift</span></a>
+      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
+      <a class="btn btn-gold" href="/intake-en">Get my digital Blueprint</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="var m=document.getElementById('menu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
     </div>
   </div>
@@ -133,7 +127,7 @@
 <div class="abody"><div class="wrap"><article><section id="s1" class="num"><div class="n">1</div><div><h2>A map of the sky</h2><p>A birth chart, also called a natal chart, is a map of the sky at the exact time, date and place you were born. It shows where the Sun, Moon, planets and other key points were positioned in the zodiac signs and houses: a cosmic fingerprint, unique to you.</p><p>SZINN calculates your chart with Swiss Ephemeris and the Placidus house system, the same data professional astrologers work with. That is why your birth time matters: it sets your Ascendant, your houses and the exact degree of your Moon.</p></div></section><div class="pull"><blockquote>As above, so below; as within, so without.</blockquote><cite>The Hermetic principle</cite></div><section id="s2" class="num"><div class="n">2</div><div><h2>What you are looking at</h2><p>A birth chart includes the zodiac signs, planets, houses and the connections between them, called aspects. Each element adds a layer of meaning: the planets show different energies, the signs describe how they express, the houses show where they play out in life, and the aspects reveal how these energies interact.</p></div></section><section id="s3" class="num"><div class="n">3</div><div><h2>Why it matters</h2><p>Your birth chart can highlight recurring patterns, natural strengths, areas for growth and deeper motivations. It does not predict a fixed future, but it can help you recognise tendencies, make more conscious choices and align with your potential. It is a tool for self-awareness, not a label.</p></div></section><section id="s4" class="num"><div class="n">4</div><div><h2>Practical guidance</h2><p>A few ways to work with your birth chart:</p><ul class="checks"><li><b>Start with the basics</b> · Learn your Sun, Moon and Rising signs.</li><li><b>Explore the bigger picture</b> · Look at the houses and key planetary aspects.</li><li><b>Notice patterns</b> · See recurring themes in your life.</li><li><b>Use it as a guide</b> · Gain perspective, not a prediction.</li><li><b>Keep an open mind</b> · Your chart evolves as you do.</li></ul></div></section><section id="s5" class="num"><div class="n">5</div><div><h2>Reflection prompts</h2><p>Take a few moments to journal on these questions:</p><ul class="prompts"><li>What stands out most to me in my birth chart?</li><li>How do my strengths show up in daily life?</li><li>What patterns do I notice repeating?</li><li>How can I work with this knowledge to live more in alignment?</li><li>What would be possible if I fully embraced my unique design?</li></ul></div></section></article><aside>
   <div class="toc"><h3>In this article</h3><ol><li><i>1</i><a href="#s1">A map of the sky</a></li><li><i>2</i><a href="#s2">What you are looking at</a></li><li><i>3</i><a href="#s3">Why it matters</a></li><li><i>4</i><a href="#s4">Practical guidance</a></li><li><i>5</i><a href="#s5">Reflection prompts</a></li></ol></div>
   <div class="side-img"><img src="/assets/img/band-sunrise.jpg" alt="" loading="lazy"></div>
-  <div class="cta"><img class="mark" src="/assets/img/mark.png" alt=""><p class="kicker">Go deeper</p><h3>Your SZINN Alignment Blueprint</h3><p>Get your personalised Blueprint to understand your unique patterns, purpose and potential.</p><a class="btn btn-gold2" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Create Your Blueprint</a>
+  <div class="cta"><img class="mark" src="/assets/img/mark.png" alt=""><p class="kicker">Go deeper</p><h3>Your SZINN Alignment Blueprint</h3><p>Get your personalised Blueprint to understand your unique patterns, purpose and potential.</p><a class="btn btn-gold2" href="/intake-en">Create Your Blueprint</a>
     <ul><li><img src="/assets/icons/ready.png" alt="">Personalised insights</li><li><img src="/assets/icons/sense.png" alt="">Practical guidance</li><li><img src="/assets/icons/alignment.png" alt="">A more aligned you</li></ul></div>
 </aside></div></div>
 <section class="related"><div class="wrap"><h2>Keep reading</h2><div class="rel-grid"><a class="rel" href="/insights/why-do-i-keep-repeating-the-same-patterns"><img src="/assets/img/insight-patterns.jpg" alt="" loading="lazy"><div><b>Why do I keep repeating the same patterns?</b><span>Patterns · 5 min read</span></div></a><a class="rel" href="/insights/what-is-tikkun"><img src="/assets/img/insight-tikkun.jpg" alt="" loading="lazy"><div><b>What is Tikkun?</b><span>Tikkun · 6 min read</span></div></a><a class="rel" href="/insights/what-does-it-mean-to-live-in-alignment"><img src="/assets/img/insight-alignment.jpg" alt="" loading="lazy"><div><b>What does it mean to live in alignment?</b><span>Life · 5 min read</span></div></a></div></div></section>
@@ -143,19 +137,19 @@
     <div class="cols">
       <div class="brandcol"><img src="/assets/img/mark.png" alt="SZINN"><em>Remember who you are.</em>
         <div class="soc"><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a><a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="#fff"/></svg></a></div></div>
-      <div><h4>Products</h4><ul><li><a href="/products">All products</a></li><li><a href="/products/alignment-blueprint">Alignment Blueprint</a></li><li><a href="/products/daily-integration">Daily Integration</a></li><li><a href="/ai#companion">SZINN Companion</a></li><li><a href="/products/community">Community</a></li></ul></div>
-      <div><h4>Discover</h4><ul><li><a href="/insights">Insights</a></li><li><a href="/reviews">Experiences</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-      <div><h4>SZINN</h4><ul><li><a href="/guides-en/">Guides &amp; Centers</a></li><li><a href="/about">Who we are</a></li><li><a href="/about#method">Our method</a></li><li><a href="mailto:info@szinn.ai">Contact</a></li><li><a href="/gift">Gift a Blueprint</a></li></ul></div>
-      <div><h4>AI</h4><ul><li><a href="/ai#how">How SZINN uses AI</a></li><li><a href="/ai#privacy">Privacy &amp; data</a></li><li><a href="https://szinn.ai/portaal/inloggen">My portal</a></li></ul></div>
+      <div><h4>Products</h4><ul><li><a href="/products">All products</a></li><li><a href="/products/alignment-blueprint">Alignment Blueprint</a></li><li><a href="/products#challenge">30-Day Challenge</a></li><li><a href="/ai#companion">SZINN Companion</a></li></ul></div>
+      <div><h4>Discover</h4><ul><li><a href="/insights">Insights</a></li><li><a href="/reviews">Experiences</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/events">Events</a></li></ul></div>
+      <div><h4>SZINN</h4><ul><li><a href="/guides-en/">Guides &amp; Centers</a></li><li><a href="/about">Who we are</a></li><li><a href="/about#method">Our method</a></li><li><a href="mailto:info@szinn.ai">Contact</a></li><li><a href="/gift">Gift a Blueprint</a></li><li><a href="/activeer/?lang=en">Redeem a gift voucher</a></li></ul></div>
+      <div><h4>AI</h4><ul><li><a href="/ai#how">How SZINN uses AI</a></li><li><a href="/ai#privacy">Privacy &amp; data</a></li><li><a href="/app">My portal</a></li></ul></div>
     </div>
-    <div class="bottom"><span><a href="https://szinn.ai/privacy-en">Privacy</a><a href="https://szinn.ai/terms">Terms</a><a href="https://szinn.ai/privacy-en#cookies">Cookies</a></span><span>© 2026 SZINN.AI · Elly Elizabeth Korving · Alterego BV</span></div>
+    <div class="bottom"><span><a href="/privacy-en">Privacy</a><a href="/terms">Terms</a><a href="/privacy-en#cookies">Cookies</a></span><span>© 2026 SZINN.AI · Elly Elizabeth Korving · Alterego BV</span></div>
   </div>
 </footer>
 <script>
 /* Portal link: shows Dashboard when the visitor is already signed in (SZINN portal, by Danillo). */
 fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
   if(r.ok){var e=document.getElementById('nav-portal-link');
-    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/szinn-portal/pages/dashboard.html';}}
+    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/app';}}
 }).catch(function(){});
 </script>
 <script>
@@ -165,5 +159,6 @@ b.style.width=(m>0?Math.min(100,(h.scrollTop||document.body.scrollTop)/m*100):0)
 addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();})();
 </script>
 <script>try{localStorage.setItem("szinn_lang",document.documentElement.lang.slice(0,2))}catch(e){}</script><!-- taal onthouden voor terugkeer van Stripe (zie intake/index.html) -->
+<script src="/assets/js/smooth.js" defer></script>
 </body>
 </html>
