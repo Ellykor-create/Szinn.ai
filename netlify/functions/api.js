@@ -1101,6 +1101,9 @@ async function intakeAccess(req, db, { sessionId, code } = {}) {
     // card = cadeaubon uit de winkel: de ontvanger vult zelf alleen stap 1 in.
     if (g && !g.redeemed_at) return { ok: true, code: g.code, fresh: true, gift: g.status === 'awaiting_intake' ? { sendDate: g.send_date, lang: g.lang, format: g.format || 'digital' }
       : g.status === 'card' ? { card: true, sendDate: null, lang: null, format: 'digital' } : null };
+    // Een meegegeven code die niet (meer) geldig is, geeft nooit toegang: ook niet via een
+    // eerder cookie of concept. (Was: na één geldige code werd in die browser elke code geaccepteerd.)
+    return { ok: false };
   }
   // Boekbetaling ook vóór admin/concept: anders verliest een ingelogde koper de boekmodus.
   const paid = await paidSession(db, sessionId);

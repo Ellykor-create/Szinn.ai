@@ -578,7 +578,7 @@ async function makeCardBatch(ev) {
     body: JSON.stringify({ batch: document.getElementById('card-batch').value, count: document.getElementById('card-count').value }) });
   const d = await r.json().catch(() => ({}));
   btn.disabled = false;
-  msg.textContent = r.ok ? `${d.count} codes aangemaakt.` : (d.error || 'Aanmaken is niet gelukt.');
+  msg.textContent = r.ok ? `${d.count} codes aangemaakt. De partij verschijnt binnen een minuut in de lijst; klik dan op ↻ Vernieuwen.` : (d.error || 'Aanmaken is niet gelukt.');
   if (r.ok) { document.getElementById('card-batch').value = ''; loadCards(); }
 }
 
