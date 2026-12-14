@@ -266,7 +266,7 @@ const TX={
  "patterns_s":["light and shadow","licht en schaduw"],
  "insights_s":["talents, challenges and potential","talenten, uitdagingen en potentieel"],
  "explore":["Explore your personal Blueprint","Verken jouw persoonlijke Blueprint"],
- "open_pdf":["Open my full Blueprint (PDF)","Open mijn volledige Blueprint (PDF)"],
+ "open_pdf":["Open my Blueprint","Open mijn Blueprint"],
  "rh_t":["My Rhythm","Mijn Ritme"],
  "rh_sub":["My 30-day plan for more alignment","Mijn 30-dagenplan voor meer alignment"],
  "overview":["Overview","Overzicht"],
@@ -437,7 +437,7 @@ Object.assign(TX, {
   bk_price: ['€49.90', '€ 49,90'],
   journey_t: ['Recognition Journey', 'Herkenning Journey'],
   journey_s: ['Your Blueprint step by step', 'Je Blueprint stap voor stap'],
-  pdf_dl: ['Download as PDF', 'Download als PDF'],
+  pdf_dl: ['Read or download', 'Lezen of downloaden'],
   pdf_dl_s: ['To read, print or keep', 'Om te lezen, printen of bewaren'],
   ed_digitaal: ['A4 · Digital', 'A4 · Digitaal'],
   ed_digitaal_s: ['To read on screen', 'Om op scherm te lezen'],
@@ -879,7 +879,7 @@ S.bp = {
     }
     const tq = d && !d.birthTime ? `<div class="card tqcard"><div class="lbl">${t('tq_card_l')}</div><p>${t('tq_card_u')}</p></div>` : '';
     // v7: één kaart per editie die de order heeft; oudere orders houden de ene PDF-kaart.
-    const pdfCard = (q, b, sm) => `<a class="mcard" href="/api/orders/${encodeURIComponent(tok)}/pdf?lang=${SZ.lang}${q}"><span class="mi" style="background-image:url(${SZ.img('bookcover')})"><span>[[download]]</span></span><span><b>${b}</b><small>${sm}</small></span></a>`;
+    const pdfCard = (q, b, sm) => `<a class="mcard" href="/portaal/blueprint?t=${encodeURIComponent(tok)}${lq}${q}"><span class="mi" style="background-image:url(${SZ.img('bookcover')})"><span>[[download]]</span></span><span><b>${b}</b><small>${sm}</small></span></a>`;
     const eds = (d && d.editions) || [];
     const pdf = !(d && d.pdfAvailable && tok) ? ''
       : eds.length > 1 ? eds.map(e => pdfCard('&soort=' + e, t('ed_' + e), t('ed_' + e + '_s'))).join('')

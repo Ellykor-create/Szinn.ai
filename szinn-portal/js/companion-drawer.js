@@ -36,12 +36,12 @@
       send: 'Stuur',
       close: 'Sluiten',
       hint: 'Je gesprekken blijven altijd van jou.',
-      trialNote: 'Proefperiode — nog {n} van {limit} gratis Companion-vragen. Daarna hoort de Companion bij het abonnement (€3,69/mnd).',
-      trialNoteDone: 'Proefperiode — je {limit} gratis Companion-vragen zijn op. Neem het abonnement (€3,69/mnd) om verder te praten.',
+      trialNote: 'Nog {n} van {limit} gratis vragen.',
+      trialNoteDone: 'Je {limit} gratis vragen zijn op. Koop 5 extra vragen om verder te praten, of neem het abonnement (€3,69/mnd) voor 10 vragen per maand.',
       paidNote: 'Nog {n} van {limit} vragen deze maand',
       paidExtra: ' (+ {extra} extra)',
       topupNote: 'Je Companion-vragen voor deze maand zijn op. Koop 5 extra vragen of wacht tot volgende maand.',
-      topupBtn: '5 extra vragen — €3,69',
+      topupBtn: '5 extra vragen voor €3,69',
     },
     en: {
       launch: 'Companion',
@@ -58,12 +58,12 @@
       send: 'Send',
       close: 'Close',
       hint: 'Your conversations always remain yours.',
-      trialNote: 'Trial — {n} of {limit} free Companion questions left. After that the Companion is part of the subscription (€3.69/month).',
-      trialNoteDone: 'Trial — your {limit} free Companion questions are used up. Subscribe (€3.69/month) to keep talking.',
+      trialNote: '{n} of {limit} free questions left.',
+      trialNoteDone: 'Your {limit} free questions are used up. Buy 5 extra questions to keep talking, or subscribe (€3.69/month) for 10 questions a month.',
       paidNote: '{n} of {limit} questions left this month',
       paidExtra: ' (+ {extra} extra)',
       topupNote: 'Your Companion questions for this month are used up. Buy 5 extra questions or wait until next month.',
-      topupBtn: '5 extra questions — €3.69',
+      topupBtn: '5 extra questions for €3.69',
     },
   }[lang];
 
@@ -92,7 +92,8 @@
   '.szc-body{flex:1;overflow-y:auto;padding:18px 22px}' +
   '.szc-trialnote{margin:10px 0 4px;padding:9px 13px;border:1px solid rgba(166,124,58,.28);border-radius:12px;' +
     'background:rgba(201,169,110,.12);font-size:11.5px;line-height:1.5;color:#7a6533}' +
-  '.szc-topup{display:block;margin-top:8px;padding:7px 14px;border:none;border-radius:999px;cursor:pointer;' +
+  '.szc-trialnote.szc-paywall{padding:14px 15px;font-size:13px;color:#4a3d24;background:#FBF3E2}' +
+  '.szc-topup{display:block;width:100%;margin-top:10px;padding:11px 16px;border:none;border-radius:999px;cursor:pointer;' +
     'background:linear-gradient(135deg,#C9A96E,#A67C3A);color:#FFFDF8;font-family:"Jost",sans-serif;font-size:12px;letter-spacing:.03em}' +
   '.szc-bubble{background:#F6F0E6;border:1px solid rgba(166,124,58,.16);border-radius:16px 16px 16px 4px;' +
     'padding:14px 16px;font-size:13.5px;line-height:1.7;color:#3a332a;max-width:92%}' +
@@ -240,7 +241,9 @@
     var trialActive = false, trialLimit = null, paidActive = false, topupOffered = false, extraLeft = 0;
     var buyTopup = function (btn, el) {
       btn.disabled = true;
-      fetch('/api/companion/topup/checkout', { method: 'POST', credentials: 'same-origin' })
+      fetch('/api/companion/topup/checkout', { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ back: window.SZINN_TOPUP_BACK || '' }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j.url) { window.location.href = j.url; return; }
@@ -253,16 +256,19 @@
       if (!el) return;
       if (left == null || !(trialActive || paidActive)) { el.style.display = 'none'; return; }
       el.textContent = '';
+      el.classList.remove('szc-paywall');
       var txt = document.createElement('span');
       el.appendChild(txt);
-      if (trialActive) {
-        txt.textContent = (left > 0 ? T.trialNote : T.trialNoteDone).replace('{n}', left).replace('{limit}', trialLimit);
-      } else if (left > 0) {
+      if (trialActive && left > 0) {
+        txt.textContent = T.trialNote.replace('{n}', left).replace('{limit}', trialLimit);
+      } else if (!trialActive && left > 0) {
         extraLeft = Math.min(extraLeft, left); // extra gaat pas op na de maandvragen
         txt.textContent = T.paidNote.replace('{n}', left - extraLeft).replace('{limit}', trialLimit) +
           (extraLeft ? T.paidExtra.replace('{extra}', extraLeft) : '');
       } else {
-        txt.textContent = T.topupNote;
+        // Paywall: proef- of maandvragen op → 5 extra vragen bijkopen.
+        txt.textContent = trialActive ? T.trialNoteDone.replace('{limit}', trialLimit) : T.topupNote;
+        el.classList.add('szc-paywall');
         if (topupOffered) {
           var btn = document.createElement('button');
           btn.type = 'button'; btn.className = 'szc-topup'; btn.textContent = T.topupBtn;
@@ -306,7 +312,7 @@
           // Teller bijwerken na een gelukte beurt (server telt af).
           if (typeof j.companionLeft === 'number') renderTrialNote(j.companionLeft);
           // Maandlimiet op (429 met topup): naast de foutbubbel ook de koopknop tonen.
-          if (j.topup) { paidActive = topupOffered = true; trialActive = false; renderTrialNote(0); }
+          if (j.topup) { topupOffered = true; if (!trialActive) paidActive = true; renderTrialNote(0); }
         })
         .catch(function () { typeInto(ph, T.errMsg); });
     };

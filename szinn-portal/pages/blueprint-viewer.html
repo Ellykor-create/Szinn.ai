@@ -2,368 +2,617 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SZINN — Alignment Blueprint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E9E3D8">
+  <title>SZINN · Alignment Blueprint</title>
   <link rel="stylesheet" href="/szinn-portal/css/variables.css">
-  <link rel="stylesheet" href="/szinn-portal/css/global.css">
-  <link rel="stylesheet" href="/szinn-portal/css/nav.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500&display=swap">
+  <link rel="modulepreload" href="/szinn-portal/vendor/pdfjs/pdf.min.mjs">
   <style>
-    .viewer-page {
-      padding: 3vh 0 6vh;
+    /* Boeklezer (dec 2026): de Blueprint als boek. Desktop een spread van twee
+       pagina's, mobiel één pagina; zoomen met knoppen, pinch, ctrl+scroll of dubbeltik.
+       De Companion dockt rechts en de lezer past zich aan de overgebleven ruimte aan. */
+    :root { --desk: #E9E3D8; --bar-h: 60px; --soft: #66573F; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Jost', system-ui, sans-serif; color: var(--ink); background: var(--desk);
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: margin-right .32s cubic-bezier(.22, .61, .36, 1);
+      -webkit-font-smoothing: antialiased;
     }
+    ::selection { background: rgba(201, 169, 110, .35); }
+    button { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 
-    .viewer-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 3vh;
-      padding-bottom: 2vh;
-      border-bottom: 1px solid var(--border);
+    /* Balk */
+    .rd-bar {
+      height: var(--bar-h); flex: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 12px; padding: 0 16px; padding-top: env(safe-area-inset-top);
+      background: rgba(250, 248, 244, .92); border-bottom: 1px solid var(--border);
+      position: relative; z-index: 2;
     }
+    .rd-left, .rd-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rd-right { justify-content: flex-end; }
+    .rd-back { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px 0 6px; border-radius: 8px; font-size: 14px; color: var(--soft); flex: 0 0 auto; }
+    .rd-back:hover { color: var(--ink); background: rgba(166, 124, 58, .08); }
+    .rd-title { min-width: 0; line-height: 1.15; border-left: 1px solid var(--border); padding-left: 12px; }
+    .rd-title b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rd-title small { display: block; font-size: 12px; color: var(--soft); }
 
-    .viewer-back {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.06em;
+    .rd-btn {
+      height: 40px; min-width: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; color: var(--ink);
+      transition: background-color .15s ease, border-color .15s ease;
     }
-    .viewer-back:hover { color: var(--gold); }
+    .rd-btn:hover { background: rgba(166, 124, 58, .1); }
+    .rd-btn:active { transform: translateY(1px); }
+    .rd-btn:disabled { opacity: .4; cursor: default; background: none; transform: none; }
+    .rd-btn:focus-visible, .rd-nav:focus-visible, .rd-back:focus-visible, .rd-scrub:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .rd-zoom { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: #fff; height: 40px; }
+    .rd-zoom .rd-btn { height: 38px; border-radius: 7px; }
+    .rd-zoom .rd-pct { min-width: 72px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--soft); }
+    .rd-companion { background: var(--gold-light); border-color: var(--gold-light); font-weight: 500; padding: 0 14px; }
+    .rd-companion:hover { background: #D4B77F; }
+    .rd-pages { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    .viewer-info {
-      text-align: center;
+    /* Bureau + boek */
+    .rd-stage {
+      flex: 1 1 auto; position: relative; overflow: hidden; display: flex; touch-action: none;
+      background: radial-gradient(120% 90% at 50% 40%, #F1ECE3 0%, var(--desk) 70%);
+      -webkit-user-select: none; user-select: none;
     }
-    .viewer-info h2 {
-      font-size: 18px;
-      font-weight: 400;
+    .rd-stage.zoomed { overflow: auto; cursor: grab; }
+    .rd-stage.dragging { cursor: grabbing; }
+    .rd-book {
+      margin: auto; display: flex; position: relative; transform-origin: center center; perspective: 2600px;
+      transition: translate .85s cubic-bezier(.45, .05, .25, 1), scale 1s cubic-bezier(.22, .61, .36, 1), opacity .9s ease;
     }
-    .viewer-info .eyebrow { margin-bottom: 4px; }
+    .rd-page { position: relative; background: #fff; overflow: hidden; box-shadow: 0 2px 6px rgba(60, 45, 20, .10), 0 18px 48px -12px rgba(60, 45, 20, .28); }
+    .rd-page.blank { background: none; box-shadow: none; }
+    /* Gesloten boek: de omslag krijgt dikte, als een stapel pagina's eronder. */
+    .rd-book.closed .rd-page:not(.blank) { box-shadow: 1px 1px 0 #f4f1ec, 2px 2px 0 #e4ded3, 3px 3px 0 #f4f1ec, 4px 4px 0 #e4ded3, 5px 5px 0 #f4f1ec, 6px 6px 0 #ddd5c8, 0 26px 60px -14px rgba(60, 45, 20, .38); }
+    /* Het omslaande blad */
+    .rd-leaf { position: absolute; top: 0; height: 100%; z-index: 2; transform-style: preserve-3d; pointer-events: none; }
+    .rd-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; }
+    .rd-face.back { transform: rotateY(180deg); }
+    .rd-face .rd-page { box-shadow: none; }
+    .rd-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+    .rd-face.front .rd-shade { background: linear-gradient(90deg, rgba(60,45,20,.28), rgba(60,45,20,0) 70%); }
+    .rd-face.back .rd-shade { background: linear-gradient(270deg, rgba(60,45,20,.28), rgba(60,45,20,0) 70%); }
 
-    .viewer-actions {
-      display: flex;
-      gap: 10px;
+    /* Eerste keer openen */
+    .rd-book.ceremony { scale: .72; }
+    .rd-book.ceremony, .rd-book.opening { transform-origin: center top; }
+    .rd-book.arrive { opacity: 0; translate: 0 18px; }
+    .rd-intro { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 20px 12px; transition: opacity .4s ease; }
+    .rd-intro.out { opacity: 0; pointer-events: none; }
+    .rd-intro h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; margin: 0; text-wrap: balance; }
+    .rd-intro p { margin: 0; color: var(--soft); font-size: 15px; }
+    .rd-open { margin-top: 8px; height: 48px; padding: 0 28px; border: 0; border-radius: 8px; background: var(--ink); color: #FAF8F4; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color .2s ease, transform .1s ease; }
+    .rd-open:hover { background: #3a3122; }
+    .rd-open:active { transform: translateY(1px); }
+    .rd-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .rd-intro > * { animation: rdUp .8s cubic-bezier(.22, .61, .36, 1) both; }
+    .rd-intro > :nth-child(2) { animation-delay: .5s; } .rd-intro > :nth-child(3) { animation-delay: .65s; } .rd-intro > :nth-child(1) { animation-delay: .35s; }
+    @keyframes rdUp { from { opacity: 0; transform: translateY(10px); } }
+    .rd-hint { position: absolute; top: calc(var(--bar-h) + 10px); right: 16px; z-index: 4; max-width: 260px; background: var(--ink); color: #FAF8F4; font-size: 14px; line-height: 1.45; padding: 12px 14px; border-radius: 8px; box-shadow: var(--shadow-md); transition: opacity .4s ease, translate .4s ease; }
+    .rd-hint.out { opacity: 0; translate: 0 -6px; pointer-events: none; }
+    .rd-page canvas { display: block; width: 100%; height: 100%; }
+    .rd-page.l { border-radius: 3px 0 0 3px; }
+    .rd-page.r { border-radius: 0 3px 3px 0; }
+    .rd-page.solo { border-radius: 3px; }
+    /* Rug: zachte schaduw in de vouw, zoals een opengeslagen boek. */
+    .rd-page.l::after, .rd-page.r::after { content: ''; position: absolute; top: 0; bottom: 0; width: 7%; pointer-events: none; }
+    .rd-page.l::after { right: 0; background: linear-gradient(90deg, rgba(60,45,20,0), rgba(60,45,20,.10) 85%, rgba(60,45,20,.16)); }
+    .rd-page.r::after { left: 0; background: linear-gradient(270deg, rgba(60,45,20,0), rgba(60,45,20,.07) 85%, rgba(60,45,20,.12)); }
+
+    .rd-nav {
+      position: absolute; top: 50%; z-index: 1; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, .92); box-shadow: 0 4px 16px rgba(60, 45, 20, .12);
+      display: grid; place-items: center; cursor: pointer; color: var(--ink); transition: opacity .2s ease, background-color .15s ease;
     }
+    .rd-nav:hover { background: #fff; }
+    .rd-nav:disabled { opacity: 0; pointer-events: none; }
+    .rd-nav.prev { left: 18px; } .rd-nav.next { right: 18px; }
+    .rd-nav svg.i { width: 20px; height: 20px; }
 
-    /* Blueprint iframe container — de blueprint scrollt binnen dit kader,
-       zodat de eigen (sticky) navigatie van de blueprint blijft meelopen. */
-    .blueprint-frame-wrapper {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-      height: calc(100vh - 190px);
-      min-height: 480px;
-      position: relative;
+    /* Onderbalk: pagina springen */
+    .rd-foot {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(250, 248, 244, .92); border-top: 1px solid var(--border);
     }
+    .rd-scrub { flex: 1; accent-color: var(--gold); height: 24px; cursor: pointer; }
 
-    .blueprint-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+    /* Laden / fout */
+    .rd-msg { margin: auto; text-align: center; color: var(--soft); max-width: 360px; padding: 24px; }
+    .rd-ghost { width: 200px; aspect-ratio: 1 / 1.414; margin: 0 auto 22px; background: #fff; border-radius: 3px; position: relative; overflow: hidden;
+      box-shadow: 0 2px 6px rgba(60, 45, 20, .08), 0 18px 48px -12px rgba(60, 45, 20, .2); }
+    .rd-ghost i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--gold-light); transition: width .3s ease; }
+    .rd-msg h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 26px; color: var(--ink); margin: 0 0 8px; }
+    .rd-msg p { margin: 0 0 18px; font-size: 15px; line-height: 1.55; }
+    .rd-msg .rd-btn { border-color: var(--border); background: #fff; display: inline-flex; padding: 0 16px; }
+    .rd-err { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 3; background: #fff; color: #9b3b24; border: 1px solid rgba(155, 59, 36, .25);
+      border-radius: 8px; padding: 10px 16px; font-size: 14px; box-shadow: var(--shadow-md); display: none; margin: 0; }
+    .rd-err.show { display: block; }
+    [hidden] { display: none !important; }
+
+    /* Oudere HTML-blueprints: iframe zoals voorheen */
+    .rd-frame { flex: 1; width: 100%; border: 0; background: #fff; display: none; }
+
+    /* De Companion opent via de balk; de zwevende knop is hier dubbel. */
+    .szc-launch { display: none !important; }
+    @media (min-width: 821px) { html.szc-docked-open body { margin-right: 390px; } }
+
+    @media (max-width: 760px) {
+      :root { --bar-h: 56px; }
+      .rd-bar { grid-template-columns: minmax(0, 1fr) auto; padding: 0 8px; gap: 6px; }
+      .rd-center, .rd-zoom, .rd-dl span, .rd-back span, .rd-title small { display: none !important; }
+      .rd-back { padding: 0 8px; }
+      .rd-title { border-left: 0; padding-left: 0; }
+      .rd-title b { font-size: 17px; }
+      .rd-companion { padding: 0 12px; }
+      .rd-hint { right: 8px; }
+      .rd-nav { display: none; }
+      .rd-foot { padding-left: 12px; padding-right: 12px; gap: 10px; }
     }
-
-    /* Loading state */
-    .viewer-loading {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 80px 20px;
-      text-align: center;
-      color: var(--muted);
-      gap: 16px;
-    }
-
-    .viewer-loading .spinner-lg {
-      width: 32px;
-      height: 32px;
-      border: 2px solid var(--border);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Error state */
-    .viewer-error {
-      display: none;
-      text-align: center;
-      padding: 60px 20px;
-    }
-    .viewer-error.visible { display: block; }
-    .viewer-error h3 { margin-bottom: 8px; }
-    .viewer-error p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-
-    /* PDF download button icon */
-    .icon-download::before { content: '↓'; margin-right: 4px; }
-    .icon-print::before { content: '⎙'; margin-right: 4px; }
-
-    /* Inline PDF-foutmelding (geen browser-alert). */
-    .pdf-err { display: none; color: #b4462e; font-size: 13px; text-align: center; margin: 0 0 12px; }
-    .pdf-err.show { display: block; }
-
-    @media (max-width: 600px) {
-      .viewer-toolbar { flex-direction: column; text-align: center; }
-      .viewer-actions { justify-content: center; }
-    }
-
-    /* Companion in docked-modus: de hele pagina schuift soepel naar links,
-       zodat de Companion-drawer (390px, rechts vast) er precies naast past.
-       Zo staat de blueprint links en het gesprek erover rechts. */
-    body { transition: margin-right .32s cubic-bezier(.22, .61, .36, 1); }
-    @media (min-width: 821px) {
-      html.szc-docked-open body { margin-right: 390px; }
-    }
+    @media (min-width: 761px) { .rd-foot .rd-fnav { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .rd-book, body, .rd-intro, .rd-hint { transition: none; } .rd-intro > * { animation: none; } }
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
 </head>
 <body>
-  <div id="szinn-nav"></div>
-
-  <main class="container">
-    <div class="viewer-page fade-up">
-      <div class="viewer-toolbar">
-        <a href="/app#bp" class="viewer-back" id="vBack">← Terug naar dashboard</a>
-
-        <div class="viewer-info" id="viewer-info">
-          <span class="eyebrow">Alignment Blueprint</span>
-          <h2 id="viewer-name">Laden…</h2>
-        </div>
-
-        <div class="viewer-actions">
-          <button class="btn" id="lang-toggle" style="display:none" onclick="toggleLang()" title="Switch language">EN</button>
-          <button class="btn" id="printBtn" onclick="printBlueprint()" title="Printen">
-            <span class="icon-print"></span>Print
-          </button>
-          <button class="btn btn-primary" id="pdfBtn" onclick="downloadPDF()" title="Download PDF">
-            <span class="icon-download"></span>PDF
-          </button>
-        </div>
-      </div>
-
-      <p class="pdf-err" id="pdfErr"></p>
-
-      <div class="blueprint-frame-wrapper" id="frame-wrapper">
-        <div class="viewer-loading" id="viewer-loading">
-          <div class="spinner-lg"></div>
-          <p id="vLoading">Blueprint laden…</p>
-        </div>
-
-        <iframe class="blueprint-frame"
-                id="blueprint-frame"
-                style="display: none;"
-                sandbox="allow-same-origin allow-scripts allow-modals allow-popups allow-downloads"
-                title="Alignment Blueprint">
-        </iframe>
-      </div>
-
-      <div class="viewer-error" id="viewer-error">
-        <h3 id="vErrH">Blueprint niet gevonden</h3>
-        <p id="vErrP">Deze Blueprint is nog niet beschikbaar of het adres is onjuist.</p>
-        <a href="/app#bp" class="btn btn-primary" id="vErrBtn">Terug naar dashboard</a>
-      </div>
+  <header class="rd-bar">
+    <div class="rd-left">
+      <a href="/app#bp" class="rd-back" id="vBack" aria-label="Dashboard">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="vBackTx">Dashboard</span>
+      </a>
+      <div class="rd-title"><b id="viewer-name">Alignment Blueprint</b><small>Alignment Blueprint</small></div>
     </div>
-  </main>
+    <div class="rd-center">
+      <span class="rd-pages" id="pageLbl" aria-live="polite"></span>
+    </div>
+    <div class="rd-right">
+      <div class="rd-zoom" id="zoomGrp" hidden>
+        <button class="rd-btn" id="zOut" type="button" aria-label="Uitzoomen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <button class="rd-btn rd-pct" id="zFit" type="button">Passend</button>
+        <button class="rd-btn" id="zIn" type="button" aria-label="Inzoomen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+      <button class="rd-btn" id="lang-toggle" type="button" hidden>EN</button>
+      <button class="rd-btn" id="printBtn" type="button" hidden>Print</button>
+      <button class="rd-btn rd-dl" id="pdfBtn" type="button" aria-label="Download PDF" hidden>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>PDF</span>
+      </button>
+      <button class="rd-btn rd-companion" id="askBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8 0 1 0 5 18z"/></svg><span id="askTx">Vraag</span>
+      </button>
+    </div>
+  </header>
 
-  <div id="szinn-footer"></div>
+  <main class="rd-stage" id="stage" aria-label="Blueprint">
+    <div class="rd-msg" id="loading" role="status">
+      <div class="rd-ghost"><i id="prog"></i></div>
+      <p id="vLoading">Je Blueprint wordt geopend…</p>
+    </div>
+    <div class="rd-msg" id="viewer-error" hidden>
+      <h2 id="vErrH">Blueprint niet gevonden</h2>
+      <p id="vErrP">Deze Blueprint is nog niet beschikbaar of het adres is onjuist.</p>
+      <a href="/app#bp" class="rd-btn" id="vErrBtn">Terug naar dashboard</a>
+    </div>
+    <div class="rd-book" id="book" hidden></div>
+    <div class="rd-intro" id="intro" hidden>
+      <h1 id="introH"></h1>
+      <p id="introP"></p>
+      <button class="rd-open" id="openBtn" type="button"></button>
+    </div>
+    <button class="rd-nav prev" id="prev" type="button" aria-label="Vorige" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="rd-nav next" id="next" type="button" aria-label="Volgende" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </main>
+  <iframe class="rd-frame" id="blueprint-frame" title="Alignment Blueprint"
+          sandbox="allow-same-origin allow-scripts allow-modals allow-popups allow-downloads"></iframe>
+
+  <footer class="rd-foot" id="foot" hidden>
+    <button class="rd-btn rd-fnav" id="prevM" type="button" aria-label="Vorige"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input class="rd-scrub" id="scrub" type="range" min="1" value="1" aria-label="Ga naar pagina">
+    <span class="rd-pages" id="pageLblM"></span>
+    <button class="rd-btn rd-fnav" id="nextM" type="button" aria-label="Volgende"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </footer>
+  <p class="rd-err" id="pdfErr" role="alert"></p>
+  <p class="rd-hint out" id="hint" role="status"></p>
 
   <script src="/szinn-portal/js/auth.js"></script>
   <script src="/szinn-portal/js/api.js"></script>
-  <script src="/szinn-portal/js/nav.js"></script>
-  <!-- Op de blueprint-pagina dockt de Companion naast de blueprint i.p.v. als overlay. -->
   <script>window.SZINN_COMPANION_DOCK = true;</script>
-  <!-- Taalkeuze vóór de companion-drawer (zelfde volgorde als dashboard.html):
-       de drawer leest de taal één keer bij het laden, dus daarna zetten is te laat. -->
   <script>window.SZINN_LANG = (localStorage.getItem('szinn_lang') === 'en') ? 'en' : 'nl';</script>
   <script src="/szinn-portal/js/companion-drawer.js"></script>
   <script>
-    const params = new URLSearchParams(window.location.search);
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
     // Onraadbaar view-token (?t=…). ?id= wordt nog geaccepteerd voor oude links.
     const orderId = params.get('t') || params.get('id');
-
-    // Taal van de portal-interface (zelfde sleutel als dashboard.html/login.html).
-    const LANG = (localStorage.getItem('szinn_lang') === 'en') ? 'en' : 'nl';
+    const LANG = window.SZINN_LANG;
     document.documentElement.lang = LANG;
 
     const T = LANG === 'en' ? {
-      back: '← Back to dashboard',
-      loadingName: 'Loading…',
-      loading: 'Loading blueprint…',
-      print: 'Print',
-      printTitle: 'Print',
-      pdfMaking: 'Creating PDF…',
-      errH: 'Blueprint not found',
-      errP: 'This Blueprint is not available yet, or the address is incorrect.',
-      errBtn: 'Back to dashboard',
-      pdfFail: 'The PDF could not be created.',
-      pdfSlow: 'The PDF is taking longer than usual. Try again in a minute.',
+      back: 'Dashboard', loading: 'Opening your Blueprint…', ask: 'Ask', fit: 'Fit',
+      zin: 'Zoom in', zout: 'Zoom out', prev: 'Previous', next: 'Next', jump: 'Go to page',
+      page: (a, b, n) => b ? `Pages ${a}-${b} of ${n}` : `Page ${a} of ${n}`, pageS: (a, n) => `${a} / ${n}`,
+      pdfMaking: 'Saving…', errH: 'Blueprint not found', errP: 'This Blueprint is not available yet, or the address is incorrect.',
+      errBtn: 'Back to dashboard', loadFail: 'Your Blueprint could not be opened. Reload the page to try again.',
+      pdfFail: 'The PDF could not be created.', pdfSlow: 'The PDF is taking longer than usual. Try again in a minute.',
+      introH: nm => nm ? `${nm}, your Blueprint is ready for you` : 'Your Blueprint is ready for you', introP: 'Take your time. This is about you.', open: 'Open my Blueprint',
+      hint: 'Questions while you read? Tap Ask: your Companion reads along with you.',
     } : {
-      back: '← Terug naar dashboard',
-      loadingName: 'Laden…',
-      loading: 'Blueprint laden…',
-      print: 'Print',
-      printTitle: 'Printen',
-      pdfMaking: 'PDF maken…',
-      errH: 'Blueprint niet gevonden',
-      errP: 'Deze Blueprint is nog niet beschikbaar of het adres is onjuist.',
-      errBtn: 'Terug naar dashboard',
-      pdfFail: 'De PDF kon niet worden gemaakt.',
-      pdfSlow: 'De PDF duurt langer dan normaal. Probeer het over een minuut nog eens.',
+      back: 'Dashboard', loading: 'Je Blueprint wordt geopend…', ask: 'Vraag', fit: 'Passend',
+      zin: 'Inzoomen', zout: 'Uitzoomen', prev: 'Vorige', next: 'Volgende', jump: 'Ga naar pagina',
+      page: (a, b, n) => b ? `Pagina ${a}-${b} van ${n}` : `Pagina ${a} van ${n}`, pageS: (a, n) => `${a} / ${n}`,
+      pdfMaking: 'Opslaan…', errH: 'Blueprint niet gevonden', errP: 'Deze Blueprint is nog niet beschikbaar of het adres is onjuist.',
+      errBtn: 'Terug naar dashboard', loadFail: 'Je Blueprint kon niet worden geopend. Herlaad de pagina om het opnieuw te proberen.',
+      pdfFail: 'De PDF kon niet worden gemaakt.', pdfSlow: 'De PDF duurt langer dan normaal. Probeer het over een minuut nog eens.',
+      introH: nm => nm ? `${nm}, je Blueprint ligt voor je klaar` : 'Je Blueprint ligt voor je klaar', introP: 'Neem er rustig de tijd voor. Dit gaat over jou.', open: 'Open mijn Blueprint',
+      hint: 'Vragen tijdens het lezen? Tik op Vraag: je Companion leest met je mee.',
     };
+    $('vBackTx').textContent = T.back; $('vLoading').textContent = T.loading; $('askTx').textContent = T.ask;
+    $('vErrH').textContent = T.errH; $('vErrP').textContent = T.errP; $('vErrBtn').textContent = T.errBtn;
+    $('zFit').textContent = T.fit; $('zIn').setAttribute('aria-label', T.zin); $('zOut').setAttribute('aria-label', T.zout);
+    for (const [id, k] of [['prev', 'prev'], ['prevM', 'prev'], ['next', 'next'], ['nextM', 'next']]) $(id).setAttribute('aria-label', T[k]);
+    $('scrub').setAttribute('aria-label', T.jump);
 
-    if (LANG === 'en') {
-      const txt = { vBack: T.back, 'viewer-name': T.loadingName, vLoading: T.loading,
-        vErrH: T.errH, vErrP: T.errP, vErrBtn: T.errBtn };
-      for (const id in txt) { const el = document.getElementById(id); if (el) el.textContent = txt[id]; }
-      const pb = document.getElementById('printBtn');
-      pb.innerHTML = '<span class="icon-print"></span>' + T.print;
-      pb.title = T.printTitle;
-    }
+    // Na een bijkoop komt Stripe hier terug (zie /api/companion/topup/checkout).
+    window.SZINN_TOPUP_BACK = orderId ? `/portaal/blueprint?t=${encodeURIComponent(orderId)}` : '';
+    $('askBtn').addEventListener('click', () => window.SzinnCompanion && window.SzinnCompanion.open());
 
-    // Blueprint-taal: expliciete ?lang= wint, anders volgt hij de interfacetaal.
-    let lang = params.get('lang') === 'en' ? 'en'
-             : params.get('lang') === 'nl' ? 'nl'
-             : LANG;
+    let lang = params.get('lang') === 'en' ? 'en' : params.get('lang') === 'nl' ? 'nl' : LANG;
     let currentOrder = null;
 
     SzinnAuth.requireAuth().then(ok => {
       if (!ok) return;
-      SzinnNav.updateUserInfo();
+      confirmTopup();
       loadBlueprint();
     });
 
+    async function confirmTopup() {
+      const sid = params.get('topup_session');
+      if (!sid) return;
+      const url = new URL(location.href); url.searchParams.delete('topup_session'); history.replaceState(null, '', url);
+      try {
+        await fetch('/api/companion/topup/confirm', { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid }) });
+      } catch (e) { /* idempotent per sessie: opnieuw proberen kan later */ }
+      window.SzinnCompanion && window.SzinnCompanion.open();
+    }
+
     async function loadBlueprint() {
       if (!orderId) return showError();
-
       try {
         const order = await SzinnAPI.getOrder(orderId);
-
-        if (!order || order.status !== 'completed' || !order.blueprintUrl) {
-          return showError();
-        }
+        if (!order || order.status !== 'completed' || !order.blueprintUrl) return showError();
         currentOrder = order;
-
-        document.getElementById('viewer-name').textContent = order.clientName;
-        document.title = `SZINN — ${order.clientName} Blueprint`;
-
-        // Taalknop tonen wanneer beide talen beschikbaar zijn
-        if ((order.blueprintLanguages || []).includes('en')) {
-          document.getElementById('lang-toggle').style.display = '';
-          updateLangToggle();
-        }
-
-        const frame = document.getElementById('blueprint-frame');
-        // Kit v4-Blueprints zijn een PDF; Chrome toont geen PDF in een gesandboxed frame.
-        if (order.pipeline === 'kit-v4') frame.removeAttribute('sandbox');
-        frame.src = `${order.blueprintUrl}?lang=${lang}`;
-
-        frame.addEventListener('load', () => {
-          document.getElementById('viewer-loading').style.display = 'none';
-          frame.style.display = 'block';
-          // De iframe heeft een vaste hoogte en scrollt intern; daardoor blijft
-          // de sticky navigatie van de blueprint in beeld en werkt de scrollspy.
-          injectScrollspy(frame);
-        });
-
-        frame.addEventListener('error', showError);
-
-      } catch (err) {
-        showError();
-      }
+        $('viewer-name').textContent = order.clientName;
+        document.title = `SZINN · ${order.clientName} · Blueprint`;
+        $('pdfBtn').hidden = false;
+        const soort = /^\w+$/.test(params.get('soort') || '') ? params.get('soort') : '';
+        if (order.pipeline === 'kit-v4') return openBook(soort ? `/api/orders/${encodeURIComponent(orderId)}/pdf?soort=${soort}&lang=${lang}` : order.blueprintUrl);
+        openFrame();
+      } catch (err) { showError(); }
     }
 
-    function showError() {
-      document.getElementById('viewer-loading').style.display = 'none';
-      document.getElementById('viewer-error').classList.add('visible');
+    function showError(msg) {
+      $('loading').hidden = true; $('book').hidden = true; $('viewer-error').hidden = false;
+      if (msg) $('vErrP').textContent = msg;
     }
 
-    // Scrollspy voor ELKE blueprint — ook oudere die vóór deze functie zijn
-    // gegenereerd en het script nog niet ingebouwd hebben. We injecteren dezelfde
-    // logica in de iframe; de guard-vlag voorkomt dat het dubbel draait wanneer
-    // de blueprint het script al zelf meebrengt.
-    function injectScrollspy(frame) {
-      try {
-        const win = frame.contentWindow;
-        const doc = frame.contentDocument;
-        if (!win || !doc || win.__szinnScrollspy) return;
-        win.__szinnScrollspy = true;
-        const code = `(function(){
-          var links=[].slice.call(document.querySelectorAll('.nav-link[href^="#"]'));
-          var items=links.map(function(l){return {l:l, sec:document.getElementById(l.getAttribute('href').slice(1))};})
-                         .filter(function(x){return x.sec;});
-          if(!items.length) return;
-          var NAV_H=100;
-          function setActive(item){ links.forEach(function(l){l.classList.remove('active');}); if(item) item.l.classList.add('active'); }
-          function update(){
-            var scroller=document.scrollingElement||document.documentElement;
-            if((window.innerHeight+scroller.scrollTop)>=(scroller.scrollHeight-4)){ setActive(items[items.length-1]); return; }
-            var current=items[0];
-            for(var i=0;i<items.length;i++){ if(items[i].sec.getBoundingClientRect().top-NAV_H<=0) current=items[i]; }
-            setActive(current);
-          }
-          var ticking=false;
-          function onScroll(){ if(!ticking){ticking=true; requestAnimationFrame(function(){update();ticking=false;});} }
-          window.addEventListener('scroll',onScroll,{passive:true});
-          window.addEventListener('resize',onScroll,{passive:true});
-          update();
-        })();`;
-        const s = doc.createElement('script');
-        s.textContent = code;
-        (doc.body || doc.documentElement).appendChild(s);
-      } catch (e) { /* cross-origin of anders niet mogelijk: stil overslaan */ }
-    }
-
-    function printBlueprint() {
-      const frame = document.getElementById('blueprint-frame');
-      try {
-        // Alleen de blueprint zelf printen (zonder portal-omgeving).
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-      } catch (e) {
-        // Laatste redmiddel: open de blueprint los in een nieuw tabblad om te printen.
-        const url = `${currentOrder.blueprintUrl}?lang=${lang}`;
-        const w = window.open(url, '_blank');
-        if (!w) window.print();
-      }
-    }
-
-    function toggleLang() {
-      lang = lang === 'nl' ? 'en' : 'nl';
-      updateLangToggle();
-      const frame = document.getElementById('blueprint-frame');
-      frame.style.display = 'none';
-      document.getElementById('viewer-loading').style.display = '';
+    /* ── Oude HTML-blueprints: iframe met taalknop en print ─────────────── */
+    function openFrame() {
+      const frame = $('blueprint-frame');
+      $('stage').hidden = true; frame.style.display = 'block';
+      $('printBtn').hidden = false;
+      if ((currentOrder.blueprintLanguages || []).includes('en')) { $('lang-toggle').hidden = false; $('lang-toggle').textContent = lang === 'nl' ? 'EN' : 'NL'; }
       frame.src = `${currentOrder.blueprintUrl}?lang=${lang}`;
-      const url = new URL(window.location);
-      url.searchParams.set('lang', lang);
-      history.replaceState(null, '', url);
+    }
+    $('lang-toggle').addEventListener('click', () => {
+      lang = lang === 'nl' ? 'en' : 'nl';
+      $('lang-toggle').textContent = lang === 'nl' ? 'EN' : 'NL';
+      $('blueprint-frame').src = `${currentOrder.blueprintUrl}?lang=${lang}`;
+      const url = new URL(location.href); url.searchParams.set('lang', lang); history.replaceState(null, '', url);
+    });
+    $('printBtn').addEventListener('click', () => {
+      try { const w = $('blueprint-frame').contentWindow; w.focus(); w.print(); }
+      catch (e) { window.open(`${currentOrder.blueprintUrl}?lang=${lang}`, '_blank'); }
+    });
+
+    /* ── Boek (kit-v4 PDF) ──────────────────────────────────────────────── */
+    const stage = $('stage'), book = $('book');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pdf = null, n = 0, cur = 1, spread = false, zoom = 1, base = { w: 595, h: 842 };
+    let renderSeq = 0;
+    const ZMIN = 1, ZMAX = 4, STEPS = [1, 1.25, 1.5, 2, 3, 4];
+
+    async function openBook(url) {
+      try {
+        const pdfjs = await import('/szinn-portal/vendor/pdfjs/pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/szinn-portal/vendor/pdfjs/pdf.worker.min.mjs';
+        const task = pdfjs.getDocument({ url, withCredentials: true });
+        task.onProgress = p => { if (p.total) $('prog').style.width = Math.min(100, p.loaded / p.total * 100) + '%'; };
+        pdf = await task.promise;
+      } catch (e) { return showError(T.loadFail); }
+      n = pdf.numPages;
+      const vp = (await pdf.getPage(1)).getViewport({ scale: 1 });
+      base = { w: vp.width, h: vp.height };
+      // Verder lezen waar je was gebleven.
+      let saved = 1;
+      try { saved = parseInt(localStorage.getItem('szinn_bp_page_' + orderId) || '1', 10); } catch (e) {}
+      cur = Math.min(Math.max(1, saved || 1), n);
+      $('scrub').max = n;
+      $('loading').hidden = true; book.hidden = false;
+      let opened = true;
+      try { opened = localStorage.getItem('szinn_bp_opened_' + orderId) === '1'; } catch (e) {}
+      if (!opened) { cur = 1; startCeremony(); }
+      else { $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false; }
+      layout();
+      new ResizeObserver(debounce(layout, 120)).observe(stage);
     }
 
-    function updateLangToggle() {
-      document.getElementById('lang-toggle').textContent = lang === 'nl' ? 'EN' : 'NL';
+    // De eerste keer: een gesloten boek met je naam eronder, dat je zelf openslaat.
+    let ceremony = false;
+    function startCeremony() {
+      ceremony = true;
+      const first = ((currentOrder && currentOrder.clientName) || '').trim().split(/\s+/)[0];
+      $('introH').textContent = T.introH(first); $('introP').textContent = T.introP; $('openBtn').textContent = T.open;
+      $('intro').hidden = false;
+      book.classList.add('ceremony', 'arrive');
+      requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('arrive')));
+      setTimeout(() => $('openBtn').focus({ preventScroll: true }), 900);
+    }
+    $('openBtn').addEventListener('click', () => {
+      if (!ceremony) return;
+      ceremony = false;
+      try { localStorage.setItem('szinn_bp_opened_' + orderId, '1'); } catch (e) {}
+      $('intro').classList.add('out');
+      book.classList.add('opening'); book.classList.remove('ceremony');
+      setTimeout(() => book.classList.remove('opening'), 1100);
+      setTimeout(() => {
+        $('intro').hidden = true;
+        $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
+        go(1);
+        setTimeout(showHint, 1400);
+      }, reduceMotion ? 0 : 450);
+    });
+    function showHint() {
+      $('hint').textContent = T.hint; $('hint').classList.remove('out');
+      setTimeout(() => $('hint').classList.add('out'), 6500);
     }
 
-    // Downloadt de PDF direct als bestand — met alle kleuren en afbeeldingen.
-    // Staat hij nog niet klaar, dan rendert de server hem in de achtergrond
-    // (HTTP 202) en wachten we hier tot hij er is.
+    // Welke pagina's liggen open? Spread: omslag (1) alleen, daarna 2-3, 4-5, …
+    function pagesAt(p) {
+      if (!spread || p === 1) return [p];
+      const left = p % 2 === 0 ? p : p - 1;
+      return left + 1 <= n ? [left, left + 1] : [left];
+    }
+    function stageBox() {
+      const small = stage.clientWidth <= 760, pad = small ? 12 : 28, side = small ? 0 : 72;
+      return { w: stage.clientWidth - 2 * (pad + side), h: stage.clientHeight - 2 * pad };
+    }
+    function fitScale(pagesWide) { const b = stageBox(); return Math.max(.1, Math.min(b.w / (base.w * pagesWide), b.h / base.h)); }
+
+    function layout() {
+      if (!pdf) return;
+      // Spread alleen als twee pagina's naast elkaar nog bijna even groot zijn als één.
+      spread = stage.clientWidth >= 720 && fitScale(2) >= fitScale(1) * .8;
+      render(false);
+    }
+
+    // Spread = altijd twee vakken: omslag rechts (links leeg), laatste losse pagina links.
+    function slotsOf(pages) {
+      if (!spread) return pages;
+      if (pages[0] === 1) return [0, 1];
+      return pages.length === 2 ? pages : [pages[0], 0];
+    }
+    async function makePage(num, scale, cls) {
+      const d = document.createElement('div');
+      d.className = 'rd-page ' + cls + (num ? '' : ' blank');
+      d.style.width = Math.round(base.w * scale) + 'px';
+      d.style.height = Math.round(base.h * scale) + 'px';
+      if (!num) return d;
+      const page = await pdf.getPage(num);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      let v = page.getViewport({ scale: scale * dpr });
+      // Canvasgrens van browsers (± 16M pixels): bij extreem zoomen iets minder scherp i.p.v. leeg.
+      const cap = Math.min(1, Math.sqrt(16e6 / (v.width * v.height)));
+      if (cap < 1) v = page.getViewport({ scale: scale * dpr * cap });
+      const c = document.createElement('canvas');
+      c.width = Math.floor(v.width); c.height = Math.floor(v.height);
+      await page.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: v }).promise;
+      d.appendChild(c);
+      return d;
+    }
+
+    let flipping = null;
+    async function render(animate, dir) {
+      const seq = ++renderSeq;
+      const pages = pagesAt(cur), slots = slotsOf(pages);
+      const scale = fitScale(spread ? 2 : 1) * zoom;
+      let els;
+      try {
+        els = await Promise.all(slots.map((num, i) => makePage(num, scale, slots.length === 1 ? 'solo' : i === 0 ? 'l' : 'r')));
+      } catch (e) { return; }
+      if (seq !== renderSeq) return; // inmiddels verder gebladerd of gezoomd
+      if (flipping) await flipping;
+      if (seq !== renderSeq) return;
+      const pw = Math.round(base.w * scale);
+      const shift = spread ? (slots[0] === 0 ? -pw / 2 : slots[1] === 0 ? pw / 2 : 0) : 0;
+      const old = [...book.children].filter(el => el.classList.contains('rd-page'));
+      book.classList.toggle('closed', cur === 1);
+      if (animate && !reduceMotion && old.length === els.length && old.length) {
+        flipping = flip(old, els, dir, shift);
+        await flipping; flipping = null;
+      } else {
+        book.replaceChildren(...els); book.style.transform = ''; book.style.translate = `${shift}px 0`;
+      }
+      stage.classList.toggle('zoomed', zoom > 1.001);
+      updateChrome(pages);
+      const nxt = pages[pages.length - 1] + 1;
+      if (nxt <= n) pdf.getPage(nxt).catch(() => {});
+    }
+
+    // Eén blad slaat om rond de rug. Spread: vooruit draait de rechterpagina naar links;
+    // terug de linkerpagina naar rechts. Eén pagina (mobiel): het blad draait weg rond de linkerrand.
+    function flip(old, els, dir, shift) {
+      const leaf = document.createElement('div'); leaf.className = 'rd-leaf';
+      const front = document.createElement('div'); front.className = 'rd-face front';
+      const back = document.createElement('div'); back.className = 'rd-face back';
+      const two = els.length === 2;
+      let baseEls, from = 0, to;
+      if (two && dir > 0) { baseEls = [old[0], els[1]]; front.append(old[1]); back.append(els[0]); leaf.style.left = '50%'; leaf.style.transformOrigin = 'left center'; to = -180; }
+      else if (two) { baseEls = [els[0], old[1]]; front.append(old[0]); back.append(els[1]); leaf.style.left = '0'; leaf.style.transformOrigin = 'right center'; to = 180; }
+      else if (dir > 0) { baseEls = [els[0]]; front.append(old[0]); leaf.style.left = '0'; leaf.style.transformOrigin = 'left center'; to = -180; }
+      else { baseEls = [old[0]]; front.append(els[0]); leaf.style.left = '0'; leaf.style.transformOrigin = 'left center'; from = -180; to = 0; }
+      leaf.style.width = two ? '50%' : '100%';
+      for (const f of [front, back]) { const sh = document.createElement('div'); sh.className = 'rd-shade'; f.append(sh); }
+      leaf.append(front, back);
+      book.style.transform = '';
+      book.replaceChildren(...baseEls, leaf);
+      book.style.translate = `${shift}px 0`;
+      const opt = { duration: 850, easing: 'cubic-bezier(.45, .05, .25, 1)', fill: 'forwards' };
+      leaf.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], opt);
+      front.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], opt);
+      back.lastChild.animate([{ opacity: 1 }, { opacity: 0 }], opt);
+      return new Promise(r => setTimeout(() => { book.replaceChildren(...els); r(); }, 870));
+    }
+
+    function updateChrome(pages) {
+      const a = pages[0], b = pages[1];
+      $('pageLbl').textContent = T.page(a, b, n);
+      $('pageLblM').textContent = T.pageS(b ? `${a}-${b}` : a, n);
+      $('scrub').value = a;
+      $('prev').disabled = $('prevM').disabled = a <= 1;
+      $('next').disabled = $('nextM').disabled = (b || a) >= n;
+      $('zFit').textContent = zoom > 1.001 ? Math.round(zoom * 100) + '%' : T.fit;
+      $('zOut').disabled = zoom <= ZMIN + .001; $('zIn').disabled = zoom >= ZMAX - .001;
+      try { localStorage.setItem('szinn_bp_page_' + orderId, a); } catch (e) {}
+    }
+
+    function go(delta) {
+      const pages = pagesAt(cur);
+      const target = delta > 0 ? pages[pages.length - 1] + 1 : pages[0] - (spread && pages[0] > 2 ? 2 : 1);
+      if (target < 1 || target > n) return;
+      const fitted = zoom <= 1.001;
+      cur = target; zoom = 1;
+      render(fitted, delta > 0 ? 1 : -1);
+    }
+
+    // Zoomen rond een punt (cx, cy in stage-coördinaten), zodat dat punt onder vinger of muis blijft.
+    function setZoom(z, cx, cy) {
+      z = Math.min(ZMAX, Math.max(ZMIN, z));
+      if (Math.abs(z - zoom) < .001) { book.style.transform = ''; return; }
+      const w = stage.clientWidth, h = stage.clientHeight;
+      cx = cx == null ? w / 2 : cx; cy = cy == null ? h / 2 : cy;
+      const fx = (stage.scrollLeft + cx) / Math.max(w, stage.scrollWidth), fy = (stage.scrollTop + cy) / Math.max(h, stage.scrollHeight);
+      zoom = z;
+      render(false).then(() => {
+        stage.scrollLeft = fx * stage.scrollWidth - cx;
+        stage.scrollTop = fy * stage.scrollHeight - cy;
+      });
+    }
+    const zoomIn = () => setZoom(STEPS.find(s => s > zoom + .01) || ZMAX);
+    const zoomOut = () => setZoom([...STEPS].reverse().find(s => s < zoom - .01) || ZMIN);
+    $('zIn').addEventListener('click', zoomIn);
+    $('zOut').addEventListener('click', zoomOut);
+    $('zFit').addEventListener('click', () => setZoom(1));
+    for (const id of ['prev', 'prevM']) $(id).addEventListener('click', () => go(-1));
+    for (const id of ['next', 'nextM']) $(id).addEventListener('click', () => go(1));
+    $('scrub').addEventListener('input', debounce(e => { cur = +e.target.value; zoom = 1; render(false); }, 90));
+
+    document.addEventListener('keydown', e => {
+      if (!pdf || ceremony || e.target.closest('input:not(.rd-scrub), textarea, .szc-drawer')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+      else if (e.key === '+' || e.key === '=') zoomIn();
+      else if (e.key === '-') zoomOut();
+      else if (e.key === '0') setZoom(1);
+    });
+
+    // Trackpad-pinch en ctrl+scroll: direct meeschalen, scherp renderen zodra de beweging stopt.
+    let wheelZ = null;
+    const commitWheel = debounce((cx, cy) => { const z = wheelZ; wheelZ = null; setZoom(z, cx, cy); }, 140);
+    stage.addEventListener('wheel', e => {
+      if (!pdf || ceremony || !e.ctrlKey) return;
+      e.preventDefault();
+      wheelZ = Math.min(ZMAX, Math.max(ZMIN, (wheelZ || zoom) * Math.exp(-e.deltaY * .01)));
+      book.style.transform = `scale(${wheelZ / zoom})`;
+      const r = stage.getBoundingClientRect();
+      commitWheel(e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    // Aanraken en muis: vegen = bladeren (op passend formaat), slepen = verschuiven (ingezoomd),
+    // twee vingers = knijpzoomen, dubbeltik = in- of uitzoomen.
+    const pts = new Map();
+    let g = null, lastTap = 0;
+    stage.addEventListener('pointerdown', e => {
+      if (!pdf || ceremony || book.hidden || e.target.closest('.rd-nav, .rd-msg, .rd-intro') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      stage.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        g = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoom, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+      } else if (pts.size === 1) {
+        g = { type: 'one', x0: e.clientX, y0: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, t: Date.now() };
+      }
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (g.type === 'pinch' && pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        g.z = Math.min(ZMAX, Math.max(ZMIN, g.z0 * Math.hypot(a.x - b.x, a.y - b.y) / g.d0));
+        book.style.transform = `scale(${g.z / zoom})`;
+      } else if (g.type === 'one' && zoom > 1.001) {
+        stage.classList.add('dragging');
+        stage.scrollLeft = g.sl - (e.clientX - g.x0);
+        stage.scrollTop = g.st - (e.clientY - g.y0);
+      }
+    });
+    const end = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      stage.classList.remove('dragging');
+      if (!g) return;
+      if (g.type === 'pinch') {
+        if (pts.size < 2) {
+          const r = stage.getBoundingClientRect(), p = g;
+          g = null; // de overgebleven vinger start geen veeg- of sleepgebaar
+          setZoom(p.z || zoom, p.cx - r.left, p.cy - r.top);
+        }
+        return;
+      }
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0, dt = Date.now() - g.t;
+      if (e.type === 'pointerup' && zoom <= 1.001 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 800) go(dx < 0 ? 1 : -1);
+      else if (e.type === 'pointerup' && Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+        const now = Date.now();
+        if (now - lastTap < 320) {
+          const r = stage.getBoundingClientRect();
+          setZoom(zoom > 1.001 ? 1 : 2, e.clientX - r.left, e.clientY - r.top);
+          lastTap = 0;
+        } else lastTap = now;
+      }
+      g = null;
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+
+    function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+    /* ── PDF downloaden ─────────────────────────────────────────────────── */
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-
     async function fetchPDF() {
-      // ± 2,5 minuut geduld: een volledige blueprint renderen duurt tientallen
-      // seconden, en de eerste aanroep start pas de achtergrondjob.
       for (let poging = 0; poging < 38; poging++) {
         const resp = await fetch(`/api/orders/${orderId}/pdf?lang=${lang}`, { credentials: 'same-origin' });
-        // Let op: 202 ("nog bezig") valt óók onder resp.ok — eerst afvangen,
-        // anders belandt de status-JSON als .pdf-bestand op de schijf.
+        // 202 ("nog bezig") valt óók onder resp.ok: eerst afvangen.
         if (resp.status !== 202) {
-          if (resp.ok) return resp;
+          if (resp.ok) return resp.blob();
           let msg = T.pdfFail;
           try { msg = (await resp.json()).error || msg; } catch (e) {}
           throw new Error(msg);
@@ -372,34 +621,22 @@
       }
       throw new Error(T.pdfSlow);
     }
-
-    async function downloadPDF() {
-      const btn = document.getElementById('pdfBtn');
-      const label = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<span class="icon-download"></span>${T.pdfMaking}`;
-      document.getElementById('pdfErr').classList.remove('show');
+    $('pdfBtn').addEventListener('click', async () => {
+      const btn = $('pdfBtn'), lbl = btn.querySelector('span'), old = lbl.textContent;
+      btn.disabled = true; lbl.textContent = T.pdfMaking; $('pdfErr').classList.remove('show');
       try {
-        const resp = await fetchPDF();
-        const blob = await resp.blob();
+        // Het boek is al binnen: die bytes direct opslaan i.p.v. opnieuw downloaden.
+        const blob = pdf ? new Blob([await pdf.getData()], { type: 'application/pdf' }) : await fetchPDF();
         const url = URL.createObjectURL(blob);
-        const name = ((currentOrder && currentOrder.clientName) || 'blueprint').replace(/[^\w\-]+/g, '-');
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `SZINN-Blueprint-${name}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = `SZINN-Blueprint-${((currentOrder && currentOrder.clientName) || 'blueprint').replace(/[^\w\-]+/g, '-')}.pdf`;
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (e) {
-        const el = document.getElementById('pdfErr');
-        el.textContent = e.message || T.pdfFail;
-        el.classList.add('show');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = label;
-      }
-    }
+        $('pdfErr').textContent = e.message || T.pdfFail; $('pdfErr').classList.add('show');
+        setTimeout(() => $('pdfErr').classList.remove('show'), 6000);
+      } finally { btn.disabled = false; lbl.textContent = old; }
+    });
   </script>
 </body>
 </html>

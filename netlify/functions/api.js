@@ -911,9 +911,9 @@ app.post('/api/companion/chat', async (req, res) => {
     return res.status(429).json({ error: acc.paid
       ? (lang === 'en' ? `You've used your ${SUB_COMPANION_LIMIT} Companion questions for this month. Buy 5 extra questions for €3.69 or wait until next month.`
                        : `Je hebt je ${SUB_COMPANION_LIMIT} Companion-vragen voor deze maand gebruikt. Koop 5 extra vragen voor €3,69 of wacht tot volgende maand.`)
-      : (lang === 'en' ? `You've used your ${TRIAL_COMPANION_LIMIT} trial questions. Subscribe (€3.69/month) for ${SUB_COMPANION_LIMIT} questions a month.`
-                       : `Je hebt je ${TRIAL_COMPANION_LIMIT} proefvragen gebruikt. Neem het abonnement (€3,69/mnd) voor ${SUB_COMPANION_LIMIT} vragen per maand.`),
-      subscribe: !acc.paid, topup: acc.paid, limitReached: true });
+      : (lang === 'en' ? `You've used your ${TRIAL_COMPANION_LIMIT} free questions. Buy 5 extra questions for €3.69, or subscribe (€3.69/month) for ${SUB_COMPANION_LIMIT} questions a month.`
+                       : `Je ${TRIAL_COMPANION_LIMIT} gratis vragen zijn op. Koop 5 extra vragen voor €3,69, of neem het abonnement (€3,69/mnd) voor ${SUB_COMPANION_LIMIT} vragen per maand.`),
+      subscribe: !acc.paid, topup: true, limitReached: true });
 
   let system = lang === 'en'
     ? 'You are the SZINN AI Companion — warm, clear, practical. No bullet points. Write flowing sentences in English.'
@@ -957,7 +957,7 @@ app.get('/api/companion/history', async (req, res) => {
     trial: acc.trial, paid: acc.paid,
     companionLeft: Number.isFinite(acc.companionLeft) ? acc.companionLeft : null,
     companionLimit: Number.isFinite(acc.companionLimit) ? acc.companionLimit : null,
-    extra: acc.companionExtra || 0, topup: acc.paid,
+    extra: acc.companionExtra || 0, topup: acc.dashboardOpen && !acc.unlimited,
   });
 });
 
@@ -968,8 +968,11 @@ app.post('/api/companion/topup/checkout', async (req, res) => {
   const db = await loadDB();
   const acc = await accessState(db, req);
   if (!acc.user) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
-  if (!acc.paid) return res.status(400).json({ error: 'Extra vragen zijn er voor abonnees.', subscribe: true });
-  const session = await createCompanionTopupCheckout({ email: acc.user.email, userId: acc.user.id, baseUrl: SITE_URL });
+  if (!acc.dashboardOpen) return res.status(400).json({ error: 'Je proefperiode is voorbij; neem het abonnement om verder te praten.', subscribe: true });
+  // Terug naar de pagina waar gekocht werd (alleen de eigen blueprint-lezer), anders /app.
+  const back = String(req.body?.back || '');
+  const returnPath = /^\/portaal\/blueprint\?t=[\w-]+(&lang=(nl|en))?$/.test(back) ? back : null;
+  const session = await createCompanionTopupCheckout({ email: acc.user.email, userId: acc.user.id, baseUrl: SITE_URL, returnPath });
   res.json({ url: session.url });
 });
 
@@ -1291,10 +1294,11 @@ async function hasSubscriptionAccess(db, req) {
 
 // ── Proefperiode (11 dagen) + Companion-quota ────────────────────────────────
 // Nieuw account → 11 dagen gratis dashboard-toegang; daarna alleen met een
-// abonnement (€3,69/mnd). Companion: 3 vragen in de proef (totaal), 10 per
-// maand met abonnement. Alles per account bijgehouden in user.companion_usage.
+// abonnement (€3,69/mnd). Companion: 5 vragen in de proef (totaal), 10 per
+// maand met abonnement; daarna (proef én abonnement) 5 extra vragen bijkopen.
+// Alles per account bijgehouden in user.companion_usage.
 const TRIAL_DAYS             = parseInt(process.env.TRIAL_DAYS || '11', 10);
-const TRIAL_COMPANION_LIMIT  = parseInt(process.env.TRIAL_COMPANION_LIMIT || '3', 10);
+const TRIAL_COMPANION_LIMIT  = parseInt(process.env.TRIAL_COMPANION_LIMIT || '5', 10);
 const SUB_COMPANION_LIMIT    = parseInt(process.env.SUB_COMPANION_LIMIT || '10', 10);
 
 function trialDaysLeft(user) {
@@ -1324,6 +1328,8 @@ function bumpCompanionUsage(user, paid) {
     // Maandlimiet op → een bijgekochte vraag gaat af (u.extra vervalt niet per maand).
     if (u.monthCount >= SUB_COMPANION_LIMIT && u.extra > 0) u.extra -= 1;
     else u.monthCount = (u.monthCount || 0) + 1;
+  } else if (u.trial >= TRIAL_COMPANION_LIMIT && u.extra > 0) {
+    u.extra -= 1; // proefvragen op → bijgekochte vraag
   } else {
     u.trial = (u.trial || 0) + 1;
   }
@@ -1361,8 +1367,8 @@ async function accessState(db, req) {
   const dashboardOpen = override === 'off' ? false : (unlimited || paid || trial);
   const { used, limit } = companionUsedAndLimit(user, paid);
   const companionLimit = unlimited ? Infinity : (dashboardOpen ? limit : 0);
-  // Bijgekochte vragen tellen alleen voor abonnees met open dashboard.
-  const companionExtra = (paid && dashboardOpen) ? (user.companion_usage?.extra || 0) : 0;
+  // Bijgekochte vragen tellen zolang het dashboard open is (proef of abonnement).
+  const companionExtra = dashboardOpen ? (user.companion_usage?.extra || 0) : 0;
   const companionLeft  = unlimited ? Infinity : Math.max(0, companionLimit - used) + companionExtra;
   return { user, paid, trial, unlimited, dashboardOpen, trialDaysLeft: left,
     trialAvailable: !paid && !trialStartedAt(user),
@@ -2381,6 +2387,11 @@ if (require.main === module) {
   // Ophogen: proef +1 op trial; abonnement start verse maand op 1.
   const t = { companion_usage: { trial: 0, month: null, monthCount: 0 } };
   bumpCompanionUsage(t, false); assert.strictEqual(t.companion_usage.trial, 1);
+  // Proef op + bijgekocht: de extra vraag gaat af, de proefteller blijft staan.
+  const te = { companion_usage: { trial: TRIAL_COMPANION_LIMIT, extra: 5 } };
+  bumpCompanionUsage(te, false);
+  assert.strictEqual(te.companion_usage.extra, 4);
+  assert.strictEqual(te.companion_usage.trial, TRIAL_COMPANION_LIMIT);
   const p = {}; bumpCompanionUsage(p, true);
   assert.strictEqual(p.companion_usage.month, currentMonthKey());
   assert.strictEqual(p.companion_usage.monthCount, 1);
@@ -2411,10 +2422,12 @@ if (require.main === module) {
     // Proef voorbij, geen abonnement → dicht; override 'on' → open; 'off' wint van de proef.
     assert.strictEqual((await accessState({ users: [expired()] }, req)).dashboardOpen, false);
     assert.strictEqual((await accessState({ users: [expired({ dashboard_access: 'on' })] }, req)).dashboardOpen, true);
-    // Abonnee met lege maand + 5 extra → 5 over; proefgebruiker krijgt geen extra.
+    // Abonnee met lege maand + 5 extra → 5 over; proefgebruiker met proefvragen op + 5 gekocht → 5 over.
     const full = { month: currentMonthKey(), monthCount: SUB_COMPANION_LIMIT, extra: 5 };
     assert.strictEqual((await accessState({ users: [expired({ dashboard_access: 'on', companion_usage: full })] }, req)).companionLeft, 5);
-    assert.strictEqual((await accessState({ users: [{ ...expired({ companion_usage: { trial: 3, extra: 5 } }), trial_started_at: iso(0) }] }, req)).companionLeft, 0);
+    assert.strictEqual((await accessState({ users: [{ ...expired({ companion_usage: { trial: TRIAL_COMPANION_LIMIT, extra: 5 } }), trial_started_at: iso(0) }] }, req)).companionLeft, 5);
+    // Proef voorbij: gekochte vragen tellen niet (dashboard dicht).
+    assert.strictEqual((await accessState({ users: [expired({ companion_usage: { trial: 0, extra: 5 } })] }, req)).companionLeft, 0);
     assert.strictEqual((await accessState({ users: [{ ...expired({ dashboard_access: 'off' }), trial_started_at: iso(0) }] }, req)).dashboardOpen, false);
     // Super-account (in SUPER_EMAILS): onbeperkte Companion (Infinity) + dashboard open,
     // óók zonder proef/abonnement. Gewoon verlopen account blijft eindig → regressiebewaking.
