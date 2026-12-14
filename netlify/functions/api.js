@@ -520,18 +520,21 @@ const GIFT_BOOK_PAY_LINK = process.env.GIFT_BOOK_PAY_LINK || '';
 app.post('/api/gift/checkout', async (req, res) => {
   const book = String(req.body?.route) === '3';
   const lang = req.body?.lang === 'en' ? 'en' : 'nl';
+  // self: boek voor jezelf (knop in /app). Stripe-referentie 'self' zet de intake in boekmodus.
+  const self = book && req.body?.self === true;
   if (stripeConfigured()) {
     const db = await loadDB();
     const user = req.auth && db.users.find(u => u.id === req.auth.userId);
     if (book && GIFT_BOOK_PAY_LINK) {
       const u = new URL(GIFT_BOOK_PAY_LINK);
-      if (req.auth) u.searchParams.set('client_reference_id', String(req.auth.userId));
+      if (self) u.searchParams.set('client_reference_id', 'self');
+      else if (req.auth) u.searchParams.set('client_reference_id', String(req.auth.userId));
       if (user?.email) u.searchParams.set('prefilled_email', user.email);
       if (lang === 'en') u.searchParams.set('locale', 'en');
       return res.json({ url: u.toString() });
     }
     try {
-      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents: book ? GIFT_BOOK_PRICE_CENTS : GIFT_PRICE_CENTS, book, lang });
+      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents: book ? GIFT_BOOK_PRICE_CENTS : GIFT_PRICE_CENTS, book, lang, ref: self ? 'self' : null });
       return res.json({ url: session.url });
     } catch (e) {
       console.error('cadeau-checkout mislukt:', e.message);

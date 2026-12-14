@@ -853,7 +853,16 @@ S.book = {
    <div class="bkgrid"><div class="bkopt on"><div class="bkhead"><span class="mock" role="img" aria-label="${t('bk_eyebrow')}" style="background-image:url(${SZ.img('mockA4')})"></span><span class="bkinfo"><b>SZINN Alignment Blueprint</b><small>${t('bk_inv')}</small><span class="bkpr">${t('bk_price')}</span></span></div></div></div>
    <div class="bksum"><span class="lbl">${t('my_choice')}</span><div class="bkline tot"><span>1 × Alignment Blueprint</span><span>${t('bk_price')}</span></div><span class="note">${t('bk_pay_s')}</span></div>
    <div class="feat"><span class="thumb" style="background-image:url(${SZ.img('flower')})"></span>${t('b2')}</div><div class="feat"><span class="thumb" style="background-image:url(${SZ.img('desert')})"></span>${t('b3')}</div>
-   <a class="btn" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
+   <a class="btn" id="bookpay" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
+  },
+  // De server kiest de betaalpagina (betaallink of eigen checkout); lukt dat niet, dan de vaste link in href.
+  bind: () => {
+    $('bookpay').addEventListener('click', async e => {
+      e.preventDefault();
+      const href = e.currentTarget.href;
+      try { const r = await SZ.api('/api/gift/checkout', { body: { route: 3, self: true, lang: SZ.lang } }); location.href = (r && r.url) || href; }
+      catch (x) { location.href = href; }
+    });
   },
 };
 
