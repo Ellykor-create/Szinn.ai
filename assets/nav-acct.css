@@ -1,5 +1,5 @@
 /* Navigatie (dec 2026): menu links naast het merk, rechts cadeau inwisselen als
-   rustige link, het portaal als rond icoon en één glanzende gouden knop. Eén accent in de balk; de rest is tekst.
+   rustige link, het portaal als rond icoon en één gouden knop met een lichtveeg. Eén accent in de balk; de rest is tekst.
    Geladen ná de inline <style>, dus wint bij gelijke specificiteit. */
 @media(min-width:1001px){
  .nav ul{margin:0 auto 0 clamp(12px,2.6vw,40px);gap:32px}
@@ -14,12 +14,12 @@
  .nav .redeem:active,.nav .acct .portal:active{background:rgba(201,169,110,.28)}
  /* Portaal: alleen het poppetje in een rondje. */
  .nav .acct .portal{width:40px;padding:0;justify-content:center;border:1px solid var(--gold,#C9A96E);border-radius:50%;background:#fff}
- /* De knop: gouden verloop met een lichtveeg die er af en toe overheen glijdt (en direct bij hover). */
- .nav .acct .btn{position:relative;isolation:isolate;overflow:hidden;height:40px;padding:0 22px;font-size:14px;line-height:1;border:1px solid #B8955A;background:linear-gradient(180deg,#E6CD98 0%,#CDAE74 52%,#BC9A5E 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(13,10,7,.2),0 6px 18px rgba(201,169,110,.45);transition:box-shadow .25s ease,filter .25s ease}
- .nav .acct .btn::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.75) 50%,transparent 80%);transform:translateX(-120%);animation:navSheen 5s ease-in-out 1.2s infinite}
- .nav .acct .btn:hover{transform:none;filter:brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px rgba(13,10,7,.2),0 10px 26px rgba(201,169,110,.6)}
+ /* De knop: het gewone goud van de site, met een lichtveeg die er af en toe overheen glijdt (en direct bij hover). */
+ .nav .acct .btn{position:relative;isolation:isolate;overflow:hidden;height:40px;padding:0 22px;font-size:14px;line-height:1}
+ .nav .acct .btn::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.6) 50%,transparent 80%);transform:translateX(-120%);animation:navSheen 5s ease-in-out 1.2s infinite}
+ .nav .acct .btn:hover{transform:none}
  .nav .acct .btn:hover::after{animation:navSheen 1s ease-out 1 both}
- .nav .acct .btn:active{filter:brightness(.95);box-shadow:inset 0 1px 3px rgba(13,10,7,.25)}
+ .nav .acct .btn:active{background:var(--gold2,#806634);color:#fff}
  .nav .redeem:focus-visible,.nav .acct .portal:focus-visible,.nav .acct .btn:focus-visible{outline:2px solid var(--ink,#0D0A07);outline-offset:2px}
 }
 /* Smal desktop: cadeau inwisselen alleen als icoon, CTA blijft leesbaar. */
