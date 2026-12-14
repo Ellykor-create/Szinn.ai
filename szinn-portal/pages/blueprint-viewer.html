@@ -405,6 +405,7 @@
       $('loading').hidden = true; book.hidden = false;
       let opened = true;
       try { opened = localStorage.getItem('szinn_bp_opened_' + orderId) === '1'; } catch (e) {}
+      if (params.has('cadeau')) opened = false; // demo: ?cadeau speelt het uitpakken altijd opnieuw af
       if (!opened) { cur = 1; ceremony = true; book.classList.add('ceremony', 'arrive'); }
       else { $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false; }
       // Het cadeau verschijnt pas als de omslag eronder klaarligt.
