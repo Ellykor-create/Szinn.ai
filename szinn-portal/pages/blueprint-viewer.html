@@ -68,6 +68,7 @@
     .rd-stage.dragging { cursor: grabbing; }
     .rd-book {
       margin: auto; display: flex; position: relative; transform-origin: center center; perspective: 2600px;
+      translate: var(--sx, 0px) var(--dy, 0px);
       transition: translate .85s cubic-bezier(.45, .05, .25, 1), scale 1s cubic-bezier(.22, .61, .36, 1), opacity .9s ease;
     }
     .rd-page { position: relative; background: #fff; overflow: hidden; box-shadow: 0 2px 6px rgba(60, 45, 20, .10), 0 18px 48px -12px rgba(60, 45, 20, .28); }
@@ -84,10 +85,9 @@
     .rd-face.back .rd-shade { background: linear-gradient(270deg, rgba(60,45,20,.28), rgba(60,45,20,0) 70%); }
 
     /* Eerste keer openen */
-    .rd-book.ceremony { scale: .72; }
-    .rd-book.ceremony, .rd-book.opening { transform-origin: center top; }
-    .rd-book.arrive { opacity: 0; translate: 0 18px; }
-    .rd-intro { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 20px 12px; transition: opacity .4s ease; }
+    .rd-book.ceremony { scale: var(--cs, .72); }
+    .rd-book.arrive { opacity: 0; }
+    .rd-intro { position: absolute; left: 0; right: 0; top: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 20px; transition: opacity .4s ease; }
     .rd-intro.out { opacity: 0; pointer-events: none; }
     .rd-intro h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; margin: 0; text-wrap: balance; }
     .rd-intro p { margin: 0; color: var(--soft); font-size: 15px; }
@@ -410,7 +410,7 @@
       // Het cadeau verschijnt pas als de omslag eronder klaarligt.
       await layout();
       if (!opened) startCeremony();
-      new ResizeObserver(debounce(async () => { await layout(); if (phase === 'gift') placeGift(); }, 120)).observe(stage);
+      new ResizeObserver(debounce(async () => { await layout(); centerCeremony(); if (phase === 'gift') placeGift(); }, 120)).observe(stage);
     }
 
     // De eerste keer: een ingepakt cadeau. Tik erop: het licht op als een ster, het beeld
@@ -421,7 +421,21 @@
       $('introH').textContent = h; $('introP').textContent = p; $('openBtn').textContent = btn;
       for (const el of intro.children) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
     }
+    // Boek en tekst als één groep in het midden van het scherm.
+    function centerCeremony() {
+      if (!ceremony) return;
+      const H = stage.clientHeight, pad = stage.clientWidth <= 760 ? 12 : 28, gap = stage.clientWidth <= 760 ? 20 : 28;
+      const bh = parseFloat((book.querySelector('.rd-page') || {}).style?.height) || 0;
+      if (!bh) return;
+      const ih = Math.max(intro.offsetHeight, 150);
+      const sc = Math.max(.4, Math.min(.86, (H - ih - gap - 2 * pad) / bh));
+      const top = (H - (bh * sc + gap + ih)) / 2;
+      book.style.setProperty('--cs', sc);
+      book.style.setProperty('--dy', (top + bh * sc / 2 - H / 2) + 'px');
+      intro.style.top = (top + bh * sc + gap) + 'px';
+    }
     async function placeGift() {
+      centerCeremony();
       await Promise.all(book.getAnimations().map(an => an.finished.catch(() => {})));
       const cover = book.querySelector('.rd-page:not(.blank)');
       if (!cover) return;
@@ -432,8 +446,8 @@
       phase = 'gift';
       gift.setAttribute('aria-label', T.giftLbl);
       setIntro(T.giftH, T.giftP, T.unwrap);
-      await placeGift();
-      gift.hidden = false; intro.hidden = false;
+      intro.hidden = false; await placeGift();
+      gift.hidden = false;
       setTimeout(() => $('openBtn').focus({ preventScroll: true }), 900);
     }
     gift.addEventListener('click', () => unwrap());
@@ -495,8 +509,7 @@
       ceremony = false;
       try { localStorage.setItem('szinn_bp_opened_' + orderId, '1'); } catch (e) {}
       intro.classList.add('out');
-      book.classList.add('opening'); book.classList.remove('ceremony');
-      setTimeout(() => book.classList.remove('opening'), 1100);
+      book.classList.remove('ceremony'); book.style.setProperty('--dy', '0px');
       setTimeout(() => {
         intro.hidden = true;
         $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
@@ -573,7 +586,7 @@
         flipping = flip(old, els, dir, shift);
         await flipping; flipping = null;
       } else {
-        book.replaceChildren(...els); book.style.transform = ''; book.style.translate = `${shift}px 0`;
+        book.replaceChildren(...els); book.style.transform = ''; book.style.setProperty('--sx', shift + 'px');
       }
       stage.classList.toggle('zoomed', zoom > 1.001);
       updateChrome(pages);
@@ -598,7 +611,7 @@
       leaf.append(front, back);
       book.style.transform = '';
       book.replaceChildren(...baseEls, leaf);
-      book.style.translate = `${shift}px 0`;
+      book.style.setProperty('--sx', shift + 'px');
       const opt = { duration: 850, easing: 'cubic-bezier(.45, .05, .25, 1)', fill: 'forwards' };
       leaf.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], opt);
       front.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], opt);
