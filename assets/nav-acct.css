@@ -1,33 +1,47 @@
-/* Portaal + Blueprint-CTA als één gesplitste knop in de navigatie (dec 2026).
-   Eén vorm i.p.v. twee losse elementen: een omlijnd deel ("jouw plek") dat vastzit
-   aan het gevulde deel ("begin hier"). Zelfde hoekradius als .btn op de site.
+/* Navigatie (dec 2026): menu links naast het merk, rechts cadeau inwisselen als
+   rustige link, het portaal als rond icoon en één glanzende gouden knop. Eén accent in de balk; de rest is tekst.
    Geladen ná de inline <style>, dus wint bij gelijke specificiteit. */
-.nav .acct{display:inline-flex;align-items:stretch;height:44px;border:1px solid var(--gold,#C9A96E);border-radius:5px;overflow:hidden;flex:0 0 auto;transition:border-color .2s ease}
-.nav .acct:hover{border-color:var(--gold2,#A8884A)}
-.nav .acct .portal{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 14px;font-size:14px;font-weight:500;color:var(--ink,#0D0A07);transition:background-color .2s ease}
-.nav .acct .portal svg{width:17px;height:17px;flex:0 0 17px}
-.nav .acct .portal:hover{background:rgba(201,169,110,.16);color:var(--ink,#0D0A07)}
-.nav .acct .portal:active{background:rgba(201,169,110,.28)}
-/* De knop zit vast in de groep: geen eigen rand, hoek of sprongetje bij hover. */
-.nav .acct .btn{display:inline-flex;align-items:center;margin:0;border:0;border-radius:0;padding:0 20px;font-size:14px;line-height:1;white-space:nowrap;box-shadow:none;transition:background-color .2s ease}
-.nav .acct .btn:hover{transform:none;background:#D6B87E}
-.nav .acct .btn:active{background:var(--gold2,#A8884A)}
-.nav .acct .portal:focus-visible,.nav .acct .btn:focus-visible{outline:2px solid var(--ink,#0D0A07);outline-offset:-4px;border-radius:4px}
-/* Smal desktop: portaal alleen als icoon, CTA blijft leesbaar. */
-@media(max-width:1180px){.nav .acct .portal{padding:0 12px}.nav .acct .portal span{display:none}.nav .acct .btn{padding:0 14px;font-size:13px}}
+@media(min-width:1001px){
+ .nav ul{margin:0 auto 0 clamp(12px,2.6vw,40px);gap:32px}
+ /* Oudere pagina's met het lange menu (uitklappers): krapper, en het merk breekt niet af. */
+ .nav ul:has(>li.has){gap:20px}
+ .nav .brand{flex:0 0 auto}.nav .brand small{white-space:nowrap}
+ .nav .right{gap:4px}
+ .nav .acct{display:inline-flex;align-items:center;gap:14px;flex:0 0 auto}
+ .nav .redeem,.nav .acct .portal{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:5px;font-size:14px;font-weight:500;color:var(--ink2,#1C1410);transition:background-color .2s ease,color .2s ease}
+ .nav .redeem svg,.nav .acct .portal svg{width:17px;height:17px;flex:0 0 17px}
+ .nav .redeem:hover,.nav .acct .portal:hover{background:rgba(201,169,110,.16);color:var(--ink,#0D0A07)}
+ .nav .redeem:active,.nav .acct .portal:active{background:rgba(201,169,110,.28)}
+ /* Portaal: alleen het poppetje in een rondje. */
+ .nav .acct .portal{width:40px;padding:0;justify-content:center;border:1px solid var(--gold,#C9A96E);border-radius:50%;background:#fff}
+ /* De knop: gouden verloop met een lichtveeg die er af en toe overheen glijdt (en direct bij hover). */
+ .nav .acct .btn{position:relative;isolation:isolate;overflow:hidden;height:40px;padding:0 22px;font-size:14px;line-height:1;border:1px solid #B8955A;background:linear-gradient(180deg,#E6CD98 0%,#CDAE74 52%,#BC9A5E 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(13,10,7,.2),0 6px 18px rgba(201,169,110,.45);transition:box-shadow .25s ease,filter .25s ease}
+ .nav .acct .btn::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.75) 50%,transparent 80%);transform:translateX(-120%);animation:navSheen 5s ease-in-out 1.2s infinite}
+ .nav .acct .btn:hover{transform:none;filter:brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px rgba(13,10,7,.2),0 10px 26px rgba(201,169,110,.6)}
+ .nav .acct .btn:hover::after{animation:navSheen 1s ease-out 1 both}
+ .nav .acct .btn:active{filter:brightness(.95);box-shadow:inset 0 1px 3px rgba(13,10,7,.25)}
+ .nav .redeem:focus-visible,.nav .acct .portal:focus-visible,.nav .acct .btn:focus-visible{outline:2px solid var(--ink,#0D0A07);outline-offset:2px}
+}
+/* Smal desktop: cadeau inwisselen alleen als icoon, CTA blijft leesbaar. */
+@media(min-width:1001px) and (max-width:1180px){.nav ul{gap:22px}.nav .redeem{padding:0 10px}.nav .acct{gap:10px}.nav .acct .btn{padding:0 14px;font-size:13px}}
+@keyframes navSheen{0%{transform:translateX(-120%)}22%,100%{transform:translateX(290%)}}
+/* Het woord bij het poppetje blijft er voor schermlezers (op elke breedte), alleen niet in beeld. */
+.nav .acct .portal span{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Zachte schaduw zodra je scrolt (alleen waar de browser het zonder script kan). */
+@supports (animation-timeline:scroll()){.nav{animation:navLift linear both;animation-timeline:scroll();animation-range:0 80px}@keyframes navLift{to{box-shadow:0 6px 24px rgba(13,10,7,.09)}}}
 /* Mobiel: CTA zit in het menu en de sticky balk; de groep wordt een rond icoon zoals de cadeauknop. */
 @media(max-width:1000px){
- .nav .acct{width:38px;height:38px;border-radius:50%;justify-content:center;background:#fff}
+ .nav .acct{display:inline-flex;align-items:stretch;overflow:hidden;width:38px;height:38px;border:1px solid var(--gold,#C9A96E);border-radius:50%;justify-content:center;background:#fff}
  .nav .acct .portal{padding:0;width:100%;justify-content:center}
  .nav .acct .btn{display:none}
  .nav .acct .portal::before{width:44px}
 }
-@media (prefers-reduced-motion:reduce){.nav .acct,.nav .acct .portal,.nav .acct .btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.nav .redeem,.nav .acct .portal,.nav .acct .btn{transition:none}.nav .acct .btn::after,.nav .acct .btn:hover::after{animation:none}}
 
 /* Taalkeuze vast rechtsonder in beeld, met vlaggetjes (dec 2026).
    backdrop-filter moet van .nav af: die maakt .nav anders het ankerpunt voor position:fixed
    en dan blijft de knop bovenin hangen. De balk is al 95% dekkend, dus je ziet het verschil niet. */
-.nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cream,#F9F5F0)} /* dekkend: zonder blur schemerde de pagina er anders doorheen */
 .nav .lang{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:5;gap:4px;padding:5px;background:#fff;border:1px solid var(--gold,#C9A96E);border-radius:999px;box-shadow:0 8px 28px rgba(13,10,7,.18);font-size:13px}
 .nav .lang a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px 0 10px;border-radius:999px;transition:background-color .2s ease}
 .nav .lang a:not(.on):hover{background:rgba(201,169,110,.16)}
