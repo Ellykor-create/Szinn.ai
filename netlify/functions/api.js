@@ -1924,7 +1924,9 @@ app.post('/api/admin/regenerate/:orderId', async (req, res) => {
 app.post('/api/internal/blueprint-result', async (req, res) => {
   const kit = require('../../lib/kit-worker');
   const { orderId, ok, error, hold, texts, mail, rondes, pages, files, secret } = req.body || {};
-  if (!kit.validCallbackSecret(secret)) return res.status(403).json({ error: 'forbidden' });
+  // Geldig met het gedeelde geheim óf met het order-token uit de callback-URL (alleen voor díe order).
+  if (!kit.validCallbackSecret(secret) && !(req.query.o === orderId && kit.validCallbackToken(orderId, req.query.t)))
+    return res.status(403).json({ error: 'forbidden' });
   const lang = req.body?.lang === 'en' ? 'en' : 'nl';
   if (ok) {
     // Eigen blob per order: gaat de statuswijziging hieronder toch verloren, dan herstelt failStuckOrders hieruit.

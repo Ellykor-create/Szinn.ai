@@ -19,3 +19,8 @@ new_modules/
 
 # Aangeleverd bronmateriaal (video-bronnen, coachingdocumenten, voorbeeldklanten) — niet committen
 /additionInfo/
+
+# Lokale kopie van staging-sleutels: nooit committen (repo is publiek)
+staging.env
+*.env
+!.env.example
