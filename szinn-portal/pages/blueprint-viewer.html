@@ -350,20 +350,20 @@
       $('loading').hidden = true; book.hidden = false;
       let opened = true;
       try { opened = localStorage.getItem('szinn_bp_opened_' + orderId) === '1'; } catch (e) {}
-      if (!opened) { cur = 1; startCeremony(); }
+      if (!opened) { cur = 1; ceremony = true; book.classList.add('ceremony', 'arrive'); }
       else { $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false; }
-      layout();
+      // Omslag en tekst verschijnen samen, pas als de omslag getekend is.
+      await layout();
+      if (!opened) startCeremony();
       new ResizeObserver(debounce(layout, 120)).observe(stage);
     }
 
     // De eerste keer: een gesloten boek met je naam eronder, dat je zelf openslaat.
     let ceremony = false;
     function startCeremony() {
-      ceremony = true;
       const first = ((currentOrder && currentOrder.clientName) || '').trim().split(/\s+/)[0];
       $('introH').textContent = T.introH(first); $('introP').textContent = T.introP; $('openBtn').textContent = T.open;
       $('intro').hidden = false;
-      book.classList.add('ceremony', 'arrive');
       requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('arrive')));
       setTimeout(() => $('openBtn').focus({ preventScroll: true }), 900);
     }
@@ -402,7 +402,7 @@
       if (!pdf) return;
       // Spread alleen als twee pagina's naast elkaar nog bijna even groot zijn als één.
       spread = stage.clientWidth >= 720 && fitScale(2) >= fitScale(1) * .8;
-      render(false);
+      return render(false);
     }
 
     // Spread = altijd twee vakken: omslag rechts (links leeg), laatste losse pagina links.
