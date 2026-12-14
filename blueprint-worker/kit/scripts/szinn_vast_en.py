@@ -188,6 +188,7 @@ CHIRON_INTRO = 'In astrology Chiron marks a tender place that can become a sourc
 GETALLEN_QUOTE = 'Within this symbolic language: numbers mirror, they prove nothing.'
 NUM_TECH = 'Pythagorean system · Calculated from {datum} and the birth name {geboortenaam} · Master numbers not reduced'
 LP_CONTROLE = 'Adding the digits of {datum} one by one gives {som}, which also reduces to {lp}, so your Life Path is the same either way.'
+LP_CONTROLE_ANDERS = 'Adding the digits of {datum} one by one gives {som}, which reduces to {kort}. We first reduce the day, month and year separately so that a master number stays visible: that gives {lp}.'
 NAAM_REKEN = 'Your full birth name is used here: {geboortenaam}. Together its letters add up to {totaal}.'
 NUM_INTRO = """<p>Numerology is the study of the symbolic and energetic meaning of numbers. The system we use is named after Pythagoras and follows his idea that numbers have a quality of their own: every number from 1 to 9 carries its own energy, its own character, its own movement. It does not predict what will happen; it makes visible which energies and patterns are active in your life. Within this symbolic language: numbers mirror, they prove nothing.</p>
 """

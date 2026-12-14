@@ -252,7 +252,13 @@ kern = cards([
     f'<div class="lab">{KOP["geboortedag"]}</div><div class="num">{F["geboortedag"]}</div><p class="small">{F["gd_stappen"]}</p>',
     f'<div class="lab">{KOP["persoonlijk_jaar"]} {F["pj2_jaar"]}</div><div class="num">{F["pj2"]}</div><p class="small">{F["pj2_stappen"]}</p>'], eq=True)
 cijfers = f"{F['dag']:02d}{F['maand']:02d}{F['jaar']}"
-lp_controle = f'<p class="small">{LP_CONTROLE.format(datum=f"{F["dag"]:02d}-{F["maand"]:02d}-{F["jaar"]}", som=sum(map(int, cijfers)), lp=F["levenspad"])}</p>'
+def _kort(n):   # optellen tot één cijfer, meestergetallen blijven staan
+    while n > 9 and n not in (11, 22, 33):
+        n = sum(map(int, str(n)))
+    return n
+_som = sum(map(int, cijfers))
+# de vaste zin "en dus ook op {lp}" klopte niet als de som een ander getal geeft (28-08-2000: 20 → 2, Levenspad 11)
+lp_controle = f'<p class="small">{(LP_CONTROLE if _kort(_som) == F["levenspad"] else LP_CONTROLE_ANDERS).format(datum=f"{F["dag"]:02d}-{F["maand"]:02d}-{F["jaar"]}", som=_som, kort=_kort(_som), lp=F["levenspad"])}</p>'
 OT = F.get('ondertoon')
 ondertoon = f'<p class="small">{X["ondertoon"].format(lp=F["levenspad"], getal=OT["getal"], som=OT["som"], naam=OT["naam"])}</p>' if OT else ''
 from szinn_numerologie import normaliseer, som as lettersom, naamdelen  # noqa: E402

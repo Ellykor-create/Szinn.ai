@@ -212,6 +212,7 @@ GETALLEN_QUOTE = 'Binnen deze symbolische taal geldt: getallen spiegelen, ze bew
 NUM_TECH = 'Pythagorisch systeem · Berekend vanuit {datum} en de geboortenaam {geboortenaam} · Meestergetallen niet gereduceerd'
 # Sjabloonzinnen van de build (gelijk in alle v7.1-voorbeelden, getallen uit de datalaag):
 LP_CONTROLE = 'Tel je alle cijfers van {datum} achter elkaar op, dan kom je op {som}, en dus ook op {lp}: beide rekenwijzen geven hetzelfde Levenspad.'
+LP_CONTROLE_ANDERS = 'Tel je alle cijfers van {datum} achter elkaar op, dan kom je op {som} en uiteindelijk op {kort}. Wij rekenen dag, maand en jaar eerst apart uit, zodat een meestergetal zichtbaar blijft: zo kom je op {lp}.'
 NAAM_REKEN = 'We rekenen met je volledige geboortenaam: {geboortenaam}. Alle letters samen tellen op tot {totaal}.'
 NUM_INTRO = """<p>Numerologie is de studie van de symbolische en energetische betekenis van getallen. Het systeem dat wij gebruiken is vernoemd naar Pythagoras en sluit aan bij zijn idee dat getallen een eigen kwaliteit hebben: elk getal van 1 tot en met 9 draagt een eigen energie, een eigen karakter, een eigen beweging. Het voorspelt niet wat er gaat gebeuren; het maakt zichtbaar welke energieën en patronen actief zijn in jouw leven. Binnen deze symbolische taal geldt: getallen spiegelen, ze bewijzen niets.</p>
 """

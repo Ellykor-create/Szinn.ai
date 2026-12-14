@@ -316,7 +316,8 @@ def v7(f, order, chart, tz, onbekend):
     dst = zone.dst(datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M'))
     f['zomertijd'] = bool(dst) and not ((order.get('tz') or 'Europe/Amsterdam') == 'Europe/Amsterdam' and y < 1977)
     # elementen in gewone woorden: zonder huis, met wat "weinig" en "ontbreekt" heet (§6.7.3)
-    laagste = min(k['aantal'] for k in f['el_kaarten'] if k['aantal'] >= 2) if any(k['aantal'] >= 2 for k in f['el_kaarten']) else None
+    # "het minst" alleen als geen element er minder heeft (vuur 2 naast lucht 1 is niet "het minst")
+    laagste = min(k['aantal'] for k in f['el_kaarten'])
     for k in f['el_kaarten']:
         e = k['element']
         per = {}

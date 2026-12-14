@@ -46,10 +46,19 @@ LANDCODE = {'Nederland': 'NL', 'Netherlands': 'NL', 'België': 'BE', 'Belgium': 
 def naamgenoten(plaats, land=None):
     """Zelfde bron als het intakeformulier (Open-Meteo): alle plaatsen met de naam van de beste treffer in het geboorteland
     (zonder land: in het land van de beste treffer), beste treffer eerst. Loenen geeft er drie."""
-    url = ('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + urllib.parse.quote(plaats)
-           + (f'&countryCode={LANDCODE[land]}' if land in LANDCODE else ''))
-    with urllib.request.urlopen(url, timeout=15) as r:
-        hits = json.load(r).get('results') or []
+    # Zowel Engels als Nederlands: met alleen language=en vond "Den Haag" (Engels: The Hague) een gehucht in Zuid-Afrika.
+    # Bij meerdere treffers wint de grootste plaats.
+    hits, gezien = [], set()
+    for taal in ('en', 'nl'):
+        url = (f'https://geocoding-api.open-meteo.com/v1/search?count=10&language={taal}&format=json&name=' + urllib.parse.quote(plaats)
+               + (f'&countryCode={LANDCODE[land]}' if land in LANDCODE else ''))
+        with urllib.request.urlopen(url, timeout=15) as r:
+            for h in json.load(r).get('results') or []:
+                if h.get('id') not in gezien:
+                    gezien.add(h.get('id')); hits.append(h)
+    hits.sort(key=lambda h: -(h.get('population') or 0))
+    if not hits:
+        return []
     return [h for h in hits if h['name'].lower() == hits[0]['name'].lower() and h.get('country_code') == hits[0].get('country_code')]
 
 

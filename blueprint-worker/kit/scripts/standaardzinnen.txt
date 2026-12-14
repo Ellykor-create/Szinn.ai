@@ -70,6 +70,8 @@ Jouw verdieping: de bijzonderheden van je kaart
 Tel je alle cijfers van
 achter elkaar op, dan kom je op
 : beide rekenwijzen geven hetzelfde Levenspad.
+en uiteindelijk op
+. Wij rekenen dag, maand en jaar eerst apart uit, zodat een meestergetal zichtbaar blijft: zo kom je op
 Elke planeet staat op deze cirkel op de plek van dat moment.
 Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in
 en amethist naar je Zuidknoop in
@@ -348,3 +350,10 @@ Binnen deze symbolische taal geldt: getallen spiegelen, ze bewijzen niets.
 Vier talen, één mogelijke spiegel.
 Jouw dagelijkse en seizoensritme op basis van jouw kaart.
 Ik geef mezelf toestemming om
+# verplichte formuleringen uit de schrijfopdracht (writer.py), zelfde in elke Blueprint
+komt heel dicht bij en keert dan om
+heel dicht bij komt en omkeert
+welke verschuiving dan bij me past
+reactiepatroon uit de dramadriehoek
+help me ontdekken welke verschuiving dan bij me past: naar Maker, Uitdager of Coach
+welke verschuiving dan bij me past: naar Maker, Uitdager of Coach

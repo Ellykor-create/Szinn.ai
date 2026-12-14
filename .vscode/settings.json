@@ -10,6 +10,7 @@
         "**/Flutter/ephemeral": true,
         "**/.symlinks": true,
         "**/.plugin_symlinks": true,
+        "**/.widget_preview": true,
         "**/.retool_types/**": true,
         "**/*tsconfig.json": true,
         ".cache": true,
