@@ -481,7 +481,7 @@ function paras(h) {
 const plain = h => paras(h).join(' ');
 
 const TABS = ['today', 'bp', 'rhythm', 'disc', 'more'];
-const PUBLIC = ['land', 'code', 'acc', 'birth'];
+const PUBLIC = ['code', 'birth']; // cadeaubon activeren; al het andere vraagt een login
 const NI = {
   today: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   bp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/></svg>',
@@ -639,9 +639,10 @@ function toast(m) {
 function resolve(r) {
   if (!SZ.screens[r]) r = '';
   if (!SZ.me) {
-    // Deeplink (bv. /app#start30 uit de opvolgmail): onthouden tot na het inloggen.
-    if (r && !PUBLIC.includes(r)) SZ._want = r;
-    return PUBLIC.includes(r) ? r : 'land';
+    if (PUBLIC.includes(r)) return r;
+    // Niet ingelogd: naar het inlogscherm. Een deeplink (bv. /app#start30 uit de opvolgmail) gaat mee als ?next.
+    location.replace('/portaal/inloggen?next=' + encodeURIComponent('/app' + (r ? '#' + r : '')));
+    return null;
   }
   // Gereset account (intake-toekenning, nog geen blueprint): direct naar de intake, zoals auth.js.
   if (SZ.me.mustIntake) { location.href = SZ.intakeUrl(); return null; }
@@ -694,18 +695,8 @@ addEventListener('hashchange', () => show(location.hash.slice(1)));
 // ── Schermen ─────────────────────────────────────────────────────────────────
 const S = SZ.screens;
 
-S.land = { render: () => `<div class="dark full scr-land" style="--bg:url(${SZ.img('milky')});--h:560px">${topbar()}<div class="pad" style="text-align:center">
-   <div class="lbl" style="color:#D9BE86;letter-spacing:.3em">1 · DISCOVER</div>
-   <div class="vland">[[gift]] ${t('vb_land')}</div>
-   <h1 class="t" style="font-size:36px;margin-top:8px">${t('welcome_t')}</h1><p class="it" style="margin:0 0 18px">${t('gift_rec')}</p>
-   <div class="vcard" style="background-image:url(${SZ.img('gift')});background-position:right center" role="img" aria-label="${t('voucher_t')}"><div><img src="${SZ.img('logo')}" alt=""><div style="font-size:12px;letter-spacing:.3em;margin-top:4px">SZINN</div><div style="font-size:24px;margin-top:4px">Alignment<br>Blueprint</div><div style="font-family:var(--sans);font-size:10.5px;letter-spacing:.25em;margin-top:8px;text-transform:uppercase">${t('voucher')}</div></div><span class="scan">[[scan]]</span></div>
-   <div class="cardc" style="text-align:left;margin-top:26px"><div class="rw" data-act="voucher" role="button" tabindex="0">[[gift]]<span>${t('l1')}</span><span class="chev">›</span></div><div class="rw" data-act="voucher" role="button" tabindex="0">[[scan]]<span>${t('l2')}</span><span class="chev">›</span></div><div class="rw" data-go="code" role="button" tabindex="0">[[compass]]<span>${t('l3')}</span><span class="chev">›</span></div></div>
-   <p class="lead" style="margin:14px 0">${t('land_tx')}</p>
-   <button class="btn" data-go="code">${t('act_bp')} →</button>
-   <p class="note" style="color:#EBD9AE;margin-top:14px">${t('have_acc')} <button class="link" data-go="acc">${t('login')}</button></p></div></div>` };
-
 S.code = {
-  render: p => `<div class="light full scr-code" style="--bg:url(${SZ.img('pyramid')});--h:640px;--pos:center 20%">${topbar(SZ.me ? 'more' : 'land')}<div class="pad" style="text-align:center">
+  render: p => `<div class="light full scr-code" style="--bg:url(${SZ.img('pyramid')});--h:640px;--pos:center 20%">${topbar(SZ.me ? 'more' : '')}<div class="pad" style="text-align:center">
    <div class="lbl" style="color:#D9BE86;letter-spacing:.3em">2 · ACTIVATE</div>
    <h1 class="t" style="font-size:38px;margin-top:8px">${t('world_t')}</h1>
    <div class="spc" style="height:250px"></div>
@@ -732,42 +723,6 @@ S.code = {
       }
     });
   },
-};
-
-S.acc = {
-  render: () => `<div class="light scr-acc"><div class="hero" style="height:230px;background-image:url(${SZ.img('terrace')})"><div class="topabs">${topbar('land')}</div><h2 class="t">${t('acc_login_t')}</h2></div><div class="pad"><p class="lead">${t('acc_login_tx')}</p>
-   <form id="loginf" novalidate>
-   <div class="field"><input id="am" type="email" placeholder="${t('f_mail')}" aria-label="${t('f_mail')}" autocomplete="email"></div>
-   <div class="field"><input id="ap" type="password" placeholder="${t('f_pw')}" aria-label="${t('f_pw')}" autocomplete="current-password"></div>
-   <div class="err" id="err" role="alert"></div><button class="btn" type="submit" id="loginbtn">${t('login')} →</button></form>
-   <div class="c" style="margin-top:8px"><button class="link" data-act="forgot">${t('forgot')}</button></div>
-   <div class="card" style="margin-top:18px"><div class="lbl">${t('no_acc')}</div><p class="note" style="margin:6px 0 12px">${t('then_acc')}</p><button class="btn ghost" data-go="code">${t('act_bp')} →</button></div>
-   <p class="note c" style="margin-top:12px">${t('privacy')}</p></div></div>`,
-  mount(root) {
-    root.querySelector('#loginf').addEventListener('submit', async e => {
-      e.preventDefault();
-      const email = $('am').value.trim(), password = $('ap').value, err = $('err'), btn = $('loginbtn');
-      if (!email || !password) { err.textContent = t('login_err'); return; }
-      err.textContent = ''; btn.disabled = true;
-      try {
-        await SZ.api('/api/auth/login', { body: { email, password, lang: SZ.lang, langPref: SZ.lang } });
-        await SZ.refreshMe();
-        const want = SZ._want || ''; SZ._want = null;
-        SZ.go(want);
-      } catch (x) { err.textContent = x.message; btn.disabled = false; }
-    });
-  },
-};
-SZ.actions.forgot = () => {
-  sheet(`<h2 class="t">${t('forgot')}</h2><p class="note">${t('forgot_tx')}</p><form id="fgf" novalidate><div class="field"><input id="fgm" type="email" placeholder="${t('f_mail')}" aria-label="${t('f_mail')}" autocomplete="email" value="${esc(($('am') || {}).value || '')}"></div><div class="err" id="fgerr" role="alert"></div><div class="okmsg" id="fgok" role="status"></div><button class="btn" type="submit" style="margin-bottom:10px">${t('forgot_btn')}</button></form><button class="btn dk" data-act="closesheet">${t('close')}</button>`);
-  $('fgf').addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = $('fgm').value.trim();
-    $('fgerr').textContent = ''; $('fgok').textContent = '';
-    if (!email) { $('fgerr').textContent = t('login_err'); return; }
-    try { await SZ.api('/api/auth/forgot-password', { body: { email, lang: SZ.lang } }); $('fgok').textContent = t('forgot_ok'); }
-    catch (x) { $('fgerr').textContent = x.message; }
-  });
 };
 
 // Geboortegegevens = stap 1 van de bestaande intake (geocoding, tijdvensters, toestemmingen,
@@ -1020,8 +975,8 @@ Object.assign(SZ.actions, {
   tocode: () => { closeSheet(); SZ.go('code'); },
   async logout() {
     try { await SZ.api('/api/auth/logout', { method: 'POST' }); } catch (e) {}
-    SZ.me = null; SZ.orders = []; SZ.order = null; SZ.bp = null; SZ._bpP = null; SZ._notif = null;
-    SZ.go('land');
+    // Uitloggen eindigt op de website; replace, zodat 'terug' niet in een leeg portaal uitkomt.
+    location.replace(SZ.lang === 'en' ? '/' : '/nl/');
   },
   // Bestaande Companion-zijmenu (companion-drawer.js), pas geladen bij het eerste gebruik.
   comp() {
@@ -1098,7 +1053,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (sub && SZ.me) {
     SZ.api('/api/subscription/confirm', { body: { session_id: sub } }).then(() => toast(t('sub_ok'))).catch(e => toast(e.message));
   }
-  if (code || sub || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
+  // Terug van Stripe (5 extra Companion-vragen): bijschrijven en de Companion openen.
+  const top = q.get('topup_session');
+  if (top && SZ.me) SZ.api('/api/companion/topup/confirm', { body: { session_id: top } }).catch(() => {}).finally(() => SZ.openCompanion());
+  if (code || sub || top || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
   show(location.hash.slice(1) || (code ? 'code' : ''));
 });
 })();

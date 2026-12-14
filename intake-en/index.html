@@ -1835,8 +1835,8 @@ function saveDraft() {
         : '<strong>Opgeslagen.</strong> Je antwoorden staan in je account.');
     } else if (res.status === 409) {
       draftToast(lang === 'en'
-        ? 'This email address already has an account. <a href="/szinn-portal/pages/login.html">Log in first</a>, then return here to continue.'
-        : 'Dit e-mailadres heeft al een account. <a href="/szinn-portal/pages/login.html">Log eerst in</a> en kom dan hier terug om verder te gaan.', true);
+        ? 'This email address already has an account. <a href="/app">Log in first</a>, then return here to continue.'
+        : 'Dit e-mailadres heeft al een account. <a href="/app">Log eerst in</a> en kom dan hier terug om verder te gaan.', true);
     } else {
       draftToast(lang === 'en' ? 'Saving failed — please try again.' : 'Opslaan is niet gelukt — probeer het opnieuw.', true);
     }

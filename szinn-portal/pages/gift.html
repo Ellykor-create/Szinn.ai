@@ -644,7 +644,7 @@ document.querySelectorAll('.snav [data-lang]').forEach(a => a.classList.toggle('
 $('burger').addEventListener('click', function () { const m = $('menu'); m.classList.toggle('open'); this.setAttribute('aria-expanded', m.classList.contains('open')); });
 $('menu').querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => $('menu').classList.remove('open')));
 // Portaal-link toont Dashboard als de bezoeker al is ingelogd (zoals op de homepage).
-fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => { if (r.ok) { const e = $('nav-portal-link'); e.querySelector('span').textContent = e.dataset.dash; e.href = '/portaal'; } }).catch(() => {});
+fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => { if (r.ok) { const e = $('nav-portal-link'); e.querySelector('span').textContent = e.dataset.dash; e.href = '/app'; } }).catch(() => {});
 
 let route = 2;
 let paidToken = null;

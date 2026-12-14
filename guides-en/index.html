@@ -458,7 +458,7 @@ p.center{text-align:center;}
     <a href="/save-the-date" class="nav-event">22 Aug</a>
   </div>
   <div class="nav-cta">
-    <a href="/szinn-portal/pages/login.html" class="btn-login" id="nav-portal-link"><span class="portal-prefix">My </span>Portal</a>
+    <a href="/app" class="btn-login" id="nav-portal-link"><span class="portal-prefix">My </span>Portal</a>
     <a href="/#bestellen" class="btn-nav">Sign up →</a>
   </div>
 </nav>
@@ -468,7 +468,7 @@ p.center{text-align:center;}
   fetch('/api/auth/me', {credentials:'same-origin'}).then(r => {
     if (r.ok) {
       const el = document.getElementById('nav-portal-link');
-      if (el) { el.textContent = 'Dashboard'; el.href = '/szinn-portal/pages/dashboard.html'; }
+      if (el) { el.textContent = 'Dashboard'; el.href = '/app'; }
     }
   }).catch(() => {});
 </script>

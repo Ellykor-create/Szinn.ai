@@ -528,7 +528,7 @@ body.geomode:not(.tourfull) .journey{display:block}
     <span class="bsig">Remember who you are</span>
   </div>
   <div class="who">
-    <a href="/portaal" class="btn backbtn" id="backBtn">&#8592; Dashboard</a>
+    <a href="/app#bp" class="btn backbtn" id="backBtn">&#8592; Dashboard</a>
     <div class="acct">
       <div class="acctxt">
         <span class="lbl" id="hdrName" data-en="Your mandala">Jouw mandala</span>
@@ -2470,7 +2470,7 @@ refreshLayerButtons();
     document.querySelectorAll('[data-en-aria]').forEach(function(e){ e.setAttribute('aria-label',e.getAttribute('data-en-aria')); });
     document.querySelectorAll('[data-en-title]').forEach(function(e){ e.title=e.getAttribute('data-en-title'); });
   }
-  var BACK=/[?&]from=app\b/.test(location.search) ? '/app#bp' : '/portaal';
+  var BACK='/app#bp';
   var bb=document.getElementById('backBtn'); if(bb) bb.href=BACK;
 
   /* ---------- helpers ---------- */

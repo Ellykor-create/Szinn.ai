@@ -49,10 +49,38 @@
   from = "/app/*"
   to = "/szinn-portal/app/index.html"
   status = 200
+# Het oude dashboard is dicht: elk adres ervan gaat geforceerd naar de nieuwe app
+# (force, want de bestanden bestaan nog en Netlify serveert een bestand vóór een redirect).
 [[redirects]]
   from = "/portaal"
-  to = "/szinn-portal/pages/dashboard.html"
-  status = 200
+  to = "/app"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/szinn-portal/pages/dashboard.html"
+  to = "/app"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/szinn-portal/pages/dashboard"
+  to = "/app"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/dashboard"
+  to = "/app"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/dashboard/*"
+  to = "/app"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/SZINN_Dashboard_Danillo.html"
+  to = "/app"
+  status = 301
+  force = true
 [[redirects]]
   from = "/portaal/inloggen"
   to = "/szinn-portal/pages/login.html"
@@ -118,10 +146,6 @@
   status = 302
 
 # Oude .html-pagina's 301 naar hun schone variant
-[[redirects]]
-  from = "/szinn-portal/pages/dashboard.html"
-  to = "/portaal"
-  status = 301
 [[redirects]]
   from = "/szinn-portal/pages/login.html"
   to = "/portaal/inloggen"

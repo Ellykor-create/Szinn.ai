@@ -286,7 +286,7 @@ footer a{color:var(--gold);text-decoration:none}
     </ul>
     <div class="right">
       <div class="lang"><a href="/events/introduction-evening-14-october" class="on" lang="en">EN</a><a href="/nl/events/introductieavond-14-oktober" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/szinn-portal/pages/login.html" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
+      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>My portal</span></a>
       <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Get my Blueprint</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="var m=document.getElementById('menu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
     </div>
@@ -405,7 +405,7 @@ footer a{color:var(--gold);text-decoration:none}
 /* Portal link: shows Dashboard when the visitor is signed in */
 fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
   if(r.ok){var e=document.getElementById('nav-portal-link');
-    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/szinn-portal/pages/dashboard.html';}}
+    if(e){e.querySelector('span').textContent=e.dataset.dash;e.href='/app';}}
 }).catch(function(){});
 </script>
 <script>

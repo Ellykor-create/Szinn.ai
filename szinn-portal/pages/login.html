@@ -387,7 +387,7 @@
   </div>
 
   <div class="login-topbar">
-    <a class="back-link" href="https://szinn.ai" id="backLink">&#8592; Terug naar szinn.ai</a>
+    <a class="back-link" href="/" id="backLink">&#8592; Terug naar szinn.ai</a>
     <div class="langsw"><button data-l="nl">NL</button><button data-l="en">EN</button></div>
   </div>
 
@@ -456,7 +456,7 @@
 
         <p class="login-footer" id="tFooter">
           Nog geen account? Na je bestelling op
-          <a href="https://szinn.ai" target="_blank">szinn.ai</a>
+          <a href="/">szinn.ai</a>
           ontvang je automatisch toegang.
         </p>
       </div>
@@ -476,7 +476,7 @@
       document.getElementById('tPassword').textContent = 'Password';
       document.getElementById('btn-text').textContent = 'Log in';
       document.getElementById('tOr').textContent = 'or';
-      document.getElementById('tFooter').innerHTML = 'No account yet? After your order at <a href="https://szinn.ai" target="_blank">szinn.ai</a> you automatically receive access.';
+      document.getElementById('tFooter').innerHTML = 'No account yet? After your order at <a href="/">szinn.ai</a> you automatically receive access.';
       document.getElementById('email').placeholder = 'name@example.com';
     }
     document.querySelectorAll('.langsw button').forEach(b => {
@@ -489,7 +489,7 @@
     });
 
     // Na inloggen terug naar ?next (bv. de journey uit de klaar-mail); alleen eigen paden.
-    const NEXT = (n => n && /^\/(?![\/\\])/.test(n) ? n : '/portaal')(new URLSearchParams(location.search).get('next'));
+    const NEXT = (n => n && /^\/(?![\/\\])/.test(n) ? n : '/app')(new URLSearchParams(location.search).get('next'));
 
     // Redirect if already logged in (server session check)
     SzinnAuth.checkSession().then(loggedIn => {

@@ -394,7 +394,7 @@ app.get('/szinn-portal/blueprints/:filename', (req, res, next) => {
 // Vaste, nette aliassen naar de portal- en cadeaupagina's.
 const PAGE_ALIASES = {
   '/app': 'szinn-portal/app/index.html', // zoals de /app-redirect in netlify.toml
-  '/portaal': 'szinn-portal/pages/dashboard.html',
+  '/portaal': 'szinn-portal/app/index.html', // oude dashboard is dicht (netlify.toml stuurt hier 301 naar /app)
   '/portaal/inloggen': 'szinn-portal/pages/login.html',
   '/portaal/vragenlijst': 'szinn-portal/pages/questionnaire.html',
   '/portaal/blueprint': 'szinn-portal/pages/blueprint-viewer.html',
@@ -502,7 +502,7 @@ app.use((req, res, next) => {
   if (req.method === 'GET' && req.path.endsWith('.html') && !req.path.startsWith('/szinn-portal/blueprints/')) {
     let clean = req.path.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
     const map = {
-      '/szinn-portal/pages/dashboard': '/portaal',
+      '/szinn-portal/pages/dashboard': '/app',
       '/szinn-portal/pages/login': '/portaal/inloggen',
       '/szinn-portal/pages/questionnaire': '/portaal/vragenlijst',
       '/szinn-portal/pages/blueprint-viewer': '/portaal/blueprint',

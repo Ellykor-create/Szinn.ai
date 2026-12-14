@@ -29,13 +29,13 @@ const SzinnNav = {
     nav.innerHTML = `
       <nav class="nav">
         <div class="nav-inner">
-          <a href="/portaal" class="nav-logo">
+          <a href="/app" class="nav-logo">
             <img src="/szinn-portal/assets/img/logo-gold.png" alt="SZINN" onerror="this.style.display='none'">
             <span class="nav-logo-text">SZINN</span>
           </a>
 
           <ul class="nav-links" id="nav-links">
-            <li><a href="/portaal" data-page="dashboard">Dashboard</a></li>
+            <li><a href="/app" data-page="dashboard">Dashboard</a></li>
             <li><a href="/portaal/vragenlijst" data-page="questionnaire">${en ? 'Questionnaire' : 'Vragenlijst'}</a></li>
             <li><a href="#" onclick="SzinnAuth.logout(); return false;">${en ? 'Log out' : 'Uitloggen'}</a></li>
           </ul>

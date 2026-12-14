@@ -1470,7 +1470,9 @@
       var ul = el("z-uitlog");
       if (ul && T("zijUitloggen")) {
         ul.querySelector("span").textContent = T("zijUitloggen");
-        ul.href = adres(d.uitlogHref || "{dashboard}");
+        /* echt uitloggen (auth.js), niet alleen terug naar het dashboard */
+        ul.href = "#";
+        ul.onclick = function () { SzinnAuth.logout(); return false; };
         ul.hidden = false;
       }
       acc.hidden = false;

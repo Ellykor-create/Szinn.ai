@@ -31,9 +31,10 @@ const SzinnAuth = {
   },
 
   async logout() {
-    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
     this.currentUser = null;
-    window.location.href = '/portaal/inloggen';
+    // Uitloggen eindigt op de website (taal volgt de interface).
+    window.location.replace(localStorage.getItem('szinn_lang') === 'en' ? '/' : '/nl/');
   },
 
   isAuthenticated() {
