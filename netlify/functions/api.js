@@ -134,7 +134,12 @@ async function ensureSalesData(db) {
   let changed = false;
   for (const acc of SUPER_ACCOUNTS) {
     let user = db.users.find(u => u.email.toLowerCase() === acc.email);
-    const orderExists = user && db.orders.some(o => o.id === acc.orderId);
+    let orderExists = user && db.orders.some(o => o.id === acc.orderId);
+    // Heeft het account een eigen voltooide blueprint, dan hoort er geen demo-order (Barry)
+    // naast: die werd bij het inloggen als nieuwste aangemaakt en verdrong de echte.
+    const own = user && db.orders.some(o => o.user_id === user.id && o.id !== acc.orderId && o.status === 'completed');
+    if (own && orderExists) { db.orders.splice(db.orders.findIndex(o => o.id === acc.orderId), 1); changed = true; }
+    if (own) orderExists = true;
     const hasChannel = user && (user.notify_channel === 'email' || user.notify_channel === 'whatsapp');
     if (orderExists && user.dashboard_access === 'on' && hasChannel) continue;
     changed = true;
