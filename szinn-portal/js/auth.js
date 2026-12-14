@@ -46,6 +46,12 @@ const SzinnAuth = {
   },
 
   async requireAuth() {
+    // Terug-knop na uitloggen haalt de pagina uit de browsercache (bfcache) zonder
+    // scripts opnieuw te draaien: dan herladen, zodat deze controle opnieuw loopt.
+    if (!this._guarded) {
+      this._guarded = true;
+      window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    }
     try {
       const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
       if (!res.ok) throw new Error();

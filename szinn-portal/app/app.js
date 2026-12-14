@@ -1037,6 +1037,9 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]:not(button)')) { e.preventDefault(); e.target.click(); }
 });
 
+// Terug-knop na uitloggen: de pagina komt uit de browsercache; herladen zodat de login-check opnieuw loopt.
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
 // ── Start ────────────────────────────────────────────────────────────────────
 // Na challenge.js (DOMContentLoaded valt pas als alle gewone scripts gedraaid hebben).
 document.addEventListener('DOMContentLoaded', async () => {
