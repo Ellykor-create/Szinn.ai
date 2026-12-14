@@ -856,7 +856,7 @@ S.book = {
    <a class="btn" id="bookpay" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
   },
   // De server kiest de betaalpagina (betaallink of eigen checkout); lukt dat niet, dan de vaste link in href.
-  bind: () => {
+  mount() {
     $('bookpay').addEventListener('click', async e => {
       e.preventDefault();
       const href = e.currentTarget.href;
