@@ -303,6 +303,7 @@ const TX={
  "faq":["Questions & answers","Vragen & antwoorden"],
  "give":["Give a Blueprint as a gift","Geef een Blueprint cadeau"],
  "logout":["Log out","Uitloggen"],
+ "to_site":["Back to website","Terug naar de website"],
  "s30_t":["My 30-day challenge","Mijn 30 dagen challenge"],
  "s30_1":["You choose one goal of your own, together with the SZINN Companion.","Je kiest één eigen doel, samen met de SZINN Companion."],
  "s30_2":["Every morning: how to think, act and feel today, from your Blueprint.","Elke ochtend: hoe je vandaag denkt, handelt en voelt, vanuit je Blueprint."],
@@ -686,7 +687,9 @@ function render() {
   $('scr').classList.toggle('hasnav', inApp);
   document.body.classList.toggle('inapp', inApp);
   $('nav').innerHTML = `<div class="navlogo"><img src="${SZ.img('logo')}" alt=""><span>SZINN</span></div>` +
-    TABS.map(x => `<button data-go="${x}" class="${tab === x ? 'on' : ''}"${tab === x ? ' aria-current="page"' : ''}>${NI[x]}${t('n_' + x)}</button>`).join('');
+    TABS.map(x => `<button data-go="${x}" class="${tab === x ? 'on' : ''}"${tab === x ? ' aria-current="page"' : ''}>${NI[x]}${t('n_' + x)}</button>`).join('') +
+    `<a class="navw" href="${SZ.site()}"><span aria-hidden="true">←</span> ${t('to_site')}</a>`;
+  $('compfab').innerHTML = ico('[[spark]]') + '<span>Companion</span>'; // zichtbaar via body.inapp (app.css)
   view();
   if (s.mount) { try { s.mount($('scr'), SZ.params || {}); } catch (e) { console.error('mount ' + r + ' faalde:', e); } }
 }
@@ -757,7 +760,7 @@ S.making = {
        <p class="note c" style="color:#CDBB98;margin:6px 0 0">${t('making_tx')}</p>`);
     }
     return `<div class="bgimg mk scr-making" style="background-image:url(${SZ.img('ready')})">${topbar()}<div class="pad mkp">${body}
-      <div class="c" style="margin-top:18px"><button class="link" data-act="logout">${t('logout')}</button></div></div></div>`;
+      <div class="c" style="margin-top:18px"><a class="link" href="${SZ.site()}">${t('to_site')}</a> <button class="link" data-act="logout">${t('logout')}</button></div></div></div>`;
   },
   mount() {
     const o = SZ.order;
@@ -943,7 +946,7 @@ S.more = {
    <div class="card"><div class="lbl">${t('f_lang')}</div><div class="opts"><button data-lang="en" class="${SZ.lang === 'en' ? 'on' : ''}" aria-pressed="${SZ.lang === 'en'}">English</button><button data-lang="nl" class="${SZ.lang === 'nl' ? 'on' : ''}" aria-pressed="${SZ.lang === 'nl'}">Nederlands</button></div></div>
    <div class="card"><div class="lbl">${t('reminders')}</div>${remBody}</div>
    <div class="card list"><div class="li" data-go="code" role="button" tabindex="0">[[gift]] ${t('vb_more')}<span class="chev">›</span></div></div>
-   <div class="card list"><div class="li" data-act="comp" role="button" tabindex="0">[[spark]] ${t('companion')}<span class="chev">›</span></div><a class="li" href="${SZ.lang === 'en' ? '/en/faq' : '/faq'}" style="color:inherit;text-decoration:none"><span class="qi" aria-hidden="true">?</span> ${t('faq')}<span class="chev">›</span></a><a class="li" href="${SZ.lang === 'en' ? '/gift' : '/nl/cadeau'}" style="color:inherit;text-decoration:none">[[gift]] ${t('give')}<span class="chev">›</span></a><div class="li" data-act="logout" role="button" tabindex="0">[[out]] ${t('logout')}<span class="chev">›</span></div></div></div></div>`;
+   <div class="card list"><div class="li" data-act="comp" role="button" tabindex="0">[[spark]] ${t('companion')}<span class="chev">›</span></div><a class="li" href="${SZ.lang === 'en' ? '/en/faq' : '/faq'}" style="color:inherit;text-decoration:none"><span class="qi" aria-hidden="true">?</span> ${t('faq')}<span class="chev">›</span></a><a class="li" href="${SZ.lang === 'en' ? '/gift' : '/nl/cadeau'}" style="color:inherit;text-decoration:none">[[gift]] ${t('give')}<span class="chev">›</span></a><a class="li" href="${SZ.site()}" style="color:inherit;text-decoration:none">[[compass]] ${t('to_site')}<span class="chev">›</span></a><div class="li" data-act="logout" role="button" tabindex="0">[[out]] ${t('logout')}<span class="chev">›</span></div></div></div></div>`;
   },
   mount() {
     if (SZ._notif) return;
@@ -978,7 +981,7 @@ Object.assign(SZ.actions, {
   async logout() {
     try { await SZ.api('/api/auth/logout', { method: 'POST' }); } catch (e) {}
     // Uitloggen eindigt op de website; replace, zodat 'terug' niet in een leeg portaal uitkomt.
-    location.replace(SZ.lang === 'en' ? '/' : '/nl/');
+    location.replace(SZ.site());
   },
   // Bestaande Companion-zijmenu (companion-drawer.js), pas geladen bij het eerste gebruik.
   comp() {
@@ -1013,6 +1016,7 @@ Object.assign(SZ.actions, {
 });
 
 SZ.openCompanion = () => SZ.actions.comp();
+SZ.site = () => (SZ.lang === 'en' ? '/' : '/nl/'); // de website in de taal van het portaal
 
 // ── Klikken en toetsen ───────────────────────────────────────────────────────
 document.addEventListener('click', e => {

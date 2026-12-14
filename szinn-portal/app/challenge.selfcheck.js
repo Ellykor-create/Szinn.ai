@@ -78,7 +78,10 @@ setTimeout(() => {
   assert.ok(SZ.screens.today.render({}).includes('data-c="endq"'), 'dag 30: afrondingsgesprek');
   // Elke cx_-sleutel heeft EN en NL.
   for (const [k, v] of Object.entries(T)) if (k.startsWith('cx_')) assert.ok(Array.isArray(v) && v[0] && v[1], 'tweetalig: ' + k);
-  st.status = 'none'; assert.ok(SZ.screens.today.render({}).includes('id="q1"'));
+  // Betaald zonder doel: Vandaag toont de uitnodiging, startscherm leidt naar de vragen (#goal).
+  st.status = 'none'; th = SZ.screens.today.render({}); assert.ok(th.includes('data-to="start30"') && !th.includes('id="q1"'), 'vandaag: eerst de 30 dagen-kaart');
+  const sh30 = SZ.screens.start30.render({}); assert.ok(sh30.includes('data-to="goal"') && !sh30.includes('data-c="pay"'), 'startscherm: betaald gaat naar doel');
+  assert.ok(SZ.screens.goal.render({}).includes('id="q1"'));
   st.paid = false; assert.ok(SZ.screens.today.render({}).includes('data-to="start30"')); assert.ok(SZ.screens.start30.render({}).includes('data-c="pay"'));
   console.log('challenge selfcheck OK');
 }, 50);

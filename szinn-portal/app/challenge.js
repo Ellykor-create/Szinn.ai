@@ -245,8 +245,7 @@ function msRow() {
 function gate() {
   if (S.confirming) return page('starpyr', t('s30h'), '', loadingCard(t('ch_confirming')));
   if (!S.st) return page('welcome', t('journey30'), '', S.err ? errorCard(S.err) : loadingCard());
-  if (!S.st.paid) return invite();
-  if (S.st.status === 'none') return goalScreen();
+  if (!S.st.paid || S.st.status === 'none') return invite(); // de doelvragen komen pas na het startscherm (#goal)
   return null;
 }
 
@@ -254,22 +253,23 @@ function invite() {
   const h = new Date().getHours(), nm = esc(firstName());
   return `<div class="light"><div class="hero" style="background-image:url(${IMG('welcome')})"><div class="topabs">${topbar()}</div><h2 class="t">${h < 17 ? t('gm') : t('ge')}${nm ? ', ' + nm : ''}</h2><p class="it" style="margin:0">${t('ryw')}</p></div><div class="pad">
    <div class="card"><div class="row" style="align-items:flex-start"><div data-act="vid" data-v="welcome" aria-label="${t('video_t')}" role="button" tabindex="0" style="cursor:pointer;width:80px;height:80px;border-radius:12px;background:url(${IMG('ready')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></div><div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:21px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div></div>
-   <div class="card" style="background:#FBF1DC;border-color:var(--gold2)"><div class="lbl">${t('journey30')}</div><div style="font-family:var(--serif);font-size:25px;margin:4px 0">${t('ch_t')}</div><p style="margin:0 0 8px">${t('ch_tx')}</p><p class="note" style="margin:0 0 12px">${t('ch_tip')}</p><button class="btn" data-c="go" data-to="start30">${t('ch_btn')} →</button><p class="note c" style="margin:8px 0 0">${t('per30')}</p></div>
+   <div class="card" style="background:#FBF1DC;border-color:var(--gold2)"><div class="lbl">${t('journey30')}</div><div style="font-family:var(--serif);font-size:25px;margin:4px 0">${t('ch_t')}</div><p style="margin:0 0 8px">${t('ch_tx')}</p><p class="note" style="margin:0 0 12px">${t('ch_tip')}</p><button class="btn" data-c="go" data-to="start30">${t('ch_btn')} →</button>${S.st && S.st.paid ? '' : `<p class="note c" style="margin:8px 0 0">${t('per30')}</p>`}</div>
    <div class="grid2">${tile('bp', 'pyramid', 'book', t('my_bp'))}${tile('disc', 'nile', 'compass', t('n_disc'))}${compTile()}${tile('more', 'coast', 'menu', t('n_more'))}</div></div></div>`;
 }
 
 function start30() {
-  if (S.confirming || (S.st && S.st.paid)) return gate() || todayScreen();
+  const paid = S.st && S.st.paid;
+  if (S.confirming || (paid && S.st.status !== 'none')) return gate() || todayScreen();
   const rows = [['i1', 'target', 'r1', 'r1s'], ['i2', 'cal', 'r2'], ['i3', 'chat', 'r3'], ['i4', 'moon', 'r4'], ['ch_i5', 'lotus', 'r5', 'r5s']];
   return `<div class="light full" style="--bg:url(${IMG('starpyr')});--h:560px">${topbar('today')}<div class="pad" style="text-align:center">
    <h1 class="t" style="font-size:36px;margin-top:8px">${t('s30h')}</h1><p class="lead" style="margin:0 0 6px">${t('s30sub')}</p>
    <div class="spc" style="height:150px"></div>
    <button class="btn ghost" style="width:auto;padding:10px 18px;color:#FFF8EC;margin:0 auto 14px" data-act="vid" data-v="challenge">[[play]] ${t('v_ch_b')} →</button>
    <div class="cardc" style="text-align:left">${rows.map(r => `<div class="rw" data-c="info" data-k="${r[0]}" data-r="${r[2]}" role="button" tabindex="0">[[${r[1]}]]<span>${t(r[2])}${r[3] ? `<small>${t(r[3])}</small>` : ''}</span><span class="chev">›</span></div>`).join('')}</div>
-   <p class="lead" style="font-family:var(--serif);font-size:24px;margin:10px 0">${t('per30')}</p>
+   ${paid ? `<button class="btn" style="margin-top:14px" data-c="go" data-to="goal">${t('start_j')} →</button></div></div>` : `<p class="lead" style="font-family:var(--serif);font-size:24px;margin:10px 0">${t('per30')}</p>
    <button class="btn" data-c="pay" ${S.busy === 'pay' ? 'disabled' : ''}>${S.busy === 'pay' ? t('ch_paying') : t('start_j') + ' →'}</button>
    ${S.payErr ? `<div class="err" role="alert">${esc(S.payErr)}</div>` : ''}
-   <p class="note" style="color:#BFAF92;margin-top:8px">${t('ch_pay')}</p></div></div>`;
+   <p class="note" style="color:#BFAF92;margin-top:8px">${t('ch_pay')}</p></div></div>`}`;
 }
 
 function goalScreen() {
@@ -278,7 +278,7 @@ function goalScreen() {
   const lbl = 'style="display:block;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)"';
   const field = (q, k) => `<div class="card"><label class="lbl" for="${q}" ${lbl}>${t(k || q)}</label><textarea id="${q}" rows="2" style="margin-top:8px" ${busy ? 'disabled' : ''}>${esc(g[q] || '')}</textarea></div>`;
   const talk = active ? '' : `<button class="card chtalk" data-c="talk" data-m="intake"><span>[[chat]]</span><span><b>${t('cx_talk_i')}</b><small>${t('cx_talk_is')}</small></span><span class="chev">›</span></button>${S.filled ? `<p class="note" role="status">${t('cx_filled')}</p>` : ''}`;
-  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar(S.st && S.st.status !== 'none' ? 'today' : undefined)}</div><h2 class="t">${active ? t('cx_adj_t') : t('goal_t')}</h2></div><div class="pad"><p class="lead" style="color:#E4D6BC;margin:0 0 var(--s2)">${active ? t('cx_adj_tx') : t('ch_goal_tx')}</p>
+  return `<div class="light"><div class="hero" style="background-image:url(${IMG('olivetree')})"><div class="topabs">${topbar(S.st && S.st.status !== 'none' ? 'today' : 'start30')}</div><h2 class="t">${active ? t('cx_adj_t') : t('goal_t')}</h2></div><div class="pad"><p class="lead" style="color:#E4D6BC;margin:0 0 var(--s2)">${active ? t('cx_adj_tx') : t('ch_goal_tx')}</p>
    ${talk}${field('q1')}${field('q2')}${field('q3')}${field('intention', 'cx_int')}
    <div class="err" id="cherr" role="alert">${S.goalErr || ''}</div>
    ${active ? `<p class="note">${t('cx_adj_keep')}</p>` : `<p class="note">${t('cx_when')}</p>`}

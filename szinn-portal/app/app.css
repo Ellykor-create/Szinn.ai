@@ -412,3 +412,19 @@ body.desk.inapp .full .pad>.row :is(div,.note){text-shadow:0 1px 3px rgba(0,0,0,
 body.desk .pad>.card.row:has(>.ring),body.desk .pad>.card.row.rgoal{float:left;width:calc(50% - 6px);min-height:118px;margin-top:0}
 body.desk .pad>.card.row.rgoal{float:right}
 body.desk .pad>.card.row.rgoal+.msrow{clear:both}
+/* Companion-knop: altijd rechtsonder zodra je in het portaal zit (body.inapp = ingelogd met blueprint). Opent het bestaande zijmenu via data-act="comp". */
+#compfab{position:absolute;right:16px;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);z-index:16;display:none;align-items:center;justify-content:center;gap:9px;width:52px;height:52px;padding:0;border:1px solid rgba(201,169,110,.55);border-radius:999px;background:#0D0A07;color:var(--gold);font:inherit;font-size:14px;font-weight:500;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px rgba(13,10,7,.28);transition:transform .18s ease,background-color .2s ease}
+#compfab .sv{width:22px;height:22px;margin:0}
+#compfab span{display:none}
+body.inapp #compfab{display:inline-flex}
+#phone:has(.mbar) #compfab{bottom:calc(var(--nav-h) + var(--safe-b) + 84px)}
+#compfab:hover{background:#1C1410}
+#compfab:active{transform:scale(.96)}
+#compfab:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+body.desk.inapp #compfab,body.desk.inapp #phone:has(.mbar) #compfab{right:24px;bottom:24px;width:auto;height:48px;padding:0 20px 0 16px}
+body.desk.inapp #compfab span{display:inline}
+@media (prefers-reduced-motion:reduce){#compfab{transition:none}}
+/* Terug naar de website: onderaan het zijmenu (desktop); op mobiel staat hij onder Meer. */
+#nav .navw{display:none}
+body.desk.inapp #nav .navw{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:12px;font-size:14px;color:#BBA987;text-decoration:none;transition:background .2s ease,color .2s ease}
+body.desk.inapp #nav .navw:hover{background:rgba(255,248,236,.05);color:#F3E9D6}
