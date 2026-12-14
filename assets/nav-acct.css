@@ -23,3 +23,19 @@
  .nav .acct .portal::before{width:44px}
 }
 @media (prefers-reduced-motion:reduce){.nav .acct,.nav .acct .portal,.nav .acct .btn{transition:none}}
+
+/* Taalkeuze vast rechtsonder in beeld, met vlaggetjes (dec 2026).
+   backdrop-filter moet van .nav af: die maakt .nav anders het ankerpunt voor position:fixed
+   en dan blijft de knop bovenin hangen. De balk is al 95% dekkend, dus je ziet het verschil niet. */
+.nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav .lang{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:5;gap:4px;padding:5px;background:#fff;border:1px solid var(--gold,#C9A96E);border-radius:999px;box-shadow:0 8px 28px rgba(13,10,7,.18);font-size:13px}
+.nav .lang a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px 0 10px;border-radius:999px;transition:background-color .2s ease}
+.nav .lang a:not(.on):hover{background:rgba(201,169,110,.16)}
+.nav .lang a:focus-visible{outline:2px solid var(--ink,#0D0A07);outline-offset:2px}
+/* Vlaggetjes als CSS (emoji-vlaggen tonen op Windows alleen letters). */
+.nav .lang a::after{content:'';order:-1;width:21px;height:14px;flex:0 0 21px;border-radius:2px;box-shadow:0 0 0 1px rgba(13,10,7,.14);background:center/cover no-repeat}
+.nav .lang a[lang=nl]::after{background-image:linear-gradient(#AE1C28 33.33%,#fff 0 66.66%,#21468B 0)}
+.nav .lang a[lang=en]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Crect width='60' height='40' fill='%23012169'/%3E%3Cpath d='M0 0l60 40M60 0L0 40' stroke='%23fff' stroke-width='8'/%3E%3Cpath d='M0 0l60 40M60 0L0 40' stroke='%23C8102E' stroke-width='3'/%3E%3Cpath d='M30 0v40M0 20h60' stroke='%23fff' stroke-width='12'/%3E%3Cpath d='M30 0v40M0 20h60' stroke='%23C8102E' stroke-width='7'/%3E%3C/svg%3E")}
+/* Mobiel: boven de vaste bestelbalk blijven op pagina's die die hebben. */
+@media(max-width:760px){.nav .lang{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}body:has(.sticky-cta) .nav .lang{bottom:calc(82px + env(safe-area-inset-bottom,0px))}}
+@media print{.nav .lang{display:none}}
