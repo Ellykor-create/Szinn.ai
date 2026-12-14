@@ -274,7 +274,7 @@ textarea:focus { border-color: var(--gold); }
 
     <!-- Cadeaubonnen (winkel): partijen voorbetaalde codes + QR -->
     <section class="panel" id="panel-cards">
-    <form onsubmit="makeCardBatch(event)" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+    <form novalidate onsubmit="makeCardBatch(event)" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
       <input id="card-batch" class="search" placeholder="Naam van de partij (bv. Primera dec 2026)" maxlength="60" style="max-width:320px" aria-label="Naam van de partij">
       <input id="card-count" class="search" type="number" min="1" max="2000" value="300" style="max-width:110px" aria-label="Aantal codes">
       <button class="btn btn-sm" type="submit" id="card-make">Partij aanmaken</button>
@@ -387,6 +387,7 @@ function showApp() {
   loadUsers();
   loadFeedback();
   loadChallenge();
+  loadCards();
   loadPromptSettings();
   showPanel(LOADERS[location.hash.slice(1)] ? location.hash.slice(1) : 'orders');
 }

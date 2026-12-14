@@ -484,18 +484,15 @@ app.get('/api/gift/codes', async (req, res) => {
 const cardCodes = require('../../lib/card-codes');
 app.get('/api/admin/card-batches', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
-  res.json({ site: SITE_URL, batches: cardCodes.batches((await loadDB()).giftCodes) });
+  // Nieuwe partijen staan in de eigen opslag; partijen van vóór 14 dec nog in de db.
+  const all = [...await cardCodes.storedBatches(), ...cardCodes.batches((await loadDB()).giftCodes)];
+  res.json({ site: SITE_URL, batches: all.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))) });
 });
 app.post('/api/admin/card-batches', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
-  const db = await loadDB();
-  db.giftCodes = db.giftCodes || [];
   let made;
-  try { made = cardCodes.makeBatch(db.giftCodes, req.body?.count, req.body?.batch); }
-  catch (e) { return res.status(400).json({ error: e.message }); }
-  if (cardCodes.ofBatch(db.giftCodes, made[0].batch).length) return res.status(409).json({ error: 'Er bestaat al een partij met deze naam.' });
-  db.giftCodes.push(...made);
-  await saveDB(db);
+  try { made = await cardCodes.createBatch(req.body?.count, req.body?.batch); }
+  catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
   console.log(`cadeaubonnen: partij "${made[0].batch}" met ${made.length} codes aangemaakt`);
   res.json({ ok: true, batch: made[0].batch, count: made.length });
 });
@@ -503,7 +500,8 @@ app.post('/api/admin/card-batches', async (req, res) => {
 app.get('/api/admin/card-batch', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
   const batch = String(req.query.batch || '');
-  const codes = cardCodes.ofBatch((await loadDB()).giftCodes, batch);
+  const legacy = cardCodes.ofBatch((await loadDB()).giftCodes, batch);
+  const codes = legacy.length ? legacy : ((await cardCodes.storedBatch(batch))?.codes || []);
   if (!codes.length) return res.status(404).json({ error: 'Partij niet gevonden' });
   if (req.query.format === 'qr') return res.type('html').send(await cardCodes.sheet(codes, SITE_URL, batch));
   res.type('text/csv').set('Content-Disposition', `attachment; filename="szinn-codes-${batch.replace(/[^\w-]+/g, '_')}.csv"`).send(cardCodes.csv(codes, SITE_URL));
@@ -1081,12 +1079,22 @@ async function paidSession(db, sessionId) {
 
 // Wie mag de intake in? { ok, sid?, code?, book? } — sid/code gaan mee zodat de
 // submit ze als 'gebruikt' kan markeren (één intake per betaling/cadeau).
+// Is deze cadeaucode al verzilverd? Db-codes (online cadeau, oude bonpartijen) of de bon-opslag.
+async function codeUsed(db, code) {
+  const g = (db.giftCodes || []).find(c => c.code === code);
+  return g ? !!g.redeemed_at : !!await cardCodes.usedCard(code);
+}
 async function intakeAccess(req, db, { sessionId, code } = {}) {
   // Cadeaucode eerst: ook een ingelogde koper (met eigen concept/admin) moet de
   // order aan het cadeau gekoppeld krijgen. gift = nieuwe flow (koper vult stap 1 in).
   if (code) {
     const find = d => (d.giftCodes || []).find(c => cardCodes.sameCode(c.code, code));
     let g = find(db);
+    // Cadeaubon uit de eigen opslag (lib/card-codes.js): alleen als de code niet in de db staat.
+    if (!g) {
+      const card = await cardCodes.findCard(code).catch(e => { console.error('cadeaubon opzoeken:', e.message); return null; });
+      if (card && !await cardCodes.usedCard(card.code)) return { ok: true, code: card.code, fresh: true, card: true, gift: { card: true, sendDate: null, lang: null, format: 'digital' } };
+    }
     // Direct na /api/gift/create opent de koper de intake; Blobs is eventually consistent,
     // dus het verse cadeau kan nog ontbreken. Even opnieuw lezen i.p.v. naar de betaallink sturen.
     for (let i = 0; !g && i < 4; i++) { await new Promise(r => setTimeout(r, 750)); g = find(await loadDB()); }
@@ -1109,7 +1117,7 @@ async function intakeAccess(req, db, { sessionId, code } = {}) {
     const d = u?.intake_draft, a = d?.access;
     if (d && !(a && (a.sid || a.code))) return { ok: true };
     if (d) {
-      const used = (a.sid && (db.usedCheckoutSessions || []).includes(a.sid)) || (a.code && (db.giftCodes || []).find(c => c.code === a.code)?.redeemed_at);
+      const used = (a.sid && (db.usedCheckoutSessions || []).includes(a.sid)) || (a.code && await codeUsed(db, a.code));
       if (!used) return { ok: true, sid: a.sid || null, code: a.code || null, book: !!a.book };
     }
   }
@@ -1118,8 +1126,8 @@ async function intakeAccess(req, db, { sessionId, code } = {}) {
     try {
       const t = jwt.verify(cookies.szinn_intake, JWT_SECRET);
       const sidUsed = t.sid && (db.usedCheckoutSessions || []).includes(t.sid);
-      const codeUsed = t.code && (db.giftCodes || []).find(c => c.code === t.code)?.redeemed_at;
-      if (t.intake && !sidUsed && !codeUsed)
+      const codeIsUsed = t.code && await codeUsed(db, t.code);
+      if (t.intake && !sidUsed && !codeIsUsed)
         return { ok: true, sid: t.sid || null, code: t.code || null, book: !!t.book };
     } catch {}
   }
@@ -1559,6 +1567,7 @@ app.post('/api/intake/submit', async (req, res) => {
   let gift = null;
   if (access.code) {
     const g = (db.giftCodes || []).find(c => c.code === access.code);
+    if (!g) { await cardCodes.redeemCard(access.code, orderId); order.card_code = access.code; } // bon uit de eigen opslag
     if (g) {
       g.redeemed_at = new Date().toISOString(); g.redeemed_order = orderId;
       if (g.status === 'card') order.card_code = g.code; // cadeaubon uit de winkel
