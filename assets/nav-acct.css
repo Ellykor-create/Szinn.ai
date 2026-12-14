@@ -12,8 +12,8 @@
  .nav .redeem svg,.nav .acct .portal svg{width:17px;height:17px;flex:0 0 17px}
  .nav .redeem:hover,.nav .acct .portal:hover{background:rgba(201,169,110,.16);color:var(--ink,#0D0A07)}
  .nav .redeem:active,.nav .acct .portal:active{background:rgba(201,169,110,.28)}
- /* Portaal: alleen het poppetje in een rondje. */
- .nav .acct .portal{width:40px;padding:0;justify-content:center;border:1px solid var(--gold,#C9A96E);border-radius:50%;background:#fff}
+ /* Portaal: alleen het poppetje in een rondje, helemaal rechts (na de knop). */
+ .nav .acct .portal{order:1;width:40px;padding:0;justify-content:center;border:1px solid var(--gold,#C9A96E);border-radius:50%;background:#fff}
  /* De knop: het gewone goud van de site, met een lichtveeg die er af en toe overheen glijdt (en direct bij hover). */
  .nav .acct .btn{position:relative;isolation:isolate;overflow:hidden;height:40px;padding:0 22px;font-size:14px;line-height:1}
  .nav .acct .btn::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.6) 50%,transparent 80%);transform:translateX(-120%);animation:navSheen 5s ease-in-out 1.2s infinite}
