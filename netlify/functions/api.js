@@ -205,6 +205,17 @@ async function triggerGeneration(orderId, order) {
 }
 
 // Boekproduct: Print&Bind-order plaatsen als background function (zie print-book-background.js).
+async function triggerGuide(orderId) {
+  const base = process.env.URL || process.env.DEPLOY_URL;
+  if (!base) return false;
+  const res = await fetch(`${base}/.netlify/functions/guide-background`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, secret: TRIGGER_SECRET }),
+  });
+  console.log(`Coaching Guide getriggerd voor ${orderId}: HTTP ${res.status}`);
+  return res.ok;
+}
+
 async function triggerBookPrint(order, email) {
   const base = process.env.URL || process.env.DEPLOY_URL;
   if (!base || !require('../../lib/printenbind').configured()) {
@@ -1955,6 +1966,8 @@ async function completeKitOrder({ orderId, lang, mail, pages, files }, { print =
   if (print && order.book && !order.book.file_attached) {
     await triggerBookPrint(order, user?.email).catch(e => console.error('boek-trigger mislukt:', e.message));
   }
+  // Coaching Guide alvast maken uit de verse Blueprint (background function, zie guide-background.js).
+  await triggerGuide(orderId).catch(e => console.error('gids-trigger mislukt:', e.message));
   if (giftWait) console.log(`${orderId}: cadeau, klaar-mail wacht tot ${giftDate}`);
   else if (user) {
     const { sendReadyEmail } = require('../../lib/email');
@@ -1966,6 +1979,14 @@ async function completeKitOrder({ orderId, lang, mail, pages, files }, { print =
 
 // Klaar-mail opnieuw sturen (bv. nadat Resend faalde). Zet een vers wachtwoord,
 // want het vorige stond alleen in de mail die niet aankwam. Fout gaat terug naar admin.
+// Coaching Guide (opnieuw) laten maken voor een klare order, bv. voor klanten van vóór de automatische gids.
+app.post('/api/admin/order/:id/guide', async (req, res) => {
+  if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
+  const order = (await loadDB()).orders.find(o => o.id === req.params.id);
+  if (!order || order.status !== 'completed') return res.status(400).json({ error: 'Geen klare Blueprint' });
+  res.json({ ok: await triggerGuide(order.id) });
+});
+
 // Boek opnieuw naar Print&Bind (na een fout, bv. adres afgekeurd: eerst in de db corrigeren).
 app.post('/api/admin/order/:id/print', async (req, res) => {
   if (!req.auth?.isAdmin) return res.status(401).json({ error: 'Geen toegang' });
