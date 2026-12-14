@@ -660,6 +660,8 @@ function show(name) {
   if (r !== name) history.replaceState(null, '', location.pathname + location.search + '#' + r);
   SZ.route = r;
   render();
+  const sp = $('splash'); // laadscherm uit index.html: weg zodra het eerste scherm staat
+  if (sp) { sp.classList.add('out'); setTimeout(() => sp.remove(), 400); }
   $('scr').scrollTop = 0;
   $('scr').focus({ preventScroll: true });
 }
