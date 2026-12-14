@@ -255,6 +255,7 @@ footer a{color:var(--gold);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
 </style>
 <script src="/assets/js/ga.js" defer></script>
+<link rel="stylesheet" href="/assets/nav-acct.css">
 </head>
 <body>
 
@@ -286,8 +287,7 @@ footer a{color:var(--gold);text-decoration:none}
     </ul>
     <div class="right">
       <div class="lang"><a href="/events/introduction-evening-28-october" lang="en">EN</a><a href="/nl/events/introductieavond-28-oktober" class="on" lang="nl">NL</a></div>
-      <a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>Mijn portaal</span></a>
-      <a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Mijn Blueprint</a>
+      <div class="acct"><a class="portal" id="nav-portal-link" href="/app" data-dash="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg><span>Mijn portaal</span></a><a class="btn btn-gold" href="https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00">Mijn Blueprint</a></div>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" onclick="var m=document.getElementById('menu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'))">☰</button>
     </div>
   </div>

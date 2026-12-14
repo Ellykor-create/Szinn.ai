@@ -1,0 +1,25 @@
+/* Portaal + Blueprint-CTA als één gesplitste knop in de navigatie (dec 2026).
+   Eén vorm i.p.v. twee losse elementen: een omlijnd deel ("jouw plek") dat vastzit
+   aan het gevulde deel ("begin hier"). Zelfde hoekradius als .btn op de site.
+   Geladen ná de inline <style>, dus wint bij gelijke specificiteit. */
+.nav .acct{display:inline-flex;align-items:stretch;height:44px;border:1px solid var(--gold,#C9A96E);border-radius:5px;overflow:hidden;flex:0 0 auto;transition:border-color .2s ease}
+.nav .acct:hover{border-color:var(--gold2,#A8884A)}
+.nav .acct .portal{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 14px;font-size:14px;font-weight:500;color:var(--ink,#0D0A07);transition:background-color .2s ease}
+.nav .acct .portal svg{width:17px;height:17px;flex:0 0 17px}
+.nav .acct .portal:hover{background:rgba(201,169,110,.16);color:var(--ink,#0D0A07)}
+.nav .acct .portal:active{background:rgba(201,169,110,.28)}
+/* De knop zit vast in de groep: geen eigen rand, hoek of sprongetje bij hover. */
+.nav .acct .btn{display:inline-flex;align-items:center;margin:0;border:0;border-radius:0;padding:0 20px;font-size:14px;line-height:1;white-space:nowrap;box-shadow:none;transition:background-color .2s ease}
+.nav .acct .btn:hover{transform:none;background:#D6B87E}
+.nav .acct .btn:active{background:var(--gold2,#A8884A)}
+.nav .acct .portal:focus-visible,.nav .acct .btn:focus-visible{outline:2px solid var(--ink,#0D0A07);outline-offset:-4px;border-radius:4px}
+/* Smal desktop: portaal alleen als icoon, CTA blijft leesbaar. */
+@media(max-width:1180px){.nav .acct .portal{padding:0 12px}.nav .acct .portal span{display:none}.nav .acct .btn{padding:0 14px;font-size:13px}}
+/* Mobiel: CTA zit in het menu en de sticky balk; de groep wordt een rond icoon zoals de cadeauknop. */
+@media(max-width:1000px){
+ .nav .acct{width:38px;height:38px;border-radius:50%;justify-content:center;background:#fff}
+ .nav .acct .portal{padding:0;width:100%;justify-content:center}
+ .nav .acct .btn{display:none}
+ .nav .acct .portal::before{width:44px}
+}
+@media (prefers-reduced-motion:reduce){.nav .acct,.nav .acct .portal,.nav .acct .btn{transition:none}}
