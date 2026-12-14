@@ -46,7 +46,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .eyebrow {
   font-family: "Jost", sans-serif;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--gold);
@@ -84,6 +84,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .btn-primary:hover {
   background: var(--gold-light);
+  color: var(--ink);
   border-color: var(--gold-light);
 }
 
@@ -131,7 +132,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .form-input::placeholder {
   color: var(--muted);
-  opacity: 0.6;
+  opacity: 1;
 }
 
 textarea.form-input {
@@ -146,7 +147,7 @@ textarea.form-input {
   gap: 5px;
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 400;
