@@ -98,6 +98,43 @@
     .rd-intro > * { animation: rdUp .8s cubic-bezier(.22, .61, .36, 1) both; }
     .rd-intro > :nth-child(2) { animation-delay: .5s; } .rd-intro > :nth-child(3) { animation-delay: .65s; } .rd-intro > :nth-child(1) { animation-delay: .35s; }
     @keyframes rdUp { from { opacity: 0; transform: translateY(10px); } }
+    /* Cadeau (allereerste keer): nachtblauw papier met gouden sterretjes, gouden lint en strik. */
+    .rd-gift {
+      position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 3px; cursor: pointer; overflow: visible;
+      --rib: 7%;
+      background:
+        linear-gradient(90deg, transparent calc(50% - var(--rib)), #B8955A calc(50% - var(--rib)), #E8CF98 calc(50% - var(--rib) / 3), #C9A96E calc(50% + var(--rib) / 3), #9E7D45 calc(50% + var(--rib)), transparent calc(50% + var(--rib))),
+        linear-gradient(180deg, transparent calc(36% - var(--rib) * .7), #B8955A calc(36% - var(--rib) * .7), #E8CF98 calc(36% - var(--rib) / 4), #C9A96E calc(36% + var(--rib) / 4), #9E7D45 calc(36% + var(--rib) * .7), transparent calc(36% + var(--rib) * .7)),
+        radial-gradient(circle, rgba(236, 214, 165, .85) 0 1px, transparent 1.7px) 0 0 / 34px 34px,
+        radial-gradient(circle, rgba(236, 214, 165, .45) 0 .8px, transparent 1.4px) 17px 17px / 34px 34px,
+        linear-gradient(160deg, #243156 0%, #16203B 55%, #0F1629 100%);
+      box-shadow: 1px 1px 0 #2a3555, 2px 2px 0 #121a30, 3px 3px 0 #2a3555, 4px 4px 0 #121a30, 0 26px 60px -14px rgba(20, 24, 45, .5);
+      transition: opacity .5s ease, filter .5s ease, scale .5s ease;
+    }
+    .rd-gift::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 248, 230, .16) 48%, transparent 60%) -150% 0 / 250% 100% no-repeat;
+      animation: rdSheen 4.2s ease-in-out 1.2s infinite; }
+    @keyframes rdSheen { 0%, 55% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+    .rd-gift:hover { filter: brightness(1.08); }
+    .rd-gift:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+    .rd-gift svg { position: absolute; left: 50%; top: 36%; width: 48%; translate: -50% -58%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(10, 14, 30, .45)); }
+    .rd-gift.wiggle { animation: rdWiggle .42s ease-in-out; }
+    @keyframes rdWiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -2.5deg; } 45% { rotate: 2.5deg; } 70% { rotate: -1.5deg; } }
+    .rd-gift.gone { opacity: 0; scale: 1.06; filter: brightness(2.2); pointer-events: none; }
+    /* Licht: eerst een felle ster op het cadeau, dan vult warm licht het beeld en trekt weer weg. */
+    .rd-light { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; }
+    .rd-light .wash { position: absolute; inset: 0; background: #FFFBF2; opacity: 0; }
+    .rd-light .star { position: absolute; width: 0; height: 0; }
+    .rd-light .core { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 14%, rgba(255, 246, 220, .95) 24%, rgba(242, 214, 150, .55) 46%, rgba(242, 214, 150, 0) 70%); }
+    .rd-light .rays { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 244, 214, .55) 0deg 3deg, rgba(255, 244, 214, 0) 3deg 15deg);
+      -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 30%, transparent 70%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 30%, transparent 70%); }
+    .rd-light .glint { position: absolute; left: -80px; top: -2px; width: 160px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #fff, transparent); }
+    .rd-light .glint.v { rotate: 90deg; }
+    .rd-spark { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #FFF4D6;
+      clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
     .rd-hint { position: absolute; top: calc(var(--bar-h) + 10px); right: 16px; z-index: 4; max-width: 260px; background: var(--ink); color: #FAF8F4; font-size: 14px; line-height: 1.45; padding: 12px 14px; border-radius: 8px; box-shadow: var(--shadow-md); transition: opacity .4s ease, translate .4s ease; }
     .rd-hint.out { opacity: 0; translate: 0 -6px; pointer-events: none; }
     .rd-page canvas { display: block; width: 100%; height: 100%; }
@@ -159,7 +196,7 @@
       .rd-foot { padding-left: 12px; padding-right: 12px; gap: 10px; }
     }
     @media (min-width: 761px) { .rd-foot .rd-fnav { display: none; } }
-    @media (prefers-reduced-motion: reduce) { .rd-book, body, .rd-intro, .rd-hint { transition: none; } .rd-intro > * { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .rd-book, body, .rd-intro, .rd-hint { transition: none; } .rd-intro > *, .rd-gift::after { animation: none; } }
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -203,6 +240,22 @@
       <a href="/app#bp" class="rd-btn" id="vErrBtn">Terug naar dashboard</a>
     </div>
     <div class="rd-book" id="book" hidden></div>
+    <button class="rd-gift" id="gift" type="button" hidden>
+      <svg viewBox="0 0 200 120" aria-hidden="true">
+        <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0DBA8"/><stop offset=".5" stop-color="#C9A96E"/><stop offset="1" stop-color="#9A7840"/></linearGradient></defs>
+        <path d="M98 66 C70 26 22 20 26 52 C29 74 66 74 98 66Z" fill="url(#gold)"/>
+        <path d="M102 66 C130 26 178 20 174 52 C171 74 134 74 102 66Z" fill="url(#gold)"/>
+        <path d="M98 66 C64 54 40 46 34 54" fill="none" stroke="#8C6C38" stroke-width="2" opacity=".5"/>
+        <path d="M102 66 C136 54 160 46 166 54" fill="none" stroke="#8C6C38" stroke-width="2" opacity=".5"/>
+        <path d="M94 70 L72 116 L84 112 L90 120 L100 74Z" fill="url(#gold)"/>
+        <path d="M106 70 L128 116 L116 112 L110 120 L100 74Z" fill="url(#gold)"/>
+        <rect x="88" y="56" width="24" height="22" rx="7" fill="url(#gold)"/>
+      </svg>
+    </button>
+    <div class="rd-light" id="light" aria-hidden="true">
+      <div class="wash"></div>
+      <div class="star" id="star"><div class="rays"></div><div class="core"></div><div class="glint"></div><div class="glint v"></div></div>
+    </div>
     <div class="rd-intro" id="intro" hidden>
       <h1 id="introH"></h1>
       <p id="introP"></p>
@@ -243,6 +296,7 @@
       pdfMaking: 'Saving…', errH: 'Blueprint not found', errP: 'This Blueprint is not available yet, or the address is incorrect.',
       errBtn: 'Back to dashboard', loadFail: 'Your Blueprint could not be opened. Reload the page to try again.',
       pdfFail: 'The PDF could not be created.', pdfSlow: 'The PDF is taking longer than usual. Try again in a minute.',
+      giftH: 'Something is waiting for you', giftP: 'Tap the gift to unwrap it.', unwrap: 'Unwrap', giftLbl: 'Unwrap your Blueprint',
       introH: nm => nm ? `${nm}, your Blueprint is ready for you` : 'Your Blueprint is ready for you', introP: 'Take your time. This is about you.', open: 'Open my Blueprint',
       hint: 'Questions while you read? Tap Ask: your Companion reads along with you.',
     } : {
@@ -252,6 +306,7 @@
       pdfMaking: 'Opslaan…', errH: 'Blueprint niet gevonden', errP: 'Deze Blueprint is nog niet beschikbaar of het adres is onjuist.',
       errBtn: 'Terug naar dashboard', loadFail: 'Je Blueprint kon niet worden geopend. Herlaad de pagina om het opnieuw te proberen.',
       pdfFail: 'De PDF kon niet worden gemaakt.', pdfSlow: 'De PDF duurt langer dan normaal. Probeer het over een minuut nog eens.',
+      giftH: 'Er ligt iets voor je klaar', giftP: 'Tik op het cadeau om het uit te pakken.', unwrap: 'Uitpakken', giftLbl: 'Pak je Blueprint uit',
       introH: nm => nm ? `${nm}, je Blueprint ligt voor je klaar` : 'Je Blueprint ligt voor je klaar', introP: 'Neem er rustig de tijd voor. Dit gaat over jou.', open: 'Open mijn Blueprint',
       hint: 'Vragen tijdens het lezen? Tik op Vraag: je Companion leest met je mee.',
     };
@@ -352,30 +407,98 @@
       try { opened = localStorage.getItem('szinn_bp_opened_' + orderId) === '1'; } catch (e) {}
       if (!opened) { cur = 1; ceremony = true; book.classList.add('ceremony', 'arrive'); }
       else { $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false; }
-      // Omslag en tekst verschijnen samen, pas als de omslag getekend is.
+      // Het cadeau verschijnt pas als de omslag eronder klaarligt.
       await layout();
       if (!opened) startCeremony();
-      new ResizeObserver(debounce(layout, 120)).observe(stage);
+      new ResizeObserver(debounce(async () => { await layout(); if (phase === 'gift') placeGift(); }, 120)).observe(stage);
     }
 
-    // De eerste keer: een gesloten boek met je naam eronder, dat je zelf openslaat.
-    let ceremony = false;
-    function startCeremony() {
-      const first = ((currentOrder && currentOrder.clientName) || '').trim().split(/\s+/)[0];
-      $('introH').textContent = T.introH(first); $('introP').textContent = T.introP; $('openBtn').textContent = T.open;
-      $('intro').hidden = false;
-      requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('arrive')));
+    // De eerste keer: een ingepakt cadeau. Tik erop: het licht op als een ster, het beeld
+    // vult zich met warm licht, en als dat wegtrekt ligt je Blueprint er, klaar om te openen.
+    let ceremony = false, phase = '';
+    const intro = $('intro'), gift = $('gift');
+    function setIntro(h, p, btn) {
+      $('introH').textContent = h; $('introP').textContent = p; $('openBtn').textContent = btn;
+      for (const el of intro.children) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+    }
+    async function placeGift() {
+      await Promise.all(book.getAnimations().map(an => an.finished.catch(() => {})));
+      const cover = book.querySelector('.rd-page:not(.blank)');
+      if (!cover) return;
+      const r = cover.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      Object.assign(gift.style, { left: r.left - sr.left + 'px', top: r.top - sr.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    }
+    async function startCeremony() {
+      phase = 'gift';
+      gift.setAttribute('aria-label', T.giftLbl);
+      setIntro(T.giftH, T.giftP, T.unwrap);
+      await placeGift();
+      gift.hidden = false; intro.hidden = false;
       setTimeout(() => $('openBtn').focus({ preventScroll: true }), 900);
     }
+    gift.addEventListener('click', () => unwrap());
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function unwrap() {
+      if (phase !== 'gift') return;
+      phase = 'unwrapping';
+      const first = ((currentOrder && currentOrder.clientName) || '').trim().split(/\s+/)[0];
+      const reveal = () => book.classList.remove('arrive');
+      const showText = () => { setIntro(T.introH(first), T.introP, T.open); intro.classList.remove('out'); };
+      intro.classList.add('out');
+      if (reduceMotion) {
+        gift.classList.add('gone'); reveal(); await wait(500);
+        gift.hidden = true; showText(); phase = 'book'; return;
+      }
+      // 1. Het cadeau beweegt even.
+      gift.classList.add('wiggle'); await wait(420);
+      // 2. Een felle ster op de strik.
+      const g = gift.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const cx = g.left - sr.left + g.width / 2, cy = g.top - sr.top + g.height * .36;
+      const light = $('light'), star = $('star'), wash = light.querySelector('.wash');
+      Object.assign(star.style, { left: cx + 'px', top: cy + 'px' });
+      light.style.opacity = '1';
+      const ease = 'cubic-bezier(.22, .61, .36, 1)';
+      star.animate([{ scale: '0', opacity: 0 }, { scale: '.55', opacity: 1, offset: .45 }, { scale: '1', opacity: 1 }], { duration: 650, easing: ease, fill: 'forwards' });
+      star.querySelector('.rays').animate([{ rotate: '0deg' }, { rotate: '60deg' }], { duration: 2600, easing: 'linear', fill: 'forwards' });
+      star.querySelectorAll('.glint').forEach((el, i) => el.animate([{ scale: '0 1' }, { scale: '1.4 1', offset: .6 }, { scale: '1 1' }], { duration: 650, delay: i * 60, easing: ease, fill: 'forwards' }));
+      gift.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+      sparks(star);
+      await wait(650);
+      // 3. Het licht vult het beeld; onder het licht wisselt cadeau voor boek.
+      star.animate([{ scale: '1' }, { scale: '6' }], { duration: 700, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' });
+      await wash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
+      gift.hidden = true; reveal();
+      await wait(350);
+      // 4. Het licht trekt langzaam weg: daar ligt je Blueprint.
+      await light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }).finished;
+      light.getAnimations({ subtree: true }).forEach(an => an.cancel());
+      light.style.opacity = '0';
+      showText();
+      phase = 'book';
+    }
+    // Gouden vonkjes die vanuit de ster wegdrijven.
+    function sparks(star) {
+      for (let i = 0; i < 16; i++) {
+        const sp = document.createElement('span'); sp.className = 'rd-spark';
+        star.appendChild(sp);
+        const ang = (i / 16) * Math.PI * 2 + Math.random() * .4, dist = 90 + Math.random() * 170, size = .5 + Math.random() * .8;
+        sp.animate([
+          { transform: 'translate(0,0) scale(0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang) * dist * .6}px, ${Math.sin(ang) * dist * .6}px) scale(${size}) rotate(45deg)`, opacity: 1, offset: .5 },
+          { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) scale(0) rotate(90deg)`, opacity: 0 },
+        ], { duration: 1100 + Math.random() * 500, delay: 120 + Math.random() * 200, easing: 'cubic-bezier(.22, .61, .36, 1)' }).finished.then(() => sp.remove());
+      }
+    }
     $('openBtn').addEventListener('click', () => {
-      if (!ceremony) return;
+      if (phase === 'gift') return unwrap();
+      if (!ceremony || phase !== 'book') return;
       ceremony = false;
       try { localStorage.setItem('szinn_bp_opened_' + orderId, '1'); } catch (e) {}
-      $('intro').classList.add('out');
+      intro.classList.add('out');
       book.classList.add('opening'); book.classList.remove('ceremony');
       setTimeout(() => book.classList.remove('opening'), 1100);
       setTimeout(() => {
-        $('intro').hidden = true;
+        intro.hidden = true;
         $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
         go(1);
         setTimeout(showHint, 1400);
