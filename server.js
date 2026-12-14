@@ -692,8 +692,8 @@ app.get('/api/gift/codes', (req, res) => {
 // ── Cadeau-flow: betaling → ontvanger + verzenddatum → (ingeplande) mail ──────
 // Betaling: nu een mock (bouw-nu-koppel-Stripe-later). Zodra STRIPE_SECRET_KEY
 // bestaat, maak hier een Stripe Checkout Session en geef session.url terug.
-const GIFT_PRICE_EUR = process.env.GIFT_PRICE_EUR || '39,90';
-const GIFT_PRICE_CENTS = parseInt(process.env.GIFT_PRICE_CENTS || '3990', 10);
+const GIFT_PRICE_EUR = process.env.GIFT_PRICE_EUR || '29,90';
+const GIFT_PRICE_CENTS = parseInt(process.env.GIFT_PRICE_CENTS || '2990', 10);
 
 function newGiftCode() {
   const part = crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -717,7 +717,7 @@ app.post('/api/gift/checkout', async (req, res) => {
     const baseUrl = process.env.SITE_URL || `${req.protocol}://${req.get('host')}`;
     try {
       const book = String(req.body?.route) === '3';
-      const session = await createGiftCheckout({ email: user?.email, userId: req.session.userId, baseUrl, priceCents: book ? parseInt(process.env.GIFT_BOOK_PRICE_CENTS || '4990', 10) : GIFT_PRICE_CENTS, book, lang: req.body?.lang === 'en' ? 'en' : 'nl' });
+      const session = await createGiftCheckout({ email: user?.email, userId: req.session.userId, baseUrl, priceCents: book ? parseInt(process.env.GIFT_BOOK_PRICE_CENTS || '4490', 10) : GIFT_PRICE_CENTS, book, lang: req.body?.lang === 'en' ? 'en' : 'nl' });
       return res.json({ url: session.url });
     } catch (e) {
       console.error('cadeau-checkout mislukt:', e.message);

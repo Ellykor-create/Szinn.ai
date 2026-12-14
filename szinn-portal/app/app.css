@@ -216,6 +216,9 @@ body.desk:not(.inapp) .full>.pad{max-width:none;margin:0 0 0 56%;padding:30px 5v
 body.desk:not(.inapp) .full>.top{position:absolute;left:0;right:0;top:0;z-index:2}
 body.desk:not(.inapp) .full>.pad{padding-top:110px}
 body.desk:not(.inapp) .spc{display:none}
+/* Activatiescherm: de rechterkolom verticaal in het midden (de topbalk staat boven de foto, dus geen extra bovenmarge nodig). */
+body.desk:not(.inapp) .scr-code{display:flex;flex-direction:column}
+body.desk:not(.inapp) .scr-code>.pad{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:60px;padding-bottom:60px}
 body.desk:not(.inapp) .pad{max-width:680px}
 
 /* Diepte: schaduw onder de vlakken, optillen bij aanraken of muis, en rustig binnenkomen */
@@ -428,3 +431,5 @@ body.desk.inapp #compfab span{display:inline}
 #nav .navw{display:none}
 body.desk.inapp #nav .navw{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:12px;font-size:14px;color:#BBA987;text-decoration:none;transition:background .2s ease,color .2s ease}
 body.desk.inapp #nav .navw:hover{background:rgba(255,248,236,.05);color:#F3E9D6}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.avup{cursor:pointer;font-size:22px}

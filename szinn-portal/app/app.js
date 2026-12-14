@@ -385,7 +385,6 @@ const TX={
  "l3":["Go to szinn.ai and activate your code","Ga naar szinn.ai en activeer je code"],
  "act_dig":["Activate your digital Alignment Blueprint.","Activeer jouw digitale Alignment Blueprint."],
  "act_btn":["Activate","Activeren"],
- "ck1":["Create your account","Maak je account aan"],
  "ck2":["Fill in your birth details","Vul je geboortegegevens in"],
  "ck3":["Receive your digital Blueprint","Ontvang je digitale Blueprint"],
  "s30h":["Start your 30-day Journey","Start jouw 30-daagse Reis"],
@@ -435,7 +434,7 @@ Object.assign(TX, {
   bk_real_tx: ['Your Blueprint as a printed book, delivered to your door.', 'Je Blueprint als gedrukt boek, thuisbezorgd.'],
   bk_pay: ['Order my book', 'Bestel mijn boek'],
   bk_pay_s: ['You pay securely via Stripe and then fill in your delivery address.', 'Je betaalt veilig via Stripe en vult daarna je bezorgadres in.'],
-  bk_price: ['€49.90', '€ 49,90'],
+  bk_price: ['€44.90', '€ 44,90'],
   journey_t: ['Recognition Journey', 'Herkenning Journey'],
   journey_s: ['Your Blueprint step by step', 'Je Blueprint stap voor stap'],
   pdf_dl: ['Read or download', 'Lezen of downloaden'],
@@ -597,12 +596,14 @@ function vbar() {
   if (SZ.me || ['code', 'acc', 'birth', 'making'].includes(SZ.route)) return '';
   return `<button class="vbar" data-go="code">[[gift]]<span>${t('vb_q')}</span><b>${t('vb_go')} →</b></button>`;
 }
+// Profielfoto als die er is, anders de eerste letter van de naam.
+const avIn = me => me.photo ? `<img src="${esc(me.photo)}" alt="">` : esc((me.name || '?')[0].toUpperCase());
 function topbar(back) {
   const left = back
     ? `<button class="ib" data-go="${back}" aria-label="${t('back')}">‹</button>`
     : `<button class="lgchip" data-lang="${SZ.lang === 'en' ? 'nl' : 'en'}" aria-label="${SZ.lang === 'en' ? 'Nederlands' : 'English'}"><b class="${SZ.lang === 'en' ? 'on' : ''}">EN</b><b class="${SZ.lang === 'nl' ? 'on' : ''}">NL</b></button>`;
   const right = SZ.me
-    ? `<button class="av" data-go="more" aria-label="${t('account')}">${esc((SZ.me.name || '?')[0].toUpperCase())}</button>`
+    ? `<button class="av" data-go="more" aria-label="${t('account')}">${avIn(SZ.me)}</button>`
     : '<span style="width:36px"></span>';
   return vbar() + `<div class="top">${left}${logo()}${right}</div>`;
 }
@@ -658,7 +659,8 @@ function show(name) {
   if (!r) return;
   SZ.params = SZ._pending || {};
   SZ._pending = null;
-  if (r !== name) history.replaceState(null, '', location.pathname + location.search + '#' + r);
+  // Ook als de route zonder hash is gekozen (bv. /app?code=… → code-scherm): anders valt een refresh terug op het portaal.
+  if (r !== location.hash.slice(1)) history.replaceState(null, '', location.pathname + location.search + '#' + r);
   SZ.route = r;
   render();
   const sp = $('splash'); // laadscherm uit index.html: weg zodra het eerste scherm staat
@@ -709,7 +711,7 @@ S.code = {
    <form id="codef" novalidate><div class="field" style="text-align:left"><span style="color:var(--gold2)">[[gift]]</span><input id="code" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}" value="${esc(p.code || sessionStorage.getItem('szinn_code') || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
    <div class="err" id="err" role="alert"></div>
    <button class="btn" type="submit" id="codebtn">${t('act_btn')} →</button></form>
-   <div style="text-align:left;margin:16px auto 0;max-width:290px;line-height:2">${['ck1', 'ck2', 'ck3'].map(k => `<div style="color:#EFE3CC"><span style="color:var(--gold)">[[check]]</span> ${t(k)}</div>`).join('')}</div>
+   <div style="text-align:left;margin:16px auto 0;max-width:290px;line-height:2">${['ck2', 'ck3'].map(k => `<div style="color:#EFE3CC"><span style="color:var(--gold)">[[check]]</span> ${t(k)}</div>`).join('')}</div>
    ${SZ.me ? '' : `<p class="note" style="color:#EBD9AE;margin-top:14px">${t('have_acc')} <button class="link" type="button" data-go="acc">${t('login')}</button></p>`}</div></div>`,
   mount(root) {
     root.querySelector('#codef').addEventListener('submit', async e => {
@@ -942,13 +944,14 @@ S.more = {
         <div class="field" id="remph" style="${ch === 'whatsapp' ? '' : 'display:none'}"><input id="remphone" type="tel" inputmode="tel" placeholder="${t('rem_phone')}" aria-label="${t('rem_phone')}" value="${esc(r.phone || '')}" autocomplete="tel"></div>
         <div class="err" id="remerr" role="alert"></div><button class="btn dk remsave" data-act="remsave">${t('save')}</button>`;
     return `<div class="light scr-more"><div class="hero" style="height:200px;background-image:url(${SZ.img('coast')})"><div class="topabs">${topbar()}</div><h2 class="t">${t('more_t')}</h2></div><div class="pad">
-   <div class="card row"><span class="thumb av" aria-hidden="true">${esc((me.name || '?')[0].toUpperCase())}</span><span style="flex:1"><span class="lbl">${t('account')}</span><b style="display:block;font-size:17px;margin-top:2px">${esc(me.name || '')}</b><span class="note">${esc(me.email || '')}</span><button class="link plink" data-act="pwsheet">${t('pw_change')} →</button></span></div>
+   <div class="card row"><label class="thumb av avup" aria-hidden="true">${avIn(me)}<input type="file" accept="image/*" id="avfile" hidden></label><span style="flex:1"><span class="lbl">${t('account')}</span><b style="display:block;font-size:17px;margin-top:2px">${esc(me.name || '')}</b><span class="note">${esc(me.email || '')}</span><button class="link plink" data-act="pwsheet">${t('pw_change')} →</button><button class="link plink" data-act="pickphoto">${me.photo ? t('pf_change') : t('pf_add')} →</button>${me.photo ? `<button class="link plink" data-act="delphoto">${t('pf_delph')}</button>` : ''}</span></div>
    <div class="card"><div class="lbl">${t('f_lang')}</div><div class="opts"><button data-lang="en" class="${SZ.lang === 'en' ? 'on' : ''}" aria-pressed="${SZ.lang === 'en'}">English</button><button data-lang="nl" class="${SZ.lang === 'nl' ? 'on' : ''}" aria-pressed="${SZ.lang === 'nl'}">Nederlands</button></div></div>
    <div class="card"><div class="lbl">${t('reminders')}</div>${remBody}</div>
    <div class="card list"><div class="li" data-go="code" role="button" tabindex="0">[[gift]] ${t('vb_more')}<span class="chev">›</span></div></div>
    <div class="card list"><div class="li" data-act="comp" role="button" tabindex="0">[[spark]] ${t('companion')}<span class="chev">›</span></div><a class="li" href="${SZ.lang === 'en' ? '/en/faq' : '/faq'}" style="color:inherit;text-decoration:none"><span class="qi" aria-hidden="true">?</span> ${t('faq')}<span class="chev">›</span></a><a class="li" href="${SZ.lang === 'en' ? '/gift' : '/nl/cadeau'}" style="color:inherit;text-decoration:none">[[gift]] ${t('give')}<span class="chev">›</span></a><a class="li" href="${SZ.site()}" style="color:inherit;text-decoration:none">[[compass]] ${t('to_site')}<span class="chev">›</span></a><div class="li" data-act="logout" role="button" tabindex="0">[[out]] ${t('logout')}<span class="chev">›</span></div></div></div></div>`;
   },
   mount() {
+    const f = $('avfile'); if (f) f.addEventListener('change', () => f.files[0] && SZ.actions.setphoto(f.files[0]));
     if (SZ._notif) return;
     SZ.api('/api/settings/notifications').then(d => { SZ._notif = d; if (SZ.route === 'more') { const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc; } }).catch(() => { SZ._notifErr = true; if (SZ.route === 'more') { const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc; } });
   },
@@ -995,6 +998,23 @@ Object.assign(SZ.actions, {
     s.onerror = () => toast(t('net_err'));
     document.body.appendChild(s);
   },
+  // Foto verkleinen tot een vierkante JPEG van 240px (midden uitgesneden) en opslaan.
+  async setphoto(file) {
+    try {
+      const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const c = document.createElement('canvas'); c.width = c.height = 240;
+      const s = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 240, 240);
+      await SZ.actions.savephoto(c.toDataURL('image/jpeg', 0.82));
+    } catch (e) { toast(e.status !== undefined ? e.message : t('net_err')); }
+  },
+  async savephoto(photo) {
+    const r = await SZ.api('/api/settings/photo', { body: { photo } });
+    SZ.me.photo = r.photo; toast(t('saved'));
+    const sc = $('scr').scrollTop; render(); $('scr').scrollTop = sc;
+  },
+  pickphoto: () => $('avfile').click(),
+  delphoto: () => SZ.actions.savephoto(null).catch(e => toast(e.message)),
   pwsheet() {
     sheet(`<h2 class="t">${t('pw_change')}</h2><form id="pwf" novalidate><div class="field"><input id="pwc" type="password" placeholder="${t('pw_cur')}" aria-label="${t('pw_cur')}" autocomplete="current-password"></div><div class="field"><input id="pwn" type="password" placeholder="${t('pw_new')}" aria-label="${t('pw_new')}" autocomplete="new-password"></div><div class="err" id="pwerr" role="alert"></div><button class="btn" type="submit" style="margin-bottom:10px">${t('save')}</button></form><button class="btn dk" data-act="closesheet">${t('close')}</button>`);
     $('pwf').addEventListener('submit', async e => {

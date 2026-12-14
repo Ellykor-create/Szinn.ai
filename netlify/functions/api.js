@@ -14,6 +14,7 @@ const { upgradeNav } = require('../../lib/blueprint-nav');
 const { sendAccountEmail, sendDraftEmail, sendNewOrderEmail, sendGiftEmail, sendGiftConfirmationEmail, sendPasswordResetEmail, sendFeedbackAlert } = require('../../lib/email');
 const { addBuyerToEnormail } = require('../../lib/enormail');
 const giftLib = require('../../lib/gift');
+const photoStore = () => require('@netlify/blobs').getStore({ name: 'szinn-photos' });
 
 const app = express();
 app.use(express.json());
@@ -378,10 +379,12 @@ app.get('/api/auth/me', async (req, res) => {
   // niet in het dashboard maar direct op /intake; heractivering met behouden
   // blueprint valt hier buiten.
   const hasBlueprint = db.orders.some(o => o.user_id === user.id && o.status === 'completed');
+  const photo = user.photo_v ? await photoStore().get(String(user.id)).catch(() => null) : null;
   res.json({
     id: user.id, email: user.email, name: user.name,
     initials: user.name.substring(0, 2).toUpperCase(),
     mustIntake: !!user.intake_grant && !hasBlueprint,
+    photo,
   });
 });
 
@@ -513,12 +516,12 @@ app.get('/api/admin/card-batch', async (req, res) => {
 });
 
 // ── Cadeau-flow: betaling (mock) → ontvanger + datum → (ingeplande) mail ──────
-const GIFT_PRICE_EUR = process.env.GIFT_PRICE_EUR || '39,90';
-const GIFT_PRICE_CENTS = parseInt(process.env.GIFT_PRICE_CENTS || '3990', 10);
+const GIFT_PRICE_EUR = process.env.GIFT_PRICE_EUR || '29,90';
+const GIFT_PRICE_CENTS = parseInt(process.env.GIFT_PRICE_CENTS || '2990', 10);
 // Route 3: met gedrukt boek. Is GIFT_BOOK_PAY_LINK gezet (Stripe-betaallink uit het
 // dashboard, met "Na de betaling" → /nl/cadeau?gift_session={CHECKOUT_SESSION_ID}&route=3
 // en verzendadres aan), dan gaat de koper daarheen; anders een checkout-sessie via de API.
-const GIFT_BOOK_PRICE_CENTS = parseInt(process.env.GIFT_BOOK_PRICE_CENTS || '4990', 10);
+const GIFT_BOOK_PRICE_CENTS = parseInt(process.env.GIFT_BOOK_PRICE_CENTS || '4490', 10);
 const GIFT_BOOK_PAY_LINK = process.env.GIFT_BOOK_PAY_LINK || '';
 
 // Zonder login: de gever hoeft geen account te hebben (naam/e-mail komen uit Stripe).
@@ -1031,6 +1034,23 @@ app.post('/api/settings/lang', async (req, res) => {
   if (!u) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
   if (u.lang !== lang) { u.lang = lang; await saveDB(db); }
   res.json({ ok: true, lang });
+});
+
+// ── Profielfoto ───────────────────────────────────────────────────────────────
+// De app verkleint de foto zelf tot een kleine JPEG (data-URL). Apart opgeslagen,
+// zodat de gedeelde DB niet groeit; de user krijgt alleen een versie-stempel.
+app.post('/api/settings/photo', async (req, res) => {
+  if (!req.auth) return res.status(401).json({ error: 'Niet ingelogd' });
+  const photo = req.body?.photo;
+  if (photo !== null && !(typeof photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo) && photo.length < 90000))
+    return res.status(400).json({ error: 'Ongeldige foto' });
+  const db = await loadDB();
+  const u = db.users.find(u => u.id === req.auth.userId);
+  if (!u) return res.status(401).json({ error: 'Gebruiker niet gevonden' });
+  if (photo) await photoStore().set(String(u.id), photo); else await photoStore().delete(String(u.id));
+  u.photo_v = photo ? Date.now() : null;
+  await saveDB(db);
+  res.json({ ok: true, photo });
 });
 
 // ── Zelf je wachtwoord wijzigen (vanuit het dashboard) ────────────────────────

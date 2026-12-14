@@ -1911,6 +1911,16 @@ function giftBookStep2(consent, btn, en) {
   nav1.appendChild(back); nav1.appendChild(btn);
   delete SECTION_TEXTAREAS[1];
 }
+// Standaard: één stap. Gegevens + akkoord + verzenden; de open vragen (stap 2-8) komen nooit in beeld.
+function oneStep() {
+  var nav0 = document.querySelector('#section-0 .nav'), consent = document.querySelector('.consent-block');
+  nav0.innerHTML = '';
+  if (consent) nav0.parentNode.insertBefore(consent, nav0);
+  nav0.appendChild(document.getElementById('submit-btn'));
+  document.querySelectorAll('.btn-save-draft').forEach(function (b) { b.remove(); });
+  var pw = document.getElementById('progress-wrap');
+  if (pw) pw.style.display = 'none';
+}
 function enterGiftMode(gift) {
   window.GIFT = gift;
   var en = lang === 'en';
@@ -1920,7 +1930,7 @@ function enterGiftMode(gift) {
   var consent = document.querySelector('.consent-block');
   var btn = document.getElementById('submit-btn');
   if (gift.format === 'book') giftBookStep2(consent, btn, en);
-  else { nav0.innerHTML = ''; if (consent) sec0.insertBefore(consent, nav0); nav0.appendChild(btn); }
+  else oneStep();
   var bn = btn.querySelector('.nl-text'), be = btn.querySelector('.en-text');
   if (bn) bn.innerHTML = gift.card ? 'Activeer mijn Blueprint &rarr;' : 'Cadeau afronden &rarr;';
   if (be) be.innerHTML = gift.card ? 'Activate my Blueprint &rarr;' : 'Finish gift &rarr;';
@@ -1973,7 +1983,7 @@ function showThankYou() {
 
 function submitForm() {
   // The open questions of the final step are required too.
-  if (!validate(window.GIFT ? (window.GIFT.format === 'book' ? 1 : 0) : 7)) return;
+  if (!validate(window.GIFT && window.GIFT.format === 'book' ? 1 : 0)) return;
 
   const c1 = document.getElementById('consent-verwerking').checked;
   const c2 = document.getElementById('consent-disclaimer').checked;
@@ -2022,7 +2032,7 @@ document.addEventListener('DOMContentLoaded', function() {
   setupBirthplace();
   setupDraft();
   // Gift (buyer fills in step 1 for the recipient): show step 1 only.
-  (window.SZINN_ACCESS || Promise.resolve(null)).then(function (j) { if (j && j.gift) enterGiftMode(j.gift); });
+  (window.SZINN_ACCESS || Promise.resolve(null)).then(function (j) { if (j && j.gift) enterGiftMode(j.gift); else oneStep(); });
   restoreDraft();
   show(0);
 });
