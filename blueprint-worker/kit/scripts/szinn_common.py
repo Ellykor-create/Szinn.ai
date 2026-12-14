@@ -96,7 +96,7 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .perm h3{font-size:13.5pt;margin:4pt 0 4pt;line-height:1.3}
 .perm .sig{display:flex;justify-content:space-between;border-top:.5pt solid #E8DCC4;margin-top:10pt;padding-top:5pt;font-size:8.5pt;color:var(--muted)}
 .full{page:full;width:210mm;height:297mm;background-size:cover;background-position:center;position:relative;page-break-after:always;page-break-before:always}
-.full .ov{position:absolute;left:0;right:0;bottom:0;padding:70mm 22mm 24mm;background:linear-gradient(to bottom,rgba(13,10,7,0) 0%,rgba(13,10,7,.78) 55%,rgba(13,10,7,.9) 100%);color:#F5EFE3}
+.full .ov{position:absolute;left:0;right:0;bottom:0;padding:70mm 22mm 24mm;background:linear-gradient(to bottom,rgba(13,10,7,0) 0%,rgba(13,10,7,.78) 55%,rgba(13,10,7,.9) 100%) no-repeat;color:#F5EFE3}
 .full .fk{font-size:8pt;letter-spacing:.3em;text-transform:uppercase;color:var(--goldl);border-bottom:.6pt solid var(--goldl);display:inline-block;padding-bottom:4pt;margin-bottom:8pt}
 .full h1{font-size:40pt;color:#fff;margin:0 0 8pt}
 .full p{font-family:'Cormorant Garamond';font-style:italic;font-size:14.5pt;line-height:1.4;color:#F5EFE3}
@@ -107,7 +107,7 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .cover .clogo img{width:16mm}
 .cover .clogo .cl{font-size:7.5pt;letter-spacing:.12em;color:var(--goldl);margin-top:2mm;text-shadow:0 0 3pt rgba(13,10,7,.9)}
 .cover .vl{position:absolute;left:22mm;top:52mm;width:.6pt;height:20mm;background:var(--goldl)}
-.cover .cpanel{position:absolute;left:0;right:0;bottom:0;height:132mm;background:linear-gradient(to bottom,rgba(13,10,7,0) 0%,rgba(13,10,7,.84) 13%,rgba(13,10,7,.94) 100%);padding:34mm 22mm 24mm}
+.cover .cpanel{position:absolute;left:0;right:0;bottom:0;height:132mm;background:linear-gradient(to bottom,rgba(13,10,7,0) 0%,rgba(13,10,7,.84) 13%,rgba(13,10,7,.94) 100%) no-repeat;padding:34mm 22mm 24mm}
 .cover .k{font-size:9pt;letter-spacing:.25em;text-transform:uppercase;color:var(--goldl)}
 .cover h1{font-size:40pt;font-weight:500;color:#fff;line-height:1.08;margin:6pt 0 10pt}
 .cover .rw{font-size:9pt;letter-spacing:.25em;text-transform:uppercase;color:var(--goldl);margin-top:4mm}
