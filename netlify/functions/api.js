@@ -534,7 +534,7 @@ app.post('/api/gift/checkout', async (req, res) => {
     const db = await loadDB();
     const user = req.auth && db.users.find(u => u.id === req.auth.userId);
     // Boek voor jezelf met keuze (A5/A4, hard/soft): eigen checkout met de som van de gekozen boeken.
-    const books = self ? parseBooks(req.body?.books) : [];
+    const books = self ? parseBooks(req.body?.books).slice(0, 1) : []; // één boek per bestelling
     if (books.length) {
       try { return res.json({ url: (await createBookCheckout({ email: user?.email, baseUrl: SITE_URL, books, lang })).url }); }
       catch (e) {

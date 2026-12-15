@@ -110,7 +110,7 @@ const TX={
  "bk_conf_s":["My order","Mijn bestelling"],
  "bk_conf_m":["You will receive a confirmation by e-mail.","Je ontvangt een bevestiging per e-mail."],
  "bk_conf_go":["To my Blueprint","Naar mijn Blueprint"],
- "bk_pick":["Choose your book or books","Kies je boek of boeken"],
+ "bk_pick":["Choose your book","Kies je boek"],
  "bk_pick_s":["A4, A5 or both. Each in softcover or hardcover.","A4, A5 of allebei. Elk in softcover of hardcover."],
  "bk_add":["Add to my order","Toevoegen aan mijn bestelling"],
  "bk_in":["In my order","In mijn bestelling"],
@@ -814,20 +814,19 @@ S.book = {
     const back = SZ.hasBlueprint() ? 'bp' : 'land';
     return `<div class="light scr-book"><div class="hero" style="height:220px;background-image:url(${SZ.img('stairs')})"><div class="topabs">${topbar(back)}</div><h2 class="t">${t('book_t')}</h2></div><div class="pad"><p class="lead">${t('bk_real_tx')}</p>
    <div class="lbl" style="margin:16px 0 0">${t('bk_eyebrow')}</div>
-   <div class="bkgrid">${[['a5', 'mockA5', '44.90', ['A5 Travel Edition', 'A5 Travel Editie']], ['a4', 'mockA4', '49.90', ['A4 Luxury Edition', 'A4 Luxe Editie']]].map(([sz, im, pr, nm]) => `<div class="bkopt${sz === 'a5' ? ' on' : ''}"><div class="bkhead"><span class="mock" role="img" aria-label="${nm[0]}" style="background-image:url(${SZ.img(im)})"></span><span class="bkinfo"><b>${nm[SZ.lang === 'en' ? 0 : 1]}</b><small>${t('bk_inv')}</small><span class="bkpr">${bkEur(+pr)}</span></span></div><div class="bkpick">${['hard', 'soft'].map(c => `<button type="button" data-book="${sz}-${c}" data-price="${pr}" aria-pressed="${sz === 'a5' && c === 'hard'}">${c === 'hard' ? 'Hardcover' : 'Softcover'}</button>`).join('')}</div></div>`).join('')}</div>
+   <div class="bkgrid" role="radiogroup" aria-label="${t('bk_pick')}">${[['a5', 'mockA5', '44.90', ['A5 Travel Edition', 'A5 Travel Editie']], ['a4', 'mockA4', '49.90', ['A4 Luxury Edition', 'A4 Luxe Editie']]].map(([sz, im, pr, nm]) => `<div class="bkopt${sz === 'a5' ? ' on' : ''}"><div class="bkhead"><span class="mock" role="img" aria-label="${nm[0]}" style="background-image:url(${SZ.img(im)})"></span><span class="bkinfo"><b>${nm[SZ.lang === 'en' ? 0 : 1]}</b><small>${t('bk_inv')}</small><span class="bkpr">${bkEur(+pr)}</span></span></div><div class="bkpick">${['hard', 'soft'].map(c => `<button type="button" data-book="${sz}-${c}" data-price="${pr}" role="radio" aria-checked="${sz === 'a5' && c === 'hard'}">${c === 'hard' ? 'Hardcover' : 'Softcover'}</button>`).join('')}</div></div>`).join('')}</div>
    <div class="bksum"><span class="lbl">${t('bk_total')}</span><b id="bktot">${bkEur(44.9)}</b><span class="note">${t('bk_pay_s')}</span></div>
    <div class="feat"><span class="thumb" style="background-image:url(${SZ.img('flower')})"></span>${t('b2')}</div><div class="feat"><span class="thumb" style="background-image:url(${SZ.img('desert')})"></span>${t('b3')}</div>
    <a class="btn" id="bookpay" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
   },
-  // Keuze A5/A4 en hard/soft (min. één boek); de server rekent de som af via een eigen Stripe-checkout.
+  // Precies één keuze uit A5/A4 × hard/soft (radio); de server rekent af via een eigen Stripe-checkout.
   mount() {
-    const bs = [...document.querySelectorAll('.bkpick [data-book]')], on = b => b.getAttribute('aria-pressed') === 'true';
+    const bs = [...document.querySelectorAll('.bkpick [data-book]')], on = b => b.getAttribute('aria-checked') === 'true';
     const chosen = () => bs.filter(on).map(b => b.dataset.book);
     bs.forEach(b => b.addEventListener('click', () => {
-      if (on(b) && chosen().length === 1) return;
-      b.setAttribute('aria-pressed', String(!on(b)));
-      b.closest('.bkopt').classList.toggle('on', [...b.parentNode.children].some(on));
-      $('bktot').textContent = bkEur(bs.filter(on).reduce((n, x) => n + +x.dataset.price, 0));
+      bs.forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      document.querySelectorAll('.bkopt').forEach(o => o.classList.toggle('on', o.contains(b)));
+      $('bktot').textContent = bkEur(+b.dataset.price);
     }));
     $('bookpay').addEventListener('click', async e => {
       e.preventDefault();
