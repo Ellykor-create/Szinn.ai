@@ -29,7 +29,11 @@ exports.handler = async (event) => {
       texts = await blueprintStore().get(`${orderId}.texts.json`, { type: 'json' }).catch(() => null);
     }
     if (!order || !texts) { console.error(`${orderId}: coaching guide overgeslagen (order of teksten ontbreken)`); return { statusCode: 404, body: 'niet gevonden' }; }
-    const r = await ch.buildGuide({ uid: order.user_id, c: dayContext(order, texts), store: ch.blobsStore() });
+    const c = dayContext(order, texts), store = ch.blobsStore();
+    // Eerst het Alignment Deck (dertig kaarten uit deze Blueprint): dat ziet de klant als eerste.
+    const d = await ch.buildDeck({ uid: order.user_id, c, store }).catch(e => { console.error(`${orderId}: deck mislukt:`, e.message); return { ok: false, cards: 0 }; });
+    console.log(`${orderId}: alignment deck ${d.ok ? 'compleet' : `deels (${d.cards}/30)`}`);
+    const r = await ch.buildGuide({ uid: order.user_id, c, store });
     console.log(`${orderId}: coaching guide ${r.ok ? 'compleet' : 'deels, ontbreekt: ' + r.missing.join(', ')}`);
   } catch (e) { console.error(`${orderId}: coaching guide mislukt:`, e.message); }
   return { statusCode: 200, body: 'ok' };

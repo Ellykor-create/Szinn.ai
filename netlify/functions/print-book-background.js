@@ -40,8 +40,21 @@ exports.handler = async (event) => {
       patch = { file_attached: true, pb_status: r.status || placed.pb_status, error: null };
       console.log(`${orderId}: PDF gekoppeld aan Print&Bind #${placed.pb_order_id} (${r.attached ? r.status : 'wachtte niet op bestand'})`);
     } else {
-      if (!book?.address || !book.pages) throw new Error('bezorgadres of paginatal ontbreekt (worker meldt geen pages?)');
-      const r = await placeBookOrder({ orderId, address: book.address, email, fileUrl, pages: book.pages, name });
+      // Gekozen boeken (A5/A4 softcover) gaan elk als eigen artikel mee in één order, met de
+      // bijbehorende boek-PDF. ponytail: hardcover kent de Print&Bind-API niet; zit dat in de
+      // keuze, dan bestelt Elly de hele order met de hand (admin-alert). Automatiseren zodra
+      // Print&Bind hardcover via de API aanbiedt.
+      const books = book?.books || [];
+      const fileOf = b => kitFiles.includes(b.slice(0, 2) + 'boek') ? SITE() + signedFileUrl(orderId, b.slice(0, 2) + 'boek', 3600) : null;
+      if (books.some(b => b.endsWith('-hard') || !fileOf(b))) {
+        const a = book.address || {};
+        throw new Error(`handmatig bestellen bij Print&Bind: ${books.join(', ')} voor ${a.contact}, ${a.street} ${a.number}${a.number_ext || ''}, ${a.postalcode} ${a.city} (${a.country})`);
+      }
+      if (!book?.address) throw new Error('bezorgadres ontbreekt');
+      const items = books.length
+        ? books.map(b => ({ fileUrl: fileOf(b), size: b.slice(0, 2), pages: b.startsWith('a5') ? book.pages : null }))
+        : [{ fileUrl, pages: book.pages }];
+      const r = await placeBookOrder({ orderId, address: book.address, email, items, name });
       patch = { status: 'placed', file_attached: true, pb_order_id: r.id, pb_status: r.status, pb_amount: r.amount, delivery_at: r.delivery_at, placed_at: new Date().toISOString(), error: null };
       console.log(`${orderId}: boek geplaatst bij Print&Bind (#${r.id}, ${r.status}, levering ${r.delivery_at})`);
     }

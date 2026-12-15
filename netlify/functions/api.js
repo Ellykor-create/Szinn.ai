@@ -533,6 +533,15 @@ app.post('/api/gift/checkout', async (req, res) => {
   if (stripeConfigured()) {
     const db = await loadDB();
     const user = req.auth && db.users.find(u => u.id === req.auth.userId);
+    // Boek voor jezelf met keuze (A5/A4, hard/soft): eigen checkout met de som van de gekozen boeken.
+    const books = self ? parseBooks(req.body?.books) : [];
+    if (books.length) {
+      try { return res.json({ url: (await createBookCheckout({ email: user?.email, baseUrl: SITE_URL, books, lang })).url }); }
+      catch (e) {
+        console.error('boek-checkout mislukt:', e.message);
+        return res.status(500).json({ error: 'Kon de betaalpagina niet openen. Probeer het later opnieuw.' });
+      }
+    }
     if (book && GIFT_BOOK_PAY_LINK) {
       const u = new URL(GIFT_BOOK_PAY_LINK);
       if (self) u.searchParams.set('client_reference_id', 'self');
@@ -1076,7 +1085,7 @@ app.post('/api/settings/password', async (req, res) => {
 // gebruiker rustig kan invullen (en een concept later kan afmaken).
 const {
   stripeReq, stripeConfigured,
-  createSubscriptionCheckout, createGiftCheckout, createCompanionTopupCheckout, TOPUP_QUESTIONS,
+  createSubscriptionCheckout, createGiftCheckout, createBookCheckout, parseBooks, createCompanionTopupCheckout, TOPUP_QUESTIONS,
   summarizeSub, subIsActive, trialStartedAt, refreshSubIfStale, cancelSubscription,
 } = require('../../lib/stripe');
 const INTAKE_PAY_LINK = process.env.INTAKE_PAY_LINK || 'https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00';
@@ -1585,7 +1594,13 @@ app.post('/api/intake/submit', async (req, res) => {
     soul_direction_score: null, personal_year_score: null
   };
   // Boek: na de generatie gaat de order automatisch naar Print&Bind (worker-callback).
-  if (bookAddress) order.book = { address: bookAddress, status: 'waiting' };
+  if (bookAddress) {
+    order.book = { address: bookAddress, status: 'waiting' };
+    // Gekozen boeken (A5/A4, hard/soft) staan in de metadata van de Stripe-sessie waarmee is betaald.
+    const books = access.sid && stripeConfigured()
+      ? parseBooks((await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(access.sid)}`).catch(() => null))?.metadata?.books) : [];
+    if (books.length) order.book.books = books;
+  }
   db.orders.push(order);
   // Concept opruimen: het formulier is nu definitief ingestuurd
   if (user.intake_draft) user.intake_draft = null;

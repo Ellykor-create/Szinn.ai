@@ -800,17 +800,18 @@ body:has(#menu.open) .sticky-cta{display:none}.sticky-cta .sc-gift,.sticky-cta .
         <h3>Alignment Blueprint</h3>
         <p class="d">Your Blueprint in your own SZINN dashboard and as a PDF, usually ready within about 15 minutes.</p>
         <ul class="mini"><li>13 personalised sections</li><li>Your own SZINN dashboard</li><li>Your personal Coaching Guide</li><li>Your Alignment Deck: 30 cards</li></ul>
-        <div class="pricebox"><div class="p"><s>€39,90</s>€29,90</div><a class="btn btn-gold" href="/intake-en">Get my digital Blueprint →</a></div>
+        <div class="pricebox"><div class="p">€29,90</div><a class="btn btn-gold" href="/intake-en">Get my digital Blueprint →</a></div>
       </div>
     </article>
-    <article class="bpcard bk">
+    <article class="bpcard bk" data-fmt-card>
       <img src="assets/img/blueprint-book-app.jpg" srcset="assets/img/blueprint-book-app-900.jpg 900w, assets/img/blueprint-book-app.jpg 1448w" sizes="(max-width:1020px) 100vw, 33vw" alt="The SZINN Alignment Blueprint as a printed book, next to the SZINN app on tablet and phone" width="1448" height="1086" loading="lazy">
       <div class="bpbody">
         <p class="kicker">Digital + book</p>
         <h3>Alignment Blueprint with book</h3>
-        <p class="d">Everything in the digital version, plus your Blueprint as a printed book with your name on the cover.</p>
-        <ul class="mini"><li>Everything in the digital version</li><li>The same complete content in print</li><li>Printed book, delivered to your door</li></ul>
-        <div class="pricebox"><div class="p"><s>€54,90</s>€44,90<small>excl. shipping</small></div><a class="btn btn-gold" href="https://buy.stripe.com/9B66ozfIu2T1bVE3Pe0kE04?client_reference_id=self&amp;locale=en">Get my Blueprint with book →</a></div>
+        <p class="d">Everything in the digital version, plus your Blueprint as a printed book with your name on the cover. Choose your format and cover.</p>
+        <div class="books" role="group"><div class="brow"><div class="bl"><b>A5 Travel Edition</b><small>Handy to carry · €44,90</small></div><div class="bopts"><button type="button" data-book="a5-hard" data-price="44.90" aria-pressed="true">Hardcover</button><button type="button" data-book="a5-soft" data-price="44.90" aria-pressed="false">Softcover</button></div></div><div class="brow"><div class="bl"><b>A4 Luxury Edition</b><small>Large format · €49,90</small></div><div class="bopts"><button type="button" data-book="a4-hard" data-price="49.90" aria-pressed="false">Hardcover</button><button type="button" data-book="a4-soft" data-price="49.90" aria-pressed="false">Softcover</button></div></div><p class="bnote">Choose one or more books, in hardcover or softcover. With two books the prices add up.</p></div>
+        <ul class="mini"><li>Everything in the digital version</li><li>The same complete content in print</li><li>Delivery within 5 days</li></ul>
+        <div class="pricebox"><div class="p"><span data-fmt-price>€44,90</span><small>excl. shipping</small></div><a class="btn btn-gold" data-fmt-buy data-books="a5-hard" href="https://buy.stripe.com/9B66ozfIu2T1bVE3Pe0kE04?client_reference_id=self&amp;locale=en">Get my Blueprint with book →</a></div>
       </div>
     </article>
     <article class="bpcard ch" id="challenge">
@@ -826,7 +827,7 @@ body:has(#menu.open) .sticky-cta{display:none}.sticky-cta .sc-gift,.sticky-cta .
   </div>
   <div class="wrap bp-foot">
     <p class="micro">One-time purchase · No subscription required</p>
-    <div class="trust dark"><span>Personalised</span><span>Digital in about 15 minutes</span><span>Book, delivered to your door</span></div>
+    <div class="trust dark"><span>Personalised</span><span>Digital in about 15 minutes</span><span>Book in A5 or A4, delivered to your door</span></div>
     <div class="soonrow"><div class="soontile" style="background-image:url(assets/img/app/milky.jpg)"><span class="badge">Coming soon</span><b>Frequency Blueprint</b><span>A personal frequency profile with sound, based on your chart.</span></div><div class="soontile" style="background-image:url(assets/img/app/nile.jpg)"><span class="badge">Coming soon</span><b>Partner Blueprint</b><span>Your relationship seen from several perspectives: what you bring each other and what you learn from each other.</span></div><div class="soontile" style="background-image:url(assets/img/app/olivetree.jpg)"><span class="badge">Coming soon</span><b>Family Blueprint</b><span>The patterns in your family, read through SZINN.</span></div></div>
     <p class="more-products">Received a SZINN gift voucher? <a href="/activeer/?lang=en">Activate it here →</a></p>
     <p class="more-products"><a href="/products">See all products →</a></p>
@@ -914,5 +915,26 @@ fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){
 </script>
 <script>try{localStorage.setItem("szinn_lang",document.documentElement.lang.slice(0,2))}catch(e){}</script><!-- taal onthouden voor terugkeer van Stripe (zie intake/index.html) -->
 <script src="/assets/js/smooth.js" defer></script>
+<script>
+/* Boekkeuze (A5/A4, hardcover/softcover): prijs optellen en afrekenen via een eigen Stripe-checkout.
+   Lukt dat niet, dan opent de vaste boeklink uit de href. */
+document.querySelectorAll('[data-fmt-card]').forEach(function(card){
+  var bs=card.querySelectorAll('[data-book]'),price=card.querySelector('[data-fmt-price]'),buy=card.querySelector('[data-fmt-buy]');
+  function upd(){var t=0,ids=[];bs.forEach(function(b){if(b.getAttribute('aria-pressed')==='true'){t+=parseFloat(b.dataset.price);ids.push(b.dataset.book)}});
+    price.textContent='€'+t.toFixed(2).replace('.',',');buy.setAttribute('data-books',ids.join(','));}
+  bs.forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';
+    if(on&&card.querySelectorAll('[data-book][aria-pressed="true"]').length===1)return; /* minimaal één boek */
+    b.setAttribute('aria-pressed',on?'false':'true');upd();})});
+  buy.addEventListener('click',function(e){e.preventDefault();if(buy.dataset.busy)return;buy.dataset.busy='1';
+    fetch('/api/gift/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({route:3,self:true,lang:document.documentElement.lang==='en'?'en':'nl',books:buy.getAttribute('data-books')})})
+      .then(function(r){return r.json()}).then(function(j){if(!j||!j.url)throw 0;location.href=j.url})
+      .catch(function(){delete buy.dataset.busy;
+        /* de vaste link rekent alleen één boek van €44,90 af; bij een andere keuze liever een melding dan een verkeerd bedrag */
+        if(/^a5-(hard|soft)$/.test(buy.getAttribute('data-books')))location.href=buy.href;
+        else card.querySelector('.bnote').textContent='The payment page could not be opened. Please try again.';});});
+  addEventListener('pageshow',function(){delete buy.dataset.busy});
+});
+</script>
 </body>
 </html>
