@@ -365,6 +365,7 @@ const TX={
  "snd_on":["Sound on","Geluid aan"],
  "skip_vid":["Skip the video","Video overslaan"],
  "show_vid":["Watch the video","Video bekijken"],
+ "cc":["CC Subtitles","CC Ondertiteling"],
  "voucher_t":["The SZINN gift voucher","De SZINN Cadeaubon"],
  "voucher_tx":["You receive the voucher as a gift, from a shop such as Primera or online. On it, or in the letter with your book, you find your unique code and a QR code. Together they open your own SZINN space.","Je krijgt de cadeaubon cadeau, via een winkel zoals Primera of online. Erop, of in de brief bij je boek, staan je unieke code en een QR-code. Samen openen ze jouw eigen SZINN-omgeving."],
  "give_btn":["Give one yourself","Geef er zelf een cadeau"],
@@ -517,7 +518,13 @@ const SZ = window.SZ = {
   // Video's in /szinn-portal/app/media: welkom (intro-sheet), blueprint (tijdens het maken),
   // challenge (start 30 dagen), day1 (ochtend dag 1), evening (avondritueel).
   vid(k) { return { src: '/szinn-portal/app/media/' + k + '-video.mp4', poster: ['welcome', 'blueprint'].includes(k) ? '/szinn-portal/app/media/' + k + '.jpg' : SZ.img(k) }; },
-  vidTag(k, attrs) { const v = SZ.vid(k); return `<video src="${v.src}" poster="${v.poster}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture ${attrs || ''}></video>`; },
+  // Video's met losse NL-ondertitels (media/<k>-video.nl.vtt); zonder `default` staan ze uit, aan via CC.
+  subs: ['blueprint', 'welcome', 'challenge', 'day1', 'evening'],
+  vidTag(k, attrs) {
+    const v = SZ.vid(k);
+    const tr = SZ.subs.includes(k) ? `<track kind="subtitles" src="/szinn-portal/app/media/${k}-video.nl.vtt" srclang="nl" label="Nederlands">` : '';
+    return `<video src="${v.src}" poster="${v.poster}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture ${attrs || ''}>${tr}</video>`;
+  },
   vidTile(k, ti, su) { return `<button class="vtile" data-act="vid" data-v="${k}"><span class="vth" style="background-image:url(${SZ.vid(k).poster})"><span class="vpl">[[play]]</span></span><span class="vtx"><b>${t(ti)}</b><small>${t(su)}</small></span></button>`; },
   ico, esc, paras,
   firstName() {
@@ -762,7 +769,7 @@ S.making = {
     } else {
       // Overgeslagen blijft overgeslagen, ook als het scherm opnieuw tekent (bv. taalwissel).
       const sk = SZ._vidSkip;
-      body = head(t('making_t'), `<div class="vid${sk ? ' gone' : ''}" id="vidbox"${sk ? ' inert' : ''}>${SZ.vidTag('blueprint', 'id="bpv" muted' + (sk ? '' : ' autoplay'))}<button class="snd" id="snd" data-act="sound">[[sound]] ${t('snd_on')}</button></div><div class="c"><button class="link" id="vidtg" data-act="skipvid" style="color:#EBD9AE">${t(sk ? 'show_vid' : 'skip_vid')}</button></div>
+      body = head(t('making_t'), `<div class="vid${sk ? ' gone' : ''}" id="vidbox"${sk ? ' inert' : ''}>${SZ.vidTag('blueprint', 'id="bpv" muted' + (sk ? '' : ' autoplay'))}<button class="snd" id="snd" data-act="sound">[[sound]] ${t('snd_on')}</button><button class="snd cc" data-act="cc" data-for="bpv" aria-pressed="false">${t('cc')}</button></div><div class="c"><button class="link" id="vidtg" data-act="skipvid" style="color:#EBD9AE">${t(sk ? 'show_vid' : 'skip_vid')}</button></div>
        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pgw"><i id="pg"></i></div><div id="mk" class="note" style="color:#EBD9AE;text-align:center;min-height:22px" aria-live="polite"></div>
        <p class="note c" style="color:#CDBB98;margin:6px 0 0">${t('making_tx')}</p>`);
     }
@@ -987,8 +994,15 @@ Object.assign(SZ.actions, {
   // Video in een sheet; welkom krijgt titel en uitleg erbij (video_t, video_tx2).
   vid(el) {
     const k = el.dataset.v;
-    sheet(`<div class="vbox">${SZ.vidTag(k, 'id="vsv"')}</div>${k === 'welcome' ? `<h2 class="t">${t('video_t')}</h2><p>${t('video_tx2')}</p>` : ''}<button class="btn dk" style="margin-top:12px" data-act="closesheet">${t('close')}</button>`);
+    sheet(`<div class="vbox">${SZ.vidTag(k, 'id="vsv"')}</div>${SZ.subs.includes(k) ? `<button class="btn ghost cc" data-act="cc" data-for="vsv" aria-pressed="false">${t('cc')}</button>` : ''}${k === 'welcome' ? `<h2 class="t">${t('video_t')}</h2><p>${t('video_tx2')}</p>` : ''}<button class="btn dk" style="margin-top:12px" data-act="closesheet">${t('close')}</button>`);
     const v = $('vsv'); if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  },
+  // Ondertiteling aan/uit (#making en de video-sheet).
+  cc(el) {
+    const v = $(el.dataset.for), tr = v && v.textTracks[0];
+    if (!tr) return;
+    tr.mode = tr.mode === 'showing' ? 'hidden' : 'showing';
+    el.setAttribute('aria-pressed', tr.mode === 'showing');
   },
   sound(el) { const v = $('bpv'); if (v) { v.muted = false; v.play().catch(() => {}); el.style.display = 'none'; } },
   // Overslaan en terughalen wisselen elkaar af; de knop eronder wisselt mee.

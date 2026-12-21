@@ -252,3 +252,26 @@
   from   = "/intake-en/"
   to     = "/intake-en/index.html"
   status = 200
+
+# Ondertitels van de app-video's: expliciet als text/vtt (anders weigert een
+# browser de <track> mogelijk). Per bestand, want een splat zou ook de mp4's raken.
+[[headers]]
+  for = "/szinn-portal/app/media/blueprint-video.nl.vtt"
+  [headers.values]
+    Content-Type = "text/vtt; charset=utf-8"
+[[headers]]
+  for = "/szinn-portal/app/media/welcome-video.nl.vtt"
+  [headers.values]
+    Content-Type = "text/vtt; charset=utf-8"
+[[headers]]
+  for = "/szinn-portal/app/media/challenge-video.nl.vtt"
+  [headers.values]
+    Content-Type = "text/vtt; charset=utf-8"
+[[headers]]
+  for = "/szinn-portal/app/media/day1-video.nl.vtt"
+  [headers.values]
+    Content-Type = "text/vtt; charset=utf-8"
+[[headers]]
+  for = "/szinn-portal/app/media/evening-video.nl.vtt"
+  [headers.values]
+    Content-Type = "text/vtt; charset=utf-8"

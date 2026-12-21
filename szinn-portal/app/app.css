@@ -269,6 +269,9 @@ body.desk .mkhead h2{font-size:40px}
 .vid.gone{opacity:0;transform:scale(.96);max-height:0;margin:0}
 .snd{position:absolute;right:10px;bottom:10px;font:500 13px var(--sans);display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 13px;background:rgba(10,8,6,.72);color:#F3E9D6;cursor:pointer;box-shadow:0 0 0 1px rgba(201,169,110,.6)}
 .snd .sv{width:18px;height:18px}
+/* Ondertiteling: CC links onderin (#making), onder de video in de sheet; standaard uit. */
+.snd.cc{right:auto;left:10px}.btn.cc{margin-top:12px}
+#bpv::cue,#vsv::cue{font-family:Jost,sans-serif;color:#FFF8EC;background:rgba(13,10,7,.78)}
 body.desk .mk .mkp{max-width:760px}
 .disc{background:rgba(255,248,236,.06);border:1px solid rgba(201,169,110,.35);border-radius:14px;padding:12px 16px;margin:16px 0 10px;color:#D8CBB2;font-size:13.5px;line-height:1.6}
 .disc summary{cursor:pointer;color:#E2C68D;font-weight:500;letter-spacing:.04em;list-style:none}.disc summary::before{content:'+ ';color:#C9A96E}.disc[open] summary::before{content:'\2212  '}
