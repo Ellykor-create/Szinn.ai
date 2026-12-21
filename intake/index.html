@@ -392,6 +392,9 @@
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  #field-geboortedatum { grid-column: 1 / -1; }
+  .datum-delen { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 10px; }
+  .field .datum-delen select { padding-left: 12px; padding-right: 30px; background-position: right 10px center; }
 
   @media (max-width: 540px) {
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -738,8 +741,28 @@
     <div class="grid-3">
       <div class="field" id="field-geboortedatum">
         <label class="field-label" data-nl="Geboortedatum" data-en="Date of birth">Geboortedatum</label>
-        <input type="date" id="geboortedatum">
-        <span class="err-msg">Vul je geboortedatum in</span>
+        <!-- Dag, maand (naam), jaar in vaste volgorde: geen verwarring tussen dag-maand en maand-dag. -->
+        <div class="datum-delen">
+          <select id="gd-dag"><option value="" data-nl="Dag" data-en="Day">Dag</option></select>
+          <select id="gd-maand">
+            <option value="" data-nl="Maand" data-en="Month">Maand</option>
+            <option value="1" data-nl="januari" data-en="January">januari</option>
+            <option value="2" data-nl="februari" data-en="February">februari</option>
+            <option value="3" data-nl="maart" data-en="March">maart</option>
+            <option value="4" data-nl="april" data-en="April">april</option>
+            <option value="5" data-nl="mei" data-en="May">mei</option>
+            <option value="6" data-nl="juni" data-en="June">juni</option>
+            <option value="7" data-nl="juli" data-en="July">juli</option>
+            <option value="8" data-nl="augustus" data-en="August">augustus</option>
+            <option value="9" data-nl="september" data-en="September">september</option>
+            <option value="10" data-nl="oktober" data-en="October">oktober</option>
+            <option value="11" data-nl="november" data-en="November">november</option>
+            <option value="12" data-nl="december" data-en="December">december</option>
+          </select>
+          <select id="gd-jaar"><option value="" data-nl="Jaar" data-en="Year">Jaar</option></select>
+        </div>
+        <input type="hidden" id="geboortedatum">
+        <span class="err-msg" data-nl="Vul je geboortedatum in" data-en="Please enter your date of birth">Vul je geboortedatum in</span>
       </div>
       <div class="field" id="field-geboortetijd">
         <label class="field-label" data-nl="Geboortetijd" data-en="Time of birth">Geboortetijd</label>
@@ -1466,6 +1489,33 @@ const TIJD_WINDOWS = {
   avond:   ['18:00', '24:00']
 };
 
+// ── GEBOORTEDATUM: dag, maand, jaar; het verborgen #geboortedatum houdt JJJJ-MM-DD (sleutel ongewijzigd) ──
+// Uitkomst: 'JJJJ-MM-DD', '' (nog niet compleet), 'bestaat-niet' of 'toekomst'.
+function datumWaarde(j, m, d) {
+  if (!j || !m || !d) return '';
+  const s = j + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const dt = new Date(Date.UTC(+j, m - 1, +d));
+  if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== +d) return 'bestaat-niet';
+  const nu = new Date();
+  const vandaag = nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0') + '-' + String(nu.getDate()).padStart(2, '0');
+  return s > vandaag ? 'toekomst' : s;
+}
+const GD = ['gd-dag', 'gd-maand', 'gd-jaar'].map(id => document.getElementById(id));
+for (let d = 1; d <= 31; d++) GD[0].add(new Option(d, d));
+for (let j = new Date().getFullYear(); j >= 1900; j--) GD[2].add(new Option(j, j));
+function syncDatum() {
+  const w = datumWaarde(GD[2].value, +GD[1].value, GD[0].value);
+  document.getElementById('geboortedatum').value = /^\d{4}-/.test(w) ? w : '';
+  return w;
+}
+GD.forEach(el => el.addEventListener('change', syncDatum));
+function zetDatum(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  if (!m) return;
+  GD[2].value = m[1]; GD[1].value = String(+m[2]); GD[0].value = String(+m[3]);
+  syncDatum();
+}
+
 function tijdWindow() {
   const status = document.getElementById('geboortetijd-status').value;
   if (status !== 'benadering') return '';
@@ -1541,6 +1591,13 @@ function validate(i) {
   let firstBad = null;
 
   if (i === 0) {
+    // Geboortedatum: melding past zich aan (leeg, bestaat niet, toekomst); leeg #geboortedatum = fout hieronder.
+    const gdW = syncDatum(), gdErr = document.querySelector('#field-geboortedatum .err-msg');
+    const gdMsg = gdW === 'bestaat-niet' ? ['Deze datum bestaat niet', 'This date does not exist']
+      : gdW === 'toekomst' ? ['Je geboortedatum kan niet in de toekomst liggen', 'Your date of birth cannot be in the future']
+      : ['Vul je geboortedatum in', 'Please enter your date of birth'];
+    gdErr.setAttribute('data-nl', gdMsg[0]); gdErr.setAttribute('data-en', gdMsg[1]);
+    gdErr.textContent = gdMsg[lang === 'en' ? 1 : 0];
     ['voornaam','achternaam','geboortenaam','email','geboortedatum','geboorteland','geboorteplaats','woonplaats_tijdzone'].forEach(id => {
       const el = document.getElementById(id);
       const fd = document.getElementById('field-' + id);
@@ -1864,6 +1921,7 @@ function fillForm(d) {
     const el = document.getElementById(id);
     if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
   });
+  zetDatum(d.geboortedatum);
   // Oude concepten bewaren de landnaam (NL of EN) i.p.v. de code.
   const land = document.getElementById('geboorteland');
   const oud = Array.prototype.find.call(land.options, function (o) { return o.value && (o.dataset.nl === d.geboorteland || o.dataset.en === d.geboorteland); });
