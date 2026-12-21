@@ -7,7 +7,7 @@
   <title>SZINN · Alignment Blueprint</title>
   <link rel="stylesheet" href="/szinn-portal/css/variables.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap">
   <link rel="modulepreload" href="/szinn-portal/vendor/pdfjs/pdf.min.mjs">
   <style>
     /* Boeklezer (dec 2026): de Blueprint als boek. Desktop een spread van twee
@@ -84,56 +84,89 @@
     .rd-face.front .rd-shade { background: linear-gradient(90deg, rgba(60,45,20,.28), rgba(60,45,20,0) 70%); }
     .rd-face.back .rd-shade { background: linear-gradient(270deg, rgba(60,45,20,.28), rgba(60,45,20,0) 70%); }
 
-    /* Eerste keer openen */
-    .rd-book.ceremony { scale: var(--cs, .72); }
-    .rd-book.arrive { opacity: 0; }
-    .rd-intro { position: absolute; left: 0; right: 0; top: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 20px; transition: opacity .4s ease; }
-    .rd-intro.out { opacity: 0; pointer-events: none; }
-    .rd-intro h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; margin: 0; text-wrap: balance; }
-    .rd-intro p { margin: 0; color: var(--soft); font-size: 15px; }
-    .rd-open { margin-top: 8px; height: 48px; padding: 0 28px; border: 0; border-radius: 8px; background: var(--ink); color: #FAF8F4; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color .2s ease, transform .1s ease; }
-    .rd-open:hover { background: #3a3122; }
-    .rd-open:active { transform: translateY(1px); }
-    .rd-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-    .rd-intro > * { animation: rdUp .8s cubic-bezier(.22, .61, .36, 1) both; }
-    .rd-intro > :nth-child(2) { animation-delay: .5s; } .rd-intro > :nth-child(3) { animation-delay: .65s; } .rd-intro > :nth-child(1) { animation-delay: .35s; }
-    @keyframes rdUp { from { opacity: 0; transform: translateY(10px); } }
-    /* Cadeau (allereerste keer): nachtblauw papier met gouden sterretjes, gouden lint en strik. */
-    .rd-gift {
-      position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 3px; cursor: pointer; overflow: visible;
-      --rib: 7%;
-      background:
-        linear-gradient(90deg, transparent calc(50% - var(--rib)), #B8955A calc(50% - var(--rib)), #E8CF98 calc(50% - var(--rib) / 3), #C9A96E calc(50% + var(--rib) / 3), #9E7D45 calc(50% + var(--rib)), transparent calc(50% + var(--rib))),
-        linear-gradient(180deg, transparent calc(36% - var(--rib) * .7), #B8955A calc(36% - var(--rib) * .7), #E8CF98 calc(36% - var(--rib) / 4), #C9A96E calc(36% + var(--rib) / 4), #9E7D45 calc(36% + var(--rib) * .7), transparent calc(36% + var(--rib) * .7)),
-        radial-gradient(circle, rgba(236, 214, 165, .85) 0 1px, transparent 1.7px) 0 0 / 34px 34px,
-        radial-gradient(circle, rgba(236, 214, 165, .45) 0 .8px, transparent 1.4px) 17px 17px / 34px 34px,
-        linear-gradient(160deg, #243156 0%, #16203B 55%, #0F1629 100%);
-      box-shadow: 1px 1px 0 #2a3555, 2px 2px 0 #121a30, 3px 3px 0 #2a3555, 4px 4px 0 #121a30, 0 26px 60px -14px rgba(20, 24, 45, .5);
-      transition: opacity .5s ease, filter .5s ease, scale .5s ease;
+    /* Uitpakmoment (Elly, dec 2026): de allereerste keer ligt er een ingepakt cadeau met een
+       gouden munt. Tik erop: munt en strik glijden weg, het papier lost op en daar ligt je
+       eigen omslag, bij daglicht aan de Nijl. Beelden, muziek en lettertypen: /szinn-portal/cadeau/. */
+    @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url(/szinn-portal/cadeau/type/Playfairitalic400.ttf) format('truetype'); }
+    @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 500; font-display: swap; src: url(/szinn-portal/cadeau/type/Playfairitalic500.ttf) format('truetype'); }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 500; font-display: swap; src: url(/szinn-portal/cadeau/type/Playfairnormal500.ttf) format('truetype'); }
+    .cd { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 25px 0; border: 0; overflow: hidden auto;
+      color: #fff4db; background: #091017; font: 16px Jost, sans-serif; text-align: center; isolation: isolate;
+      flex-direction: column; align-items: center; justify-content: safe center; }
+    .cd[open] { display: flex; }
+    .cd::backdrop { background: #091017; }
+    .cd button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; touch-action: manipulation; }
+    .cd button:focus-visible { outline: 2px solid #fff4bf; outline-offset: 6px; }
+    .cd-back, .cd-dust { position: fixed; inset: 0; pointer-events: none; z-index: -3; }
+    .cd-back { background: url(/szinn-portal/cadeau/desk.webp) center bottom / cover; top: -35%; transition: opacity 2s 1.7s; }
+    .cd-back::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 56%, #06101ad6 12%, #06111a88 65%, #030c16ad), linear-gradient(transparent 45%, #050e1ac9 90%, #040d17); }
+    .cd-back.day { background-image: url(/szinn-portal/cadeau/nile.webp); opacity: 0; }
+    .cd.open .cd-back.day { opacity: 1; }
+    .cd-dust { z-index: -1; }
+    .cd .cd-sound { position: fixed; top: 24px; right: 4%; z-index: 2; min-width: 40px; height: 40px; border-radius: 50%; border: 1px solid #e6cb8866; background: #07101e55; }
+    .cd svg { vertical-align: middle; }
+    .cd-logo { color: #f5d490; font: clamp(16px, 2.4svh, 25px) 'Playfair Display', serif; letter-spacing: .28em; padding-left: .28em; }
+    .cd-logo img { display: block; width: clamp(49px, 7svh, 82px); margin: 0 auto 5px; filter: brightness(1.48) saturate(.55); }
+    .cd .cd-stage { position: relative; display: block; flex: 0 0 auto; width: min(64vw, 38svh, 430px); aspect-ratio: 1122 / 1402; margin: clamp(32px, 5svh, 66px) 0 clamp(28px, 4.4svh, 58px); perspective: 1200px; }
+    .cd .ring { position: absolute; width: 141%; aspect-ratio: 1; border: 1px solid #ffdb853d; border-radius: 50%; left: -20.5%; top: 50%; translate: 0 -50%; outline: 1px solid #fbcd7a38; outline-offset: 10px; animation: cdRotate 65s linear infinite; }
+    .cd .ring::after, .cd .ring::before { content: ''; position: absolute; left: 50%; top: -3px; background: #ffe4a0; width: 5px; height: 5px; box-shadow: 0 0 9px 3px #ffc55b; border-radius: 50%; }
+    .cd .ring::before { top: calc(100% - 2px); }
+    @keyframes cdRotate { to { transform: rotate(360deg); } }
+    .cd .lid, .cd .book, .cd .glow { position: absolute; inset: 0; border-radius: 2%; transition: transform .65s; }
+    .cd .lid { perspective: 1000px; pointer-events: none; }
+    .cd .skin, .cd .silk { position: absolute; inset: 0; background: url(/szinn-portal/cadeau/gift.webp) center / contain no-repeat; }
+    .cd .skin { filter: drop-shadow(0 15px 16px #0009); }
+    .cd .silk { opacity: 0; transform-origin: 49% 44%; }
+    .cd .silk.left { clip-path: url(#cdLeftBow); --dir: -1; }
+    .cd .silk.right { clip-path: url(#cdRightBow); --dir: 1; }
+    .cd .coin { position: absolute; width: 27%; aspect-ratio: 1; left: 35.8%; top: 32.5%; border-radius: 50%; background: url(/szinn-portal/cadeau/coin.webp) center / contain no-repeat;
+      box-shadow: 0 2px 0 #75502b, 1px 3px 0 #462914, 2px 6px 7px #271507ca; overflow: hidden; transition: .5s; }
+    .cd .coin::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #fffada40, transparent 63%); animation: cdSheen 5s infinite; }
+    @keyframes cdSheen { 0%, 55% { transform: translateX(-120%); } 90%, 100% { transform: translateX(120%); } }
+    @media (hover: hover) { .cd .cd-stage:hover .coin { transform: scale(1.13); } .cd .cd-stage:hover .lid { transform: translateY(-5px); } }
+    .cd .cd-stage:focus-visible .coin { transform: scale(1.13); }
+    .cd.open .coin { animation: cdRelease 1.94s cubic-bezier(.36, 0, .25, 1) both; }
+    @keyframes cdRelease { 0% { transform: scale(1); }
+      42% { transform: translateY(-8%) scale(1.47) rotateY(18deg) rotateZ(5deg); box-shadow: 0 12px 22px #301c0e80; opacity: 1; }
+      100% { transform: translateY(-45%) scale(1.76) rotateY(-27deg) rotateZ(-9deg); opacity: 0; } }
+    .cd.open .silk { animation: cdSlide 2.45s .87s cubic-bezier(.37, 0, .27, 1) both; }
+    @keyframes cdSlide { 0% { opacity: 0; } 12% { opacity: 1; transform: none; }
+      38% { opacity: .94; transform: translateX(calc(var(--dir) * 5%)) rotate(calc(var(--dir) * 4deg)); }
+      100% { opacity: 0; transform: translate(calc(var(--dir) * 60%), 13%) rotate(calc(var(--dir) * 18deg)) scale(.86); } }
+    @property --cd-radius { syntax: '<percentage>'; inherits: false; initial-value: -36%; }
+    .cd.open .skin { -webkit-mask-image: radial-gradient(ellipse at 49% 43%, transparent var(--cd-radius), black calc(var(--cd-radius) + 35%)); mask-image: radial-gradient(ellipse at 49% 43%, transparent var(--cd-radius), black calc(var(--cd-radius) + 35%));
+      animation: cdDissolve 2.45s 1.01s cubic-bezier(.4, 0, .3, 1) both; }
+    @keyframes cdDissolve { 0% { --cd-radius: -36%; opacity: 1; } 55% { opacity: .77; } 100% { --cd-radius: 110%; opacity: 0; } }
+    .cd.open .lid { animation: cdVanish .35s 3.29s forwards; }
+    @keyframes cdVanish { to { opacity: 0; visibility: hidden; } }
+    .cd .glow { background: radial-gradient(ellipse, #ffe39e, #ffb03d66 42%, transparent 70%); opacity: 0; pointer-events: none; }
+    .cd.open .glow { animation: cdShine 2.7s .82s; }
+    @keyframes cdShine { 50% { opacity: .56; transform: scale(1.6); } }
+    /* De omslag onder het papier: eigen naam en geboortedatum. */
+    .cd .book { background: linear-gradient(90deg, #0007, #fff2 2%, #0004 4%, transparent 6%), linear-gradient(transparent 50%, #100b04ed 70%, #100b04 100%), url(/szinn-portal/cadeau/cover.webp) center top / 100% auto no-repeat #100b04;
+      opacity: 0; transform: scale(.965); box-shadow: 4px 3px #b48a51, 7px 6px #f6dbac, 9px 8px #523418; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch;
+      text-align: left; padding: 0 10% 8%; transition: opacity 1.4s 1s, transform 2.55s 1.28s; container-type: inline-size; }
+    .cd.open .book { opacity: 1; transform: rotateY(-9deg); }
+    .cd .book b { font: 500 10cqw/1.11 'Playfair Display', serif; color: #fffaf0; margin: 2.1cqw 0 2.8cqw; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+    .cd .book b.long { font-size: 7.6cqw; }
+    .cd .book b.xlong { font-size: 6cqw; }
+    .cd .imprint, .cd .motto { font: 500 3.35cqw/1.3 Jost, sans-serif; letter-spacing: .17em; color: #e5cb90; }
+    .cd .book time { margin-top: 4cqw; padding-top: 3cqw; border-top: 1px solid #d5b57699; font: 600 4.3cqw/1.25 Jost, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #fffaf0; }
+    .cd-text { width: 100%; padding: 0 16px; transition: opacity .55s; }
+    .cd.busy .cd-text { opacity: 0; pointer-events: none; }
+    .cd-hello { font: italic clamp(18px, 2.7svh, 30px) 'Playfair Display', serif; color: #f6d393; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .cd h1 { font: 500 clamp(26px, min(4.8svh, 6.8vw), 56px)/1.12 'Playfair Display', serif; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+    .cd em { color: #f6d393; }
+    .cd p { font: 15.5px/1.5 Jost, sans-serif; color: #ede0cf; margin: 12px 0 22px; }
+    .cd .cd-go { display: inline-flex; align-items: center; justify-content: center; gap: 19px; border-radius: 50px; min-height: 52px; padding: 0 30px;
+      background: linear-gradient(115deg, #c99448, #fae2ad 48%, #deaf65); color: #281b0c; box-shadow: inset 0 0 0 1px #ffebbd, 0 6px 25px #0005; font: 600 14.5px Jost, sans-serif; letter-spacing: .02em; }
+    .cd .cd-go:hover { filter: brightness(1.12); }
+    @media (max-width: 550px) { .cd .cd-sound { right: 10px; min-width: 34px; height: 34px; } .cd .cd-stage { width: min(72vw, 38svh); } .cd p { font-size: 14px; } .cd-logo { font-size: 16px; } }
+    @media (max-height: 790px) { .cd .cd-stage { width: min(68vw, 34svh); margin: 29px 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cd *, .cd *::before, .cd *::after { animation: none !important; transition: none !important; }
+      .cd-dust, .cd.open .lid, .cd.open .glow { display: none; }
     }
-    .rd-gift::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(115deg, transparent 35%, rgba(255, 248, 230, .16) 48%, transparent 60%) -150% 0 / 250% 100% no-repeat;
-      animation: rdSheen 4.2s ease-in-out 1.2s infinite; }
-    @keyframes rdSheen { 0%, 55% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
-    .rd-gift:hover { filter: brightness(1.08); }
-    .rd-gift:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
-    .rd-gift svg { position: absolute; left: 50%; top: 36%; width: 64%; translate: -50% -58%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(10, 14, 30, .45)); }
-    .rd-gift.wiggle { animation: rdWiggle .42s ease-in-out; }
-    @keyframes rdWiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -2.5deg; } 45% { rotate: 2.5deg; } 70% { rotate: -1.5deg; } }
-    .rd-gift.gone { opacity: 0; scale: 1.06; filter: brightness(2.2); pointer-events: none; }
-    /* Licht: eerst een felle ster op het cadeau, dan vult warm licht het beeld en trekt weer weg. */
-    .rd-light { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; }
-    .rd-light .wash { position: absolute; inset: 0; background: #FFFBF2; opacity: 0; }
-    .rd-light .star { position: absolute; width: 0; height: 0; }
-    .rd-light .core { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%;
-      background: radial-gradient(circle, #fff 0 14%, rgba(255, 246, 220, .95) 24%, rgba(242, 214, 150, .55) 46%, rgba(242, 214, 150, 0) 70%); }
-    .rd-light .rays { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%;
-      background: repeating-conic-gradient(from 0deg, rgba(255, 244, 214, .55) 0deg 3deg, rgba(255, 244, 214, 0) 3deg 15deg);
-      -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 30%, transparent 70%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 30%, transparent 70%); }
-    .rd-light .glint { position: absolute; left: -80px; top: -2px; width: 160px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #fff, transparent); }
-    .rd-light .glint.v { rotate: 90deg; }
-    .rd-spark { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #FFF4D6;
-      clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 
     .rd-hint { position: absolute; top: calc(var(--bar-h) + 10px); right: 16px; z-index: 4; max-width: 260px; background: var(--ink); color: #FAF8F4; font-size: 14px; line-height: 1.45; padding: 12px 14px; border-radius: 8px; box-shadow: var(--shadow-md); transition: opacity .4s ease, translate .4s ease; }
     .rd-hint.out { opacity: 0; translate: 0 -6px; pointer-events: none; }
@@ -196,7 +229,7 @@
       .rd-foot { padding-left: 12px; padding-right: 12px; gap: 10px; }
     }
     @media (min-width: 761px) { .rd-foot .rd-fnav { display: none; } }
-    @media (prefers-reduced-motion: reduce) { .rd-book, body, .rd-intro, .rd-hint { transition: none; } .rd-intro > *, .rd-gift::after { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .rd-book, body, .rd-hint { transition: none; } }
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -240,27 +273,6 @@
       <a href="/app#bp" class="rd-btn" id="vErrBtn">Terug naar dashboard</a>
     </div>
     <div class="rd-book" id="book" hidden></div>
-    <button class="rd-gift" id="gift" type="button" hidden>
-      <svg viewBox="0 0 200 120" aria-hidden="true">
-        <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0DBA8"/><stop offset=".5" stop-color="#C9A96E"/><stop offset="1" stop-color="#9A7840"/></linearGradient></defs>
-        <path d="M98 66 C70 26 22 20 26 52 C29 74 66 74 98 66Z" fill="url(#gold)"/>
-        <path d="M102 66 C130 26 178 20 174 52 C171 74 134 74 102 66Z" fill="url(#gold)"/>
-        <path d="M98 66 C64 54 40 46 34 54" fill="none" stroke="#8C6C38" stroke-width="2" opacity=".5"/>
-        <path d="M102 66 C136 54 160 46 166 54" fill="none" stroke="#8C6C38" stroke-width="2" opacity=".5"/>
-        <path d="M94 70 L72 116 L84 112 L90 120 L100 74Z" fill="url(#gold)"/>
-        <path d="M106 70 L128 116 L116 112 L110 120 L100 74Z" fill="url(#gold)"/>
-        <rect x="88" y="56" width="24" height="22" rx="7" fill="url(#gold)"/>
-      </svg>
-    </button>
-    <div class="rd-light" id="light" aria-hidden="true">
-      <div class="wash"></div>
-      <div class="star" id="star"><div class="rays"></div><div class="core"></div><div class="glint"></div><div class="glint v"></div></div>
-    </div>
-    <div class="rd-intro" id="intro" hidden>
-      <h1 id="introH"></h1>
-      <p id="introP"></p>
-      <button class="rd-open" id="openBtn" type="button"></button>
-    </div>
     <button class="rd-nav prev" id="prev" type="button" aria-label="Vorige" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="rd-nav next" id="next" type="button" aria-label="Volgende" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </main>
@@ -275,6 +287,17 @@
   </footer>
   <p class="rd-err" id="pdfErr" role="alert"></p>
   <p class="rd-hint out" id="hint" role="status"></p>
+  <dialog class="cd" id="gift" aria-labelledby="cdH">
+    <div class="cd-back"></div><div class="cd-back day"></div><canvas class="cd-dust" id="cdDust" aria-hidden="true"></canvas>
+    <div class="cd-logo"><img src="/szinn-portal/cadeau/logo.webp" alt="">SZINN.AI</div>
+    <button class="cd-sound" id="cdSound" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/><path id="cdSlash" d="M2 2l20 20"/></svg></button>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <clipPath id="cdLeftBow" clipPathUnits="objectBoundingBox"><path d="M.49 .415 Q.42 .392 .34 .319 C.24 .217 .164 .208 .118 .319 Q.077 .397 .191 .423 L.366 .447 C.198 .513 .115 .678 .045 .896 L.162 .829 L.156 .931 Q.39 .74 .448 .49 Z"/></clipPath>
+      <clipPath id="cdRightBow" clipPathUnits="objectBoundingBox"><path d="M.5 .42 Q.59 .367 .674 .301 C.813 .176 .866 .252 .891 .356 Q.9 .412 .786 .435 L.65 .449 C.841 .568 .866 .661 .914 .883 L.815 .825 L.87 .925 Q.612 .719 .56 .49 Z"/></clipPath>
+    </defs></svg>
+    <button class="cd-stage" id="cdStage" type="button"><span class="ring"></span><span class="book"><span class="imprint">SZINN ALIGNMENT BLUEPRINT</span><b id="cdName"></b><span class="motto">REMEMBER WHO YOU ARE</span><time id="cdDate"></time></span><span class="lid"><span class="skin"></span><span class="silk left"></span><span class="silk right"></span><span class="coin"></span></span><span class="glow"></span></button>
+    <section class="cd-text" aria-live="polite"><div class="cd-hello" id="cdHello"></div><h1 id="cdH"></h1><p id="cdP"></p><button class="cd-go" id="cdGo" type="button"><span></span><svg width="22" height="18" viewBox="0 0 22 18" stroke="currentColor" fill="none" stroke-width="1.3" aria-hidden="true"><path d="M0 9h20m-7-7 7 7-7 7"/></svg></button></section>
+  </dialog>
 
   <script src="/szinn-portal/js/auth.js"></script>
   <script src="/szinn-portal/js/api.js"></script>
@@ -297,7 +320,7 @@
       errBtn: 'Back to dashboard', loadFail: 'Your Blueprint could not be opened. Reload the page to try again.',
       pdfFail: 'The PDF could not be created.', pdfSlow: 'The PDF is taking longer than usual. Try again in a minute.',
       giftH: 'Something is waiting for you', giftP: 'Tap the gift to unwrap it.', unwrap: 'Unwrap', giftLbl: 'Unwrap your Blueprint',
-      introH: nm => nm ? `${nm}, your Blueprint is ready for you` : 'Your Blueprint is ready for you', introP: 'Take your time. This is about you.', open: 'Open my Blueprint',
+      giftFor: nm => `For you, ${nm}`, giftDone: 'Your SZINN ', read: 'Read the first page', music: 'Music',
       hint: 'Questions while you read? Tap Ask: your Companion reads along with you.',
     } : {
       back: 'Dashboard', loading: 'Je Blueprint wordt geopend…', ask: 'Vraag', fit: 'Passend',
@@ -307,7 +330,7 @@
       errBtn: 'Terug naar dashboard', loadFail: 'Je Blueprint kon niet worden geopend. Herlaad de pagina om het opnieuw te proberen.',
       pdfFail: 'De PDF kon niet worden gemaakt.', pdfSlow: 'De PDF duurt langer dan normaal. Probeer het over een minuut nog eens.',
       giftH: 'Er ligt iets voor je klaar', giftP: 'Tik op het cadeau om het uit te pakken.', unwrap: 'Uitpakken', giftLbl: 'Pak je Blueprint uit',
-      introH: nm => nm ? `${nm}, je Blueprint ligt voor je klaar` : 'Je Blueprint ligt voor je klaar', introP: 'Neem er rustig de tijd voor. Dit gaat over jou.', open: 'Open mijn Blueprint',
+      giftFor: nm => `Voor jou, ${nm}`, giftDone: 'Jouw SZINN ', read: 'Lees de eerste pagina', music: 'Muziek',
       hint: 'Vragen tijdens het lezen? Tik op Vraag: je Companion leest met je mee.',
     };
     $('vBackTx').textContent = T.back; $('vLoading').textContent = T.loading; $('askTx').textContent = T.ask;
@@ -406,122 +429,97 @@
       let opened = true;
       try { opened = localStorage.getItem('szinn_bp_opened_' + orderId) === '1'; } catch (e) {}
       if (params.has('cadeau')) opened = false; // demo: ?cadeau speelt het uitpakken altijd opnieuw af
-      if (!opened) { cur = 1; ceremony = true; book.classList.add('ceremony', 'arrive'); }
+      const pre = opened ? null : preloadGift();
+      if (!opened) { cur = 1; ceremony = true; }
       else { $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false; }
       // Het cadeau verschijnt pas als de omslag eronder klaarligt.
       await layout();
-      if (!opened) startCeremony();
-      new ResizeObserver(debounce(async () => { await layout(); centerCeremony(); if (phase === 'gift') placeGift(); }, 120)).observe(stage);
+      if (!opened) startCeremony(pre);
+      new ResizeObserver(debounce(() => layout(), 120)).observe(stage);
     }
 
-    // De eerste keer: een ingepakt cadeau. Tik erop: het licht op als een ster, het beeld
-    // vult zich met warm licht, en als dat wegtrekt ligt je Blueprint er, klaar om te openen.
-    let ceremony = false, phase = '';
-    const intro = $('intro'), gift = $('gift');
-    function setIntro(h, p, btn) {
-      $('introH').textContent = h; $('introP').textContent = p; $('openBtn').textContent = btn;
-      for (const el of intro.children) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+    // De eerste keer: Elly's cadeau. Munt en strik glijden weg, het papier lost op en daar
+    // ligt je eigen omslag. De knop daarna opent het boek. Geluid pas na een klik.
+    let ceremony = false, unwrapped = false, busy = false;
+    const gift = $('gift'), CD = '/szinn-portal/cadeau/';
+    let music = null, musicOn = false, muted = false, fadeTimer;
+    const preloadGift = () => Promise.all(['gift.webp', 'coin.webp', 'cover.webp'].map(f => { const i = new Image(); i.src = CD + f; return i.decode().catch(() => {}); }));
+    // Alles via textContent: naam en datum komen van de ontvanger zelf.
+    function giftText() {
+      const name = ((currentOrder && currentOrder.clientName) || '').trim().replace(/\s+/g, ' ');
+      const [first, ...rest] = name.split(' ');
+      const nm = $('cdName');
+      nm.textContent = rest.length ? first + '\n' + rest.join(' ') : first;
+      nm.className = name.length > 28 ? 'xlong' : name.length > 16 ? 'long' : '';
+      const bd = (currentOrder && currentOrder.birthDate) || '', ok = /^\d{4}-\d{2}-\d{2}$/.test(bd), d = $('cdDate');
+      d.hidden = !ok; d.dateTime = ok ? bd : '';
+      d.textContent = ok ? new Date(bd + 'T12:00:00Z').toLocaleDateString(LANG === 'en' ? 'en-US' : 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      $('cdHello').hidden = unwrapped || !first; $('cdHello').textContent = T.giftFor(first);
+      const h = $('cdH');
+      if (unwrapped) { const em = document.createElement('em'); em.textContent = 'Alignment Blueprint'; h.replaceChildren(T.giftDone, em); }
+      else h.textContent = T.giftH;
+      $('cdP').textContent = unwrapped ? 'Remember who you are.' : T.giftP;
+      $('cdGo').firstElementChild.textContent = unwrapped ? T.read : T.unwrap;
+      $('cdStage').setAttribute('aria-label', unwrapped ? [name, d.textContent, T.read].filter(Boolean).join(', ') : T.giftLbl);
+      $('cdSound').setAttribute('aria-label', T.music);
     }
-    // Boek en tekst als één groep in het midden van het scherm.
-    function centerCeremony() {
+    function fade(to, done) {
+      clearInterval(fadeTimer);
+      const from = music.volume; let step = 0;
+      fadeTimer = setInterval(() => {
+        music.volume = from + (to - from) * (1 - Math.cos(Math.PI * ++step / 30)) / 2;
+        if (step >= 30) { clearInterval(fadeTimer); if (done) done(); }
+      }, 30);
+    }
+    function soundState() { $('cdSlash').style.display = musicOn ? 'none' : ''; $('cdSound').setAttribute('aria-pressed', String(musicOn)); }
+    function startMusic() {
+      if (!music) { music = new Audio(CD + 'nile.mp3'); music.loop = true; }
+      clearInterval(fadeTimer); music.volume = 0; musicOn = true; soundState();
+      music.play().then(() => fade(.38)).catch(() => { musicOn = false; soundState(); });
+    }
+    function stopMusic() { musicOn = false; soundState(); if (music) fade(0, () => music.pause()); }
+    $('cdSound').addEventListener('click', () => { muted = musicOn; if (musicOn) stopMusic(); else startMusic(); });
+    async function startCeremony(pre) {
+      giftText(); soundState();
+      await pre;
+      gift.showModal(); $('cdGo').focus();
+      if (!reduceMotion) requestAnimationFrame(dust);
+    }
+    function unwrap() {
+      if (busy) return;
+      if (unwrapped) return finish();
+      busy = true;
+      if (!muted && !musicOn) startMusic();
+      const txt = gift.querySelector('.cd-text'); txt.style.minHeight = txt.offsetHeight + 'px';
+      gift.classList.add('open', 'busy');
+      setTimeout(() => { unwrapped = true; giftText(); busy = false; gift.classList.remove('busy'); }, reduceMotion ? 30 : 3770);
+    }
+    $('cdStage').addEventListener('click', unwrap);
+    $('cdGo').addEventListener('click', unwrap);
+    gift.addEventListener('cancel', e => { e.preventDefault(); finish(); }); // Esc: meteen naar het boek
+    // Naar je eigen Blueprint: cadeau dicht, muziek zacht uit, het boek slaat open.
+    function finish() {
       if (!ceremony) return;
-      const H = stage.clientHeight, pad = stage.clientWidth <= 760 ? 12 : 28, gap = stage.clientWidth <= 760 ? 20 : 28;
-      const bh = parseFloat((book.querySelector('.rd-page') || {}).style?.height) || 0;
-      if (!bh) return;
-      const ih = Math.max(intro.offsetHeight, 150);
-      const sc = Math.max(.4, Math.min(.86, (H - ih - gap - 2 * pad) / bh));
-      const top = (H - (bh * sc + gap + ih)) / 2;
-      book.style.setProperty('--cs', sc);
-      // Omslag ligt in het rechtervak: verschuiving schaalt mee, anders staat hij links van het midden.
-      const pw = parseFloat(book.querySelector('.rd-page').style.width) || 0;
-      book.style.setProperty('--sx', (spread ? -pw / 2 * sc : 0) + 'px');
-      book.style.setProperty('--dy', (top + bh * sc / 2 - H / 2) + 'px');
-      intro.style.top = (top + bh * sc + gap) + 'px';
-    }
-    async function placeGift() {
-      centerCeremony();
-      await Promise.all(book.getAnimations().map(an => an.finished.catch(() => {})));
-      const cover = book.querySelector('.rd-page:not(.blank)');
-      if (!cover) return;
-      const r = cover.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      Object.assign(gift.style, { left: r.left - sr.left + 'px', top: r.top - sr.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    }
-    async function startCeremony() {
-      phase = 'gift';
-      gift.setAttribute('aria-label', T.giftLbl);
-      setIntro(T.giftH, T.giftP, T.unwrap);
-      intro.hidden = false; await placeGift();
-      gift.hidden = false;
-      setTimeout(() => $('openBtn').focus({ preventScroll: true }), 900);
-    }
-    gift.addEventListener('click', () => unwrap());
-    const wait = ms => new Promise(r => setTimeout(r, ms));
-    async function unwrap() {
-      if (phase !== 'gift') return;
-      phase = 'unwrapping';
-      const first = ((currentOrder && currentOrder.clientName) || '').trim().split(/\s+/)[0];
-      const reveal = () => book.classList.remove('arrive');
-      const showText = () => { setIntro(T.introH(first), T.introP, T.open); intro.classList.remove('out'); };
-      intro.classList.add('out');
-      if (reduceMotion) {
-        gift.classList.add('gone'); reveal(); await wait(500);
-        gift.hidden = true; showText(); phase = 'book'; return;
-      }
-      // 1. Het cadeau beweegt even.
-      gift.classList.add('wiggle'); await wait(420);
-      // 2. Een felle ster op de strik.
-      const g = gift.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      const cx = g.left - sr.left + g.width / 2, cy = g.top - sr.top + g.height * .36;
-      const light = $('light'), star = $('star'), wash = light.querySelector('.wash');
-      Object.assign(star.style, { left: cx + 'px', top: cy + 'px' });
-      light.style.opacity = '1';
-      const ease = 'cubic-bezier(.22, .61, .36, 1)';
-      star.animate([{ scale: '0', opacity: 0 }, { scale: '.55', opacity: 1, offset: .45 }, { scale: '1', opacity: 1 }], { duration: 650, easing: ease, fill: 'forwards' });
-      star.querySelector('.rays').animate([{ rotate: '0deg' }, { rotate: '60deg' }], { duration: 2600, easing: 'linear', fill: 'forwards' });
-      star.querySelectorAll('.glint').forEach((el, i) => el.animate([{ scale: '0 1' }, { scale: '1.4 1', offset: .6 }, { scale: '1 1' }], { duration: 650, delay: i * 60, easing: ease, fill: 'forwards' }));
-      gift.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
-      sparks(star);
-      await wait(650);
-      // 3. Het licht vult het beeld; onder het licht wisselt cadeau voor boek.
-      star.animate([{ scale: '1' }, { scale: '6' }], { duration: 700, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' });
-      await wash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
-      gift.hidden = true; reveal();
-      await wait(800);
-      // 4. Het licht trekt langzaam weg: daar ligt je Blueprint.
-      await light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }).finished;
-      light.getAnimations({ subtree: true }).forEach(an => an.cancel());
-      light.style.opacity = '0';
-      showText();
-      phase = 'book';
-    }
-    // Gouden vonkjes die vanuit de ster wegdrijven.
-    function sparks(star) {
-      for (let i = 0; i < 16; i++) {
-        const sp = document.createElement('span'); sp.className = 'rd-spark';
-        star.appendChild(sp);
-        const ang = (i / 16) * Math.PI * 2 + Math.random() * .4, dist = 90 + Math.random() * 170, size = .5 + Math.random() * .8;
-        sp.animate([
-          { transform: 'translate(0,0) scale(0) rotate(0deg)', opacity: 1 },
-          { transform: `translate(${Math.cos(ang) * dist * .6}px, ${Math.sin(ang) * dist * .6}px) scale(${size}) rotate(45deg)`, opacity: 1, offset: .5 },
-          { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) scale(0) rotate(90deg)`, opacity: 0 },
-        ], { duration: 1100 + Math.random() * 500, delay: 120 + Math.random() * 200, easing: 'cubic-bezier(.22, .61, .36, 1)' }).finished.then(() => sp.remove());
-      }
-    }
-    $('openBtn').addEventListener('click', () => {
-      if (phase === 'gift') return unwrap();
-      if (!ceremony || phase !== 'book') return;
       ceremony = false;
       try { localStorage.setItem('szinn_bp_opened_' + orderId, '1'); } catch (e) {}
-      intro.classList.add('out');
-      book.classList.remove('ceremony'); book.style.setProperty('--dy', '0px');
-      if (spread) book.style.setProperty('--sx', -(parseFloat(book.querySelector('.rd-page').style.width) || 0) / 2 + 'px');
-      setTimeout(() => {
-        intro.hidden = true;
-        $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
-        go(1);
-        setTimeout(showHint, 1400);
-      }, reduceMotion ? 0 : 450);
-    });
+      stopMusic(); gift.close();
+      $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
+      go(1);
+      setTimeout(showHint, 1400);
+    }
+    // Gouden stofjes die opstijgen (alleen zolang het cadeau open staat).
+    const dustC = $('cdDust'), dctx = dustC.getContext('2d'), dots = Array.from({ length: 105 }, () => [Math.random(), Math.random(), Math.random() * 1.5 + .25]);
+    function dust(t) {
+      if (!gift.open) return;
+      const w = innerWidth, h = innerHeight;
+      if (dustC.width !== w || dustC.height !== h) { dustC.width = w; dustC.height = h; }
+      dctx.clearRect(0, 0, w, h); dctx.fillStyle = '#ffdc8a';
+      for (const [x, y, r] of dots) {
+        dctx.globalAlpha = .4 + .36 * Math.sin(t * .0016 + x * 52);
+        dctx.beginPath(); dctx.arc(w * x + 12 * Math.sin(y * 100 + t * .0003), h - (y * h + t * r * .009) % h, r, 0, 7); dctx.fill();
+      }
+      requestAnimationFrame(dust);
+    }
     function showHint() {
       $('hint').textContent = T.hint; $('hint').classList.remove('out');
       setTimeout(() => $('hint').classList.add('out'), 6500);
@@ -592,7 +590,7 @@
         await flipping; flipping = null;
       } else {
         book.replaceChildren(...els); book.style.transform = '';
-        if (!ceremony) book.style.setProperty('--sx', shift + 'px');
+        book.style.setProperty('--sx', shift + 'px');
       }
       stage.classList.toggle('zoomed', zoom > 1.001);
       updateChrome(pages);
@@ -694,7 +692,7 @@
     const pts = new Map();
     let g = null, lastTap = 0;
     stage.addEventListener('pointerdown', e => {
-      if (!pdf || ceremony || book.hidden || e.target.closest('.rd-nav, .rd-msg, .rd-intro') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (!pdf || ceremony || book.hidden || e.target.closest('.rd-nav, .rd-msg') || (e.pointerType === 'mouse' && e.button !== 0)) return;
       stage.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) {
