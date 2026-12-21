@@ -438,8 +438,6 @@ Object.assign(TX, {
   bk_pay_s: ['You pay securely via Stripe and then fill in your delivery address.', 'Je betaalt veilig via Stripe en vult daarna je bezorgadres in.'],
   bk_price: ['€44.90', '€ 44,90'],
   bk_err: ['The payment page could not be opened. Please try again.', 'De betaalpagina kon niet worden geopend. Probeer het opnieuw.'],
-  journey_t: ['Recognition Journey', 'Herkenning Journey'],
-  journey_s: ['Your Blueprint step by step', 'Je Blueprint stap voor stap'],
   pdf_dl: ['Read or download', 'Lezen of downloaden'],
   pdf_dl_s: ['To read, print or keep', 'Om te lezen, printen of bewaren'],
   ed_digitaal: ['A4 · Digital', 'A4 · Digitaal'],
@@ -914,7 +912,6 @@ S.bp = {
    <div class="mlist">
    <a class="mcard" href="/portaal/mandala?from=app"><span class="mi" style="background-image:url(${SZ.img('flower')})"><span>[[mandala]]</span></span><span><b>${t('my_mandala')} ↗</b><small>${SZ.lang === 'nl' ? 'Je geboortekaart als levende 3D-mandala' : 'Your birth chart as a living 3D mandala'}</small></span></a>
    <a class="mcard" href="/szinn-portal/app/cards.html?lang=${SZ.lang}"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[cardsic]]</span></span><span><b>${t('cards')} ↗</b><small>${t('cards_s')}</small></span></a>
-   <a class="mcard" href="/portaal/journey/"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[compass]]</span></span><span><b>${t('journey_t')} ↗</b><small>${t('journey_s')}</small></span></a>
    ${pdf}</div>
    <div class="c bpbook"><button class="link" data-go="book">${t('pref_book')}</button></div></div></div>`;
   },
@@ -937,18 +934,16 @@ S.disc = { render: () => {
     library: '/szinn-portal/app/' + (nl ? 'verdieping' : 'deepening') + '.html',
     mandala: '/portaal/mandala?from=app',
     cards: '/szinn-portal/app/cards.html?lang=' + SZ.lang,
-    journey: '/portaal/journey/',
     centers: nl ? '/guides/' : '/guides-en/',
     events: nl ? '/nl/events/' : '/events/',
   };
-  const it = [['library', '[[library]]', t('know'), 'arch'], ['mandala', '[[mandala]]', t('mandala_s'), 'flower'], ['cards', '[[cardsic]]', t('cards_s'), 'milky'], ['journey', '[[compass]]', t('journey_s'), 'milky'],
+  const it = [['library', '[[library]]', t('know'), 'arch'], ['mandala', '[[mandala]]', t('mandala_s'), 'flower'], ['cards', '[[cardsic]]', t('cards_s'), 'milky'],
     ['freq', '[[wave]]', t('soon'), 'g03'], ['partner', '[[rings]]', t('more_info'), 'nile'], ['family', '[[tree]]', t('soon'), 'olivetree'],
     ['pbook', '[[book]]', t('bk_price'), 'pyramid'], ['centers', '[[pin]]', t('inner'), 'terrace'], ['events', '[[cal]]', t('online_live'), 'coast']];
   if (SZ.actions.prac) it.splice(3, 0, ['ground', '[[leaf]]', t('ground_ds'), 'stairs']);
-  const ttl = k => k === 'journey' ? t('journey_t') : t(k);
   return `<div class="dark full scr-disc" style="--bg:url(${SZ.img('starpyr')});--h:520px">${topbar()}<div class="pad dpad"><div class="lbl dstep">5 · EXPAND</div><div class="dsp"></div><h1 class="t">${t('disc_t')}</h1><div class="grid2 g5">${it.map(x => {
     const st = `style="background-image:url(${SZ.img(x[3])});box-shadow:0 0 0 1px rgba(201,169,110,.45),0 8px 24px rgba(0,0,0,.4)"`;
-    const inner = `${x[1]}<b>${ttl(x[0])}</b><small>${x[2]}${LK[x[0]] ? '\u00a0↗' : ''}</small>`;
+    const inner = `${x[1]}<b>${t(x[0])}</b><small>${x[2]}${LK[x[0]] ? '\u00a0↗' : ''}</small>`;
     if (LK[x[0]]) return `<a class="ptile tall xt" href="${LK[x[0]]}" ${st}>${inner}</a>`;
     const act = x[0] === 'ground' ? 'data-act="prac"' : x[0] === 'pbook' ? 'data-go="book"' : `data-disc="${x[0]}"`;
     return `<button class="ptile tall xt" ${act} ${st}>${inner}</button>`;
@@ -982,7 +977,7 @@ S.today = { render: () => {
   const h = new Date().getHours();
   const hasCh = SZ.screens.start30;
   return `<div class="light"><div class="hero" style="background-image:url(${SZ.img('welcome')})"><div class="topabs">${topbar()}</div><h2 class="t">${h < 17 ? t('gm') : t('ge')}, ${esc(SZ.firstName())}</h2><p class="it" style="margin:0">${t('ryw')}</p></div><div class="pad">
-    <div class="card"><div class="row" style="align-items:flex-start"><a href="/portaal/journey/" aria-label="${t('start_intro')}" style="width:80px;height:80px;border-radius:12px;background:url(${SZ.img('ready')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></a><div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:21px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div></div>
+    <div class="card"><div class="row" style="align-items:flex-start"><a href="#bp" aria-label="${t('start_intro')}" style="width:80px;height:80px;border-radius:12px;background:url(${SZ.img('ready')}) center/cover;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:36px;height:36px;border-radius:50%;background:rgba(13,10,7,.6);color:#fff;display:flex;align-items:center;justify-content:center">[[play]]</span></a><div><div class="lbl">${t('start_here')}</div><div style="font-family:var(--serif);font-size:21px">${t('first_step')}</div><div class="note">${t('first_tx')}</div></div></div></div>
     <div class="card" style="background:#FBF1DC;border-color:var(--gold2)"><div class="lbl">${t('journey30')}</div><div style="font-family:var(--serif);font-size:25px;margin:4px 0">${t('ch_t')}</div><p style="margin:0 0 8px">${t('ch_tx')}</p><p class="note" style="margin:0 0 12px">${t('ch_tip')}</p>${hasCh ? `<button class="btn" data-go="start30">${t('ch_btn')} →</button><p class="note c" style="margin:8px 0 0">${t('per30')}</p>` : `<p class="note c" style="margin:0">${t('soon')}</p>`}</div>
     <div class="grid2"><button class="ptile" data-go="bp" style="background-image:url(${SZ.img('pyramid')})">[[book]]<b>${t('my_bp')}</b></button><button class="ptile" data-go="disc" style="background-image:url(${SZ.img('nile')})">[[compass]]<b>${t('n_disc')}</b></button><button class="ptile" data-act="comp" style="background-image:url(${SZ.img('milky')})">[[spark]]<b>${t('companion')}</b></button><button class="ptile" data-go="more" style="background-image:url(${SZ.img('coast')})">[[menu]]<b>${t('n_more')}</b></button></div></div></div>`;
 } };
