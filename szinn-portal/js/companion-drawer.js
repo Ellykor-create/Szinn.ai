@@ -42,6 +42,8 @@
       paidExtra: ' (+ {extra} extra)',
       topupNote: 'Je Companion-vragen voor deze maand zijn op. Koop 5 extra vragen of wacht tot volgende maand.',
       topupBtn: '5 extra vragen voor €3,69',
+      startTrialNote: 'Je gratis proefperiode van 11 dagen is nog niet gestart. Start hem nu om met je Companion te praten.',
+      startTrialBtn: 'Start mijn 11 gratis dagen',
     },
     en: {
       launch: 'Companion',
@@ -64,6 +66,8 @@
       paidExtra: ' (+ {extra} extra)',
       topupNote: 'Your Companion questions for this month are used up. Buy 5 extra questions or wait until next month.',
       topupBtn: '5 extra questions for €3.69',
+      startTrialNote: "Your free 11-day trial hasn't started yet. Start it now to talk with your Companion.",
+      startTrialBtn: 'Start my 11 free days',
     },
   }[lang];
 
@@ -236,7 +240,7 @@
       })();
     };
 
-    // Quotummelding: proef "nog X van 3 gratis vragen"; abonnee "nog X van 10
+    // Quotummelding: proef "nog X van 5 gratis vragen"; abonnee "nog X van 10
     // deze maand (+ extra)" en bij 0 een knop om 5 extra vragen te kopen.
     var trialActive = false, trialLimit = null, paidActive = false, topupOffered = false, extraLeft = 0;
     var buyTopup = function (btn, el) {
@@ -279,20 +283,43 @@
       el.style.display = 'block';
     };
 
+    // Proef nog nooit gestart: melding + knop die de 11 dagen start (POST /api/trial/start);
+    // daarna de quota opnieuw ophalen, zodat de Companion meteen werkt zonder herladen.
+    var renderStartTrial = function (msg) {
+      var el = drawer.querySelector('#szc-trialnote');
+      el.textContent = '';
+      el.classList.add('szc-paywall');
+      var txt = document.createElement('span');
+      txt.textContent = msg || T.startTrialNote;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'szc-topup'; btn.textContent = T.startTrialBtn;
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        fetch('/api/trial/start', { method: 'POST', credentials: 'same-origin' })
+          .then(function (r) { if (!r.ok) throw r; return loadState(false); })
+          .then(function () { if (input) input.focus(); })
+          .catch(function () { btn.disabled = false; txt.textContent = T.errMsg; });
+      });
+      el.appendChild(txt); el.appendChild(btn);
+      el.style.display = 'block';
+    };
+
     // Geschiedenis leeft server-side per account: een nieuwe sessie gaat verder
-    // waar de vorige ophield.
+    // waar de vorige ophield. withMessages=false ververst alleen de quota.
+    var loadState = function (withMessages) {
+      return fetch('/api/companion/history', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (withMessages) (j.messages || []).forEach(function (m) { bubble(m.role === 'user' ? 'user' : 'assistant', m.content); });
+          trialActive = !!j.trial; trialLimit = j.companionLimit;
+          paidActive = !!j.paid; topupOffered = !!j.topup; extraLeft = j.extra || 0;
+          if (j.startTrial) renderStartTrial(); else renderTrialNote(j.companionLeft);
+        });
+    };
     afterOpen = function () {
       if (historyLoaded) return;
       historyLoaded = true;
-      fetch('/api/companion/history', { credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          (j.messages || []).forEach(function (m) { bubble(m.role === 'user' ? 'user' : 'assistant', m.content); });
-          trialActive = !!j.trial; trialLimit = j.companionLimit;
-          paidActive = !!j.paid; topupOffered = !!j.topup; extraLeft = j.extra || 0;
-          renderTrialNote(j.companionLeft);
-        })
-        .catch(function () { /* geen geschiedenis is geen ramp */ });
+      loadState(true).catch(function () { /* geen geschiedenis is geen ramp */ });
     };
 
     var send = function () {
@@ -313,6 +340,7 @@
           if (typeof j.companionLeft === 'number') renderTrialNote(j.companionLeft);
           // Maandlimiet op (429 met topup): naast de foutbubbel ook de koopknop tonen.
           if (j.topup) { topupOffered = true; if (!trialActive) paidActive = true; renderTrialNote(0); }
+          if (j.startTrial) renderStartTrial(j.error);
         })
         .catch(function () { typeInto(ph, T.errMsg); });
     };

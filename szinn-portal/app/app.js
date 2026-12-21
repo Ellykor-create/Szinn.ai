@@ -1113,7 +1113,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Terug van Stripe (5 extra Companion-vragen): bijschrijven en de Companion openen.
   const top = q.get('topup_session');
   if (top && SZ.me) SZ.api('/api/companion/topup/confirm', { body: { session_id: top } }).catch(() => {}).finally(() => SZ.openCompanion());
-  if (code || sub || top || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
+  // Oude links "Start je elf dagen" (/app/?start=trial): proef starten en de Companion openen.
+  const st = q.get('start') === 'trial';
+  if (st && SZ.me) SZ.api('/api/trial/start', { method: 'POST' }).catch(() => {}).finally(() => SZ.openCompanion());
+  if (code || sub || top || st || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
   show(location.hash.slice(1) || (code ? 'code' : ''));
 });
 })();

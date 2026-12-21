@@ -788,10 +788,8 @@ app.post('/api/companion/day', async (req, res) => {
   if (!req.auth) return res.status(401).json({ error: 'Niet ingelogd' });
   // Dagelijkse duiding hoort bij dashboard-toegang (proef of abonnement).
   const dayLang = (req.body?.lang === 'en' || req.query.lang === 'en') ? 'en' : 'nl';
-  if (!(await accessState(await loadDB(), req)).dashboardOpen)
-    return res.status(402).json({ error: dayLang === 'en'
-      ? 'Your 11-day trial has ended. Subscribe (€3.69/month) for your daily reading.'
-      : 'Je proefperiode van 11 dagen is voorbij. Neem het abonnement (€3,69/mnd) voor je dagelijkse duiding.', subscribe: true });
+  const dayAcc = await accessState(await loadDB(), req);
+  if (!dayAcc.dashboardOpen) return res.status(402).json(lockedPayload(dayAcc, dayLang, 'day'));
 
   const c = await companionContext(req.auth.userId, req.body?.lang || req.query.lang);
   if (!c.ctx) return res.status(400).json({ error: 'Nog geen voltooide blueprint' });
@@ -812,10 +810,7 @@ app.get('/api/companion/day-pillars', async (req, res) => {
   const lang = req.query.lang === 'en' ? 'en' : 'nl';
   const db  = await loadDB();
   const acc = await accessState(db, req);
-  if (!acc.dashboardOpen)
-    return res.status(402).json({ error: lang === 'en'
-      ? 'Your 11-day trial has ended. Subscribe (€3.69/month) for your daily reading.'
-      : 'Je proefperiode van 11 dagen is voorbij. Neem het abonnement (€3,69/mnd) voor je dagelijkse duiding.', subscribe: true });
+  if (!acc.dashboardOpen) return res.status(402).json(lockedPayload(acc, lang, 'day'));
 
   const c = await companionContext(req.auth.userId, req.query.lang);
   if (!c.ctx) return res.status(400).json({ error: 'Nog geen voltooide blueprint' });
@@ -912,13 +907,10 @@ app.post('/api/companion/chat', async (req, res) => {
   if (!userMessage) return res.status(400).json({ error: 'Geen bericht' });
 
   // Companion hoort bij dashboard-toegang (proef of abonnement), met een
-  // vragenlimiet per account: 3 tijdens de proef, 10 per maand met abonnement.
+  // vragenlimiet per account: 5 (TRIAL_COMPANION_LIMIT) tijdens de proef, 10 per maand met abonnement.
   const db  = await loadDB();
   const acc = await accessState(db, req);
-  if (!acc.dashboardOpen)
-    return res.status(402).json({ error: lang === 'en'
-      ? 'Your 11-day trial has ended. Subscribe (€3.69/month) to keep talking with your Companion.'
-      : 'Je proefperiode van 11 dagen is voorbij. Neem het abonnement (€3,69/mnd) om verder te praten met je Companion.', subscribe: true });
+  if (!acc.dashboardOpen) return res.status(402).json(lockedPayload(acc, lang, 'chat'));
   if (acc.companionLeft <= 0)
     return res.status(429).json({ error: acc.paid
       ? (lang === 'en' ? `You've used your ${SUB_COMPANION_LIMIT} Companion questions for this month. Buy 5 extra questions for €3.69 or wait until next month.`
@@ -962,9 +954,11 @@ app.get('/api/companion/history', async (req, res) => {
   if (!req.auth) return res.status(401).json({ error: 'Niet ingelogd' });
   const db = await loadDB();
   const user = db.users.find(u => u.id === req.auth.userId);
-  // Quota mee zodat de drawer tijdens de proef "nog X van 3 vragen" kan tonen.
+  // Quota mee zodat de drawer tijdens de proef "nog X van 5 vragen" kan tonen,
+  // en startTrial zodat hij bij een nooit gestarte proef meteen de startknop toont.
   const acc = await accessState(db, req);
   res.json({
+    startTrial: !acc.dashboardOpen && !!lockedPayload(acc, 'nl', 'chat').startTrial,
     messages: (user?.companion?.messages || []).slice(-30),
     trial: acc.trial, paid: acc.paid,
     companionLeft: Number.isFinite(acc.companionLeft) ? acc.companionLeft : null,
@@ -1377,7 +1371,7 @@ function addCompanionTopup(user, sessionId, n) {
 // Centrale toegangsstatus voor dashboard + Companion.
 //   unlimited → admin/demo of geen Stripe-sleutel (lokaal): alles open
 //   paid      → lopend abonnement (10 vragen/maand)
-//   trial     → binnen de 11-daagse proef (3 vragen totaal, dashboard open)
+//   trial     → binnen de 11-daagse proef (5 vragen totaal, dashboard open)
 //   anders    → dashboard op slot, companion uit tot er wordt geabonneerd
 async function accessState(db, req) {
   const user = req.auth ? db.users.find(u => u.id === req.auth.userId) : null;
@@ -1402,6 +1396,22 @@ async function accessState(db, req) {
   return { user, paid, trial, unlimited, dashboardOpen, trialDaysLeft: left,
     trialAvailable: !paid && !trialStartedAt(user),
     companionUsed: used, companionLimit, companionLeft, companionExtra };
+}
+
+// 402-melding als het dashboard dicht is. Proef nog nooit gestart (accounts vanaf
+// 28-09-2026 starten hem zelf) → startknop i.p.v. "proef voorbij"; anders abonnement.
+// kind: 'day' (dagduiding) of 'chat' (Companion).
+function lockedPayload(acc, lang, kind) {
+  const en = lang === 'en', chat = kind === 'chat';
+  if (acc.trialAvailable && acc.user && acc.user.dashboard_access !== 'off')
+    return { startTrial: true, error: en
+      ? `Your free ${TRIAL_DAYS}-day trial hasn't started yet. Start it now ${chat ? 'to talk with your Companion' : 'for your daily reading'}.`
+      : `Je gratis proefperiode van ${TRIAL_DAYS} dagen is nog niet gestart. Start hem nu ${chat ? 'om met je Companion te praten' : 'voor je dagelijkse duiding'}.` };
+  return { subscribe: true, error: chat
+    ? (en ? 'Your 11-day trial has ended. Subscribe (€3.69/month) to keep talking with your Companion.'
+          : 'Je proefperiode van 11 dagen is voorbij. Neem het abonnement (€3,69/mnd) om verder te praten met je Companion.')
+    : (en ? 'Your 11-day trial has ended. Subscribe (€3.69/month) for your daily reading.'
+          : 'Je proefperiode van 11 dagen is voorbij. Neem het abonnement (€3,69/mnd) voor je dagelijkse duiding.') };
 }
 
 // "Start je elf dagen": zet de startdatum van de proef, één keer per account.
@@ -2474,6 +2484,36 @@ if (require.main === module) {
     assert.strictEqual(superAcc.companionLimit, Infinity);
     assert.strictEqual(superAcc.dashboardOpen, true);
     assert.strictEqual((await accessState({ users: [expired()] }, req)).companionLimit === Infinity, false);
+    // Proef-meldingen (Elly 11): nooit gestart ≠ voorbij.
+    const fresh = (extra) => ({ id: 1, email: 'x@y.z', created_at: iso(30 * dayMs), ...extra });
+    const neverAcc = await accessState({ users: [fresh()] }, req);
+    assert.strictEqual(neverAcc.dashboardOpen, false, 'nooit gestart: dicht tot de klik');
+    assert.strictEqual(neverAcc.trialAvailable, true);
+    for (const kind of ['chat', 'day']) {
+      const nl = lockedPayload(neverAcc, 'nl', kind), en = lockedPayload(neverAcc, 'en', kind);
+      assert.strictEqual(nl.startTrial, true); assert.strictEqual(nl.subscribe, undefined);
+      assert.match(nl.error, /nog niet gestart/); assert.match(en.error, /hasn't started yet/);
+    }
+    const runAcc = await accessState({ users: [fresh({ trial_started_at: iso(2 * dayMs) })] }, req);
+    assert.strictEqual(runAcc.trial, true, 'loopt');
+    assert.strictEqual(runAcc.dashboardOpen, true);
+    assert.strictEqual(runAcc.trialAvailable, false);
+    assert.strictEqual(runAcc.companionLeft, TRIAL_COMPANION_LIMIT);
+    const overAcc = await accessState({ users: [fresh({ trial_started_at: iso((TRIAL_DAYS + 1) * dayMs) })] }, req);
+    assert.strictEqual(overAcc.dashboardOpen, false, 'voorbij');
+    const over = lockedPayload(overAcc, 'en', 'chat');
+    assert.strictEqual(over.subscribe, true); assert.strictEqual(over.startTrial, undefined);
+    assert.match(over.error, /^Your 11-day trial has ended\. Subscribe/);
+    const sub = { id: 'sub_selfcheck', status: 'active', checked_at: Date.now() }; // vers: geen Stripe-aanroep
+    const subAcc = await accessState({ users: [fresh({ subscription: sub })] }, req);
+    assert.strictEqual(subAcc.paid, true, 'abonnement');
+    assert.strictEqual(subAcc.dashboardOpen, true);
+    assert.strictEqual(subAcc.trialAvailable, false, 'abonnee krijgt geen startknop');
+    const superNever = await accessState({ users: [fresh({ email: 'elly@szinn.ai' })] }, req);
+    assert.strictEqual(superNever.dashboardOpen, true, 'super-account: nooit een 402');
+    assert.strictEqual(superNever.companionLeft, Infinity);
+    // Admin zette 'off': geen startknop die niets opent.
+    assert.strictEqual(lockedPayload(await accessState({ users: [fresh({ dashboard_access: 'off' })] }, req), 'nl', 'chat').subscribe, true);
     // Heractivering: intakeAccess geeft toegang mét grant-marker; zonder grant dicht.
     const a = await intakeAccess(req, { users: [expired({ intake_grant: true })] }, {});
     assert.strictEqual(a.ok, true);
