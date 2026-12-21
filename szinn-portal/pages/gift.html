@@ -555,7 +555,7 @@ const ROUTES = {
   2: { price: { nl: '29,90', en: '29.90' }, book: false },
   3: { price: { nl: '44,90', en: '44.90' }, book: true  },
 };
-// Boekformaat bij route 3, vast softcover (alleen A5-softcover gaat automatisch naar de drukker). Alleen weergave.
+// Boekformaat bij route 3, vast softcover (A5 en A4 softcover gaan automatisch naar de drukker zolang de editie-PDF in kit_files zit; hardcover of een ontbrekende editie-PDF loopt via de admin-alert). Alleen weergave.
 const FORMATS = { a5: { nl: '44,90', en: '44.90' }, a4: { nl: '49,90', en: '49.90' } };
 
 const TX = {
