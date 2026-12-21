@@ -532,16 +532,17 @@ const ownsBlueprint = (db, userId) => !!userId && db.orders.some(o => o.user_id 
 
 // Wat er afgerekend wordt, alleen uit de keuze + de db (een meegestuurde prijs of 'own' telt niet).
 // body: route (2 digitaal, 3 met boek), self (boek voor jezelf), books ("a5-soft:2,a4-hard:1";
-// bij een cadeau telt de boekkeuze niet). → { error } of { book, self, books, own, priceCents }.
+// bij een cadeau hooguit één boek, aantal 1). → { error } of { book, self, books, own, priceCents }.
 function bookCheckoutPlan(db, userId, body) {
   const book = String(body?.route) === '3';
   const self = book && body?.self === true;
-  const books = self ? parseBooks(body?.books) : [];
+  const books = book ? parseBooks(body?.books) : [];
   if (!books) return { error: `Ongeldige boekkeuze (A5/A4, softcover/hardcover, aantal 1 t/m ${BOOK_MAX_QTY}).` };
   if (self && !books.length) return { error: 'Kies minstens één boek.' };
+  if (!self && (books.length > 1 || books[0]?.qty > 1)) return { error: 'Bij een cadeau hoort één boek.' };
   const own = self && ownsBlueprint(db, userId);
   const priceCents = self ? books.reduce((t, b) => t + bookPrice(b.book, own) * b.qty, 0)
-    : book ? GIFT_BOOK_PRICE_CENTS : GIFT_PRICE_CENTS;
+    : !book ? GIFT_PRICE_CENTS : books.length ? bookPrice(books[0].book, false) : GIFT_BOOK_PRICE_CENTS;
   return { book, self, books, own, priceCents };
 }
 
@@ -564,7 +565,8 @@ app.post('/api/gift/checkout', async (req, res) => {
         return res.status(500).json({ error: lang === 'en' ? 'The payment page could not be opened. Please try again later.' : 'Kon de betaalpagina niet openen. Probeer het later opnieuw.' });
       }
     }
-    if (book && GIFT_BOOK_PAY_LINK) {
+    // Cadeau met gekozen editie: altijd een eigen sessie (de vaste betaallink kent maar één prijs).
+    if (book && GIFT_BOOK_PAY_LINK && !books.length) {
       const u = new URL(GIFT_BOOK_PAY_LINK);
       if (req.auth) u.searchParams.set('client_reference_id', String(req.auth.userId));
       if (user?.email) u.searchParams.set('prefilled_email', user.email);
@@ -572,7 +574,7 @@ app.post('/api/gift/checkout', async (req, res) => {
       return res.json({ url: u.toString() });
     }
     try {
-      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents, book, lang });
+      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents, book, lang, books });
       return res.json({ url: session.url });
     } catch (e) {
       console.error('cadeau-checkout mislukt:', e.message);
@@ -683,6 +685,7 @@ app.post('/api/gift/create', async (req, res) => {
   // Formaat: 'book' = met gedrukt boek (route 3). Verzendadres komt uit de Stripe-sessie.
   let format = String(route) === '3' ? 'book' : 'digital';
   let shipping = null;
+  let giftBooks = [];
   let buyer = null;
   if (stripeConfigured()) {
     const s = await verifyGiftPayment(db, paidToken);
@@ -690,6 +693,7 @@ app.post('/api/gift/create', async (req, res) => {
     buyer = s.customer_details || null;
     const sd = s.shipping_details || s.collected_information?.shipping_details || null;
     if (sd?.address) { format = 'book'; shipping = { name: sd.name || null, ...sd.address }; }
+    giftBooks = parseBooks(s.metadata?.books) || []; // gekozen editie (A5/A4) voor de drukker
   } else if (!String(paidToken || '').startsWith('mock-')) {
     return res.status(402).json({ error: 'Betaling niet bevestigd.' });
   }
@@ -703,7 +707,7 @@ app.post('/api/gift/create', async (req, res) => {
     recipient_email: (recipientEmail || '').trim() || null,
     recipient_name: (recipientName || '').trim() || null, message: (message || '').trim() || null,
     send_date: sendDate || null, lang: language, status: !recipientEmail ? 'awaiting_intake' : due ? 'sending' : 'pending',
-    format, shipping,
+    format, shipping, ...(giftBooks.length ? { books: bookKeys(giftBooks) } : {}),
     paid: true, created_at: new Date().toISOString(), sent_at: null,
   };
   db.giftCodes.push(entry);
@@ -1706,7 +1710,7 @@ app.post('/api/intake/submit', async (req, res) => {
         // Cadeau met boek: Stripe-verzendadres → Print&Bind-adres; boek gaat na generatie automatisch in bestelling.
         if (g.format === 'book' && g.shipping) {
           const addr = giftShippingToBookAddress(g.shipping);
-          if (addr) order.book = { address: addr, status: 'waiting' };
+          if (addr) order.book = { address: addr, status: 'waiting', ...(g.books ? { books: g.books } : {}) };
           else console.error(`cadeau ${g.code}: verzendadres niet bruikbaar voor Print&Bind`, g.shipping);
         }
       }
@@ -2538,8 +2542,14 @@ if (require.main === module) {
     for (const bad of ['a5-soft:0', 'a5-soft:-1', 'a5-soft:1000', 'a5-soft:abc', 'a5-soft:1.5', 'a3-soft', 'a5-soft;drop'])
       assert.ok(plan(1, { books: bad }).error, `geweigerd: ${bad}`);
     assert.ok(plan(1, { books: '' }).error, 'geen boek gekozen');
-    // Cadeau: nooit de lage prijs.
-    assert.strictEqual(bookCheckoutPlan(db, 1, { route: 3, own: true }).priceCents, GIFT_BOOK_PRICE_CENTS);
+    // Cadeau: A5 € 44,90, A4 € 49,90, digitaal € 29,90; nooit de lage prijs, hooguit één boek.
+    const gift = body => bookCheckoutPlan(db, 1, body);
+    assert.strictEqual(gift({ route: 3, books: 'a4-soft' }).priceCents, 4990);
+    assert.strictEqual(gift({ route: 3, books: 'a5-hard' }).priceCents, 4490);
+    assert.strictEqual(gift({ route: 2, books: 'a4-soft' }).priceCents, GIFT_PRICE_CENTS, 'digitaal: boekkeuze telt niet');
+    assert.strictEqual(gift({ route: 3 }).priceCents, GIFT_BOOK_PRICE_CENTS, 'oude cadeaupagina zonder keuze');
+    assert.strictEqual(gift({ route: 3, books: 'a4-soft', own: true }).own, false);
+    assert.ok(gift({ route: 3, books: 'a4-soft:2' }).error && gift({ route: 3, books: 'a4-soft,a5-soft' }).error, 'cadeau: één boek');
     // Na betaling: drukopdracht op de bestaande Blueprint, geen intake; eenmalig per sessie.
     const ses = (extra) => ({ id: 'cs_t1', status: 'complete', payment_status: 'paid', client_reference_id: '1', metadata: { own: '1', books: 'a4-soft:2,a5-hard:1' },
       shipping_details: { name: 'Test Persoon', address: { line1: 'Teststraat 12a', line2: '', postal_code: '1234 AB', city: 'Teststad', country: 'NL' } }, ...extra });
