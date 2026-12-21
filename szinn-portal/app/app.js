@@ -110,7 +110,7 @@ const TX={
  "bk_conf_s":["My order","Mijn bestelling"],
  "bk_conf_m":["You will receive a confirmation by e-mail.","Je ontvangt een bevestiging per e-mail."],
  "bk_conf_go":["To my Blueprint","Naar mijn Blueprint"],
- "bk_pick":["Choose your book","Kies je boek"],
+ "bk_pick":["Choose your book or books","Kies je boek of boeken"],
  "bk_pick_s":["A4, A5 or both. Each in softcover or hardcover.","A4, A5 of allebei. Elk in softcover of hardcover."],
  "bk_add":["Add to my order","Toevoegen aan mijn bestelling"],
  "bk_in":["In my order","In mijn bestelling"],
@@ -435,8 +435,19 @@ Object.assign(TX, {
   mk_fail: ['It is taking longer than expected. We are on it and will e-mail you as soon as your Blueprint is ready.', 'Het duurt langer dan verwacht. We zijn ermee bezig en mailen je zodra je Blueprint klaar is.'],
   bk_real_tx: ['Your Blueprint as a printed book, delivered to your door.', 'Je Blueprint als gedrukt boek, thuisbezorgd.'],
   bk_pay: ['Order my book', 'Bestel mijn boek'],
-  bk_pay_s: ['You pay securely via Stripe and then fill in your delivery address.', 'Je betaalt veilig via Stripe en vult daarna je bezorgadres in.'],
-  bk_price: ['€44.90', '€ 44,90'],
+  bk_pay_s: ['You pay securely via Stripe and enter your delivery address there. We print the Blueprint you already have.', 'Je betaalt veilig via Stripe en vult daar je bezorgadres in. We drukken de Blueprint die je al hebt.'],
+  bk_ship: ['excl. shipping', 'excl. verzendkosten'],
+  bk_from: ['from {p}', 'vanaf {p}'],
+  bk_a4_s: ['Large, to lay open on the table.', 'Groot, om open op tafel te leggen.'],
+  bk_a5_s: ['Handy, to take with you.', 'Handig, om mee te nemen.'],
+  bk_soft_s: ['Light and supple.', 'Licht en soepel.'],
+  bk_hard_s: ['Sturdy and lasting.', 'Stevig en duurzaam.'],
+  bk_cover: ['Cover', 'Omslag'],
+  bk_less: ['One less', 'Eén minder'],
+  bk_more: ['One more', 'Eén meer'],
+  bk_same: ['Same price for softcover and hardcover.', 'Zelfde prijs voor softcover en hardcover.'],
+  bk_conf_err: ['Your payment has been received, but we could not process your order automatically. We will contact you.', 'Je betaling is binnen, maar we konden je bestelling niet automatisch verwerken. We nemen contact met je op.'],
+  bk_conf_retry: ['Your payment has been received, but we could not confirm your order yet. Please reload this page.', 'Je betaling is binnen, maar we konden je bestelling nog niet bevestigen. Laad deze pagina opnieuw.'],
   bk_err: ['The payment page could not be opened. Please try again.', 'De betaalpagina kon niet worden geopend. Probeer het opnieuw.'],
   pdf_dl: ['Read or download', 'Lezen of downloaden'],
   pdf_dl_s: ['To read, print or keep', 'Om te lezen, printen of bewaren'],
@@ -490,9 +501,17 @@ const NI = {
   disc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
 };
-// Bestaande boekflow (zelfde betaallink als de homepage-boekknop): Stripe → /intake in boekmodus.
-const BOOK_LINK = 'https://buy.stripe.com/9B66ozfIu2T1bVE3Pe0kE04?client_reference_id=self';
 const bkEur = n => (SZ.lang === 'en' ? '€' + n.toFixed(2) : '€ ' + n.toFixed(2).replace('.', ','));
+// Boekprijzen (centen) komen van de server (/api/auth/me → book); de app rekent niets zelf af.
+const BK_ED = { a4: ['mockA4', ['A4 Luxury Edition', 'A4 Luxe Editie'], 'bk_a4_s'], a5: ['mockA5', ['A5 Travel Edition', 'A5 Travel Editie'], 'bk_a5_s'] };
+const bkPrices = () => (SZ.me && SZ.me.book && SZ.me.book.prices) || null;
+const bkName = ed => BK_ED[ed][1][SZ.lang === 'en' ? 0 : 1];
+// "vanaf € 15,00 excl. verzendkosten" (leeg als de server geen prijzen gaf).
+function bkFrom(html) {
+  const P = bkPrices(); if (!P) return '';
+  const p = t('bk_from', { p: bkEur(Math.min(P.a4, P.a5) / 100) });
+  return html ? `${p} <em>${t('bk_ship')}</em>` : `${p} ${t('bk_ship')}`;
+}
 
 // ── Het SZ-object (contract met challenge.js) ────────────────────────────────
 const SZ = window.SZ = {
@@ -651,7 +670,9 @@ function resolve(r) {
   if (!SZ.me) {
     if (PUBLIC.includes(r)) return r;
     // Niet ingelogd: naar het inlogscherm. Een deeplink (bv. /app#start30 uit de opvolgmail) gaat mee als ?next.
-    location.replace('/portaal/inloggen?next=' + encodeURIComponent('/app' + (r ? '#' + r : '')));
+    // ?book_session gaat mee: na het inloggen wordt de betaalde boekbestelling alsnog verwerkt.
+    const bks = new URLSearchParams(location.search).get('book_session');
+    location.replace('/portaal/inloggen?next=' + encodeURIComponent('/app' + (bks ? '?book_session=' + encodeURIComponent(bks) : '') + (r ? '#' + r : '')));
     return null;
   }
   // Gereset account (intake-toekenning, nog geen blueprint): direct naar de intake, zoals auth.js.
@@ -810,41 +831,82 @@ S.ready = {
    <div class="spc" style="height:120px"></div>
    <h1 class="t" style="font-size:36px;margin:0 0 6px">${t('bp_t')}</h1>
    <button class="btn bigbtn" data-go="bp">${t('open_bp')} →</button>
-   <button class="bookcta" data-go="book"><span class="bkimgs"><span style="background-image:url(${SZ.img('mockA4')})"></span><span style="background-image:url(${SZ.img('mockA5')})"></span></span><span class="bktx"><span class="lbl" style="color:#A8884A;text-align:center">${t('bk_eyebrow')}</span><b>${t('pref_book')}</b><small>${t('bk_inv')}</small><span class="bkprice">${t('bk_price')}</span><span class="bkgo">${t('bk_go')} →</span></span></button></div></div>`;
+   <button class="bookcta" data-go="book"><span class="bkimgs"><span style="background-image:url(${SZ.img('mockA4')})"></span><span style="background-image:url(${SZ.img('mockA5')})"></span></span><span class="bktx"><span class="lbl" style="color:#A8884A;text-align:center">${t('bk_eyebrow')}</span><b>${t('pref_book')}</b><small>${t('bk_inv')}</small><span class="bkprice">${bkFrom(true)}</span><span class="bkgo">${t('bk_go')} →</span></span></button></div></div>`;
   },
 };
 
+// Keuze per editie (A4/A5): in de bestelling, omslag, aantal. Bewaard zolang de pagina open is.
+const bkSel = { a4: { on: false, cover: 'soft', qty: 1 }, a5: { on: true, cover: 'soft', qty: 1 } };
+function bkBody() {
+  const P = bkPrices();
+  if (!P) return `<p class="err" role="alert">${t('bk_err')}</p>`;
+  const max = SZ.me.book.maxQty || 10, eds = Object.keys(BK_ED), lines = eds.filter(e => bkSel[e].on);
+  const tot = lines.reduce((n, e) => n + P[e] * bkSel[e].qty, 0);
+  const card = ed => {
+    const c = bkSel[ed], [im, , sub] = BK_ED[ed];
+    const extra = c.on ? `<div class="cvsw" role="radiogroup" aria-label="${t('bk_cover')}">${['soft', 'hard'].map(v => `<button type="button" role="radio" data-ed="${ed}" data-bk="cover" data-v="${v}" aria-checked="${c.cover === v}" class="${c.cover === v ? 'on' : ''}">${v === 'soft' ? 'Softcover' : 'Hardcover'}</button>`).join('')}</div>
+      <p class="note bkcv">${t(c.cover === 'soft' ? 'bk_soft_s' : 'bk_hard_s')}</p>
+      <div class="bkqty"><span class="lbl">${t('bk_qty')}</span><div class="qst"><button type="button" data-ed="${ed}" data-bk="dec" aria-label="${t('bk_less')}"${c.qty <= 1 ? ' disabled' : ''}>−</button><b aria-live="polite">${c.qty}</b><button type="button" data-ed="${ed}" data-bk="inc" aria-label="${t('bk_more')}"${c.qty >= max ? ' disabled' : ''}>+</button></div><button type="button" class="bkdel" data-ed="${ed}" data-bk="del">[[trash]] ${t('bk_del')}</button></div>` : '';
+    return `<div class="bkopt${c.on ? ' on' : ''}"><div class="bkhead"><span class="mock" role="img" aria-label="${bkName(ed)}" style="background-image:url(${SZ.img(im)})"></span><span class="bkinfo"><b>${bkName(ed)}</b><small>${t(sub)}</small><span class="bkpr">${bkEur(P[ed] / 100)} <small>${t('bk_ship')}</small></span><button type="button" class="bkadd" data-ed="${ed}" data-bk="${c.on ? 'del' : 'add'}" aria-pressed="${c.on}">${c.on ? '[[check]] ' + t('bk_in') : t('bk_add')}</button></span></div>${extra}</div>`;
+  };
+  return ico(`<div class="lbl" style="margin:16px 0 0">${t('bk_pick')}</div><p class="note" style="margin:2px 0 0">${t('bk_pick_s')}</p>
+   <div class="bkgrid">${eds.map(card).join('')}</div><p class="note c" style="margin:8px 0 0">${t('bk_same')}</p>
+   <div class="bksum" aria-live="polite">${lines.map(e => `<div class="bkline"><span>${bkSel[e].qty}× ${bkName(e)} · ${bkSel[e].cover === 'soft' ? 'Softcover' : 'Hardcover'}</span><span>${bkEur(P[e] * bkSel[e].qty / 100)}</span></div>`).join('')}
+    <div class="bkline tot"><span>${t('bk_total')}</span><span id="bktot">${bkEur(tot / 100)}</span></div><span class="note">${lines.length ? t('bk_ship') + ' · ' + t('bk_pay_s') : t('bk_none')}</span></div>
+   <div class="err" id="bkerr" role="alert"></div>
+   <button type="button" class="btn" id="bookpay" style="margin-top:6px"${lines.length ? '' : ' disabled'}>${t('bk_pay')} →</button>`);
+}
 S.book = {
   render: () => {
-    const u = new URL(BOOK_LINK);
-    if (SZ.me && SZ.me.email) u.searchParams.set('prefilled_email', SZ.me.email);
-    if (SZ.lang === 'en') u.searchParams.set('locale', 'en');
     const back = SZ.hasBlueprint() ? 'bp' : 'land';
     return `<div class="light scr-book"><div class="hero" style="height:220px;background-image:url(${SZ.img('stairs')})"><div class="topabs">${topbar(back)}</div><h2 class="t">${t('book_t')}</h2></div><div class="pad"><p class="lead">${t('bk_real_tx')}</p>
-   <div class="lbl" style="margin:16px 0 0">${t('bk_eyebrow')}</div>
-   <div class="bkgrid" role="radiogroup" aria-label="${t('bk_pick')}">${[['a5', 'mockA5', '44.90', ['A5 Travel Edition', 'A5 Travel Editie']], ['a4', 'mockA4', '49.90', ['A4 Luxury Edition', 'A4 Luxe Editie']]].map(([sz, im, pr, nm]) => `<div class="bkopt${sz === 'a5' ? ' on' : ''}"><div class="bkhead"><span class="mock" role="img" aria-label="${nm[0]}" style="background-image:url(${SZ.img(im)})"></span><span class="bkinfo"><b>${nm[SZ.lang === 'en' ? 0 : 1]}</b><small>${t('bk_inv')}</small><span class="bkpr">${bkEur(+pr)}</span></span></div><div class="bkpick">${['hard', 'soft'].map(c => `<button type="button" data-book="${sz}-${c}" data-price="${pr}" role="radio" aria-checked="${sz === 'a5' && c === 'hard'}">${c === 'hard' ? 'Hardcover' : 'Softcover'}</button>`).join('')}</div></div>`).join('')}</div>
-   <div class="bksum"><span class="lbl">${t('bk_total')}</span><b id="bktot">${bkEur(44.9)}</b><span class="note">${t('bk_pay_s')}</span></div>
+   <div id="bkwrap">${bkBody()}</div>
    <div class="feat"><span class="thumb" style="background-image:url(${SZ.img('flower')})"></span>${t('b2')}</div><div class="feat"><span class="thumb" style="background-image:url(${SZ.img('desert')})"></span>${t('b3')}</div>
-   <a class="btn" id="bookpay" style="margin-top:14px" href="${esc(u.toString())}">${t('bk_pay')} →</a><div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
+   <div class="c"><button class="link" data-go="${back}">${t('book_skip')}</button></div></div></div>`;
   },
-  // Precies één keuze uit A5/A4 × hard/soft (radio); de server rekent af via een eigen Stripe-checkout.
+  // A4, A5 of allebei, elk met omslag en aantal; de server bepaalt prijs en recht (Elly 09).
   mount() {
-    const bs = [...document.querySelectorAll('.bkpick [data-book]')], on = b => b.getAttribute('aria-checked') === 'true';
-    const chosen = () => bs.filter(on).map(b => b.dataset.book);
-    bs.forEach(b => b.addEventListener('click', () => {
-      bs.forEach(x => x.setAttribute('aria-checked', String(x === b)));
-      document.querySelectorAll('.bkopt').forEach(o => o.classList.toggle('on', o.contains(b)));
-      $('bktot').textContent = bkEur(+b.dataset.price);
-    }));
-    $('bookpay').addEventListener('click', async e => {
-      e.preventDefault();
-      const href = e.currentTarget.href, books = chosen().join(',');
-      try { const r = await SZ.api('/api/gift/checkout', { body: { route: 3, self: true, lang: SZ.lang, books } }); if (!r || !r.url) throw 0; location.href = r.url; }
-      // De vaste link rekent alleen één boek van €44,90 af: alleen dan als vangnet.
-      catch (x) { if (/^a5-(hard|soft)$/.test(books)) location.href = href; else $('bktot').textContent = t('bk_err'); }
+    const wrap = $('bkwrap');
+    wrap.addEventListener('click', async e => {
+      const b = e.target.closest('[data-bk]');
+      if (b) {
+        const c = bkSel[b.dataset.ed], max = SZ.me.book.maxQty || 10, k = b.dataset.bk;
+        if (k === 'add') c.on = true;
+        if (k === 'del') c.on = false;
+        if (k === 'cover') c.cover = b.dataset.v;
+        if (k === 'inc') c.qty = Math.min(max, c.qty + 1);
+        if (k === 'dec') c.qty = Math.max(1, c.qty - 1);
+        const sel = `[data-ed="${b.dataset.ed}"][data-bk="${k === 'add' ? 'del' : k}"]${k === 'cover' ? `[data-v="${b.dataset.v}"]` : ''}`;
+        wrap.innerHTML = bkBody();
+        // Focus blijft op dezelfde knop (toetsenbord: meerdere keren + drukken).
+        const f = wrap.querySelector(sel + ':not([disabled])') || wrap.querySelector(`[data-ed="${b.dataset.ed}"][data-bk]`);
+        if (f) f.focus({ preventScroll: true });
+        return;
+      }
+      if (!e.target.closest('#bookpay')) return;
+      const pay = $('bookpay'), books = Object.keys(BK_ED).filter(x => bkSel[x].on).map(x => `${x}-${bkSel[x].cover}:${bkSel[x].qty}`).join(',');
+      pay.disabled = true; $('bkerr').textContent = '';
+      // Geen terugval op een vaste betaallink: bij een fout een melding, nooit een verkeerd bedrag.
+      try { const r = await SZ.api('/api/gift/checkout', { body: { route: 3, self: true, lang: SZ.lang, books } }); if (!r || !r.url) throw new Error(t('bk_err')); location.href = r.url; }
+      catch (x) { pay.disabled = false; $('bkerr').textContent = x.message || t('bk_err'); }
     });
   },
 };
+// Terug van Stripe met een boek van de bestaande Blueprint: drukopdracht laten maken en bevestigen.
+async function bookConfirm(sid) {
+  try {
+    const r = await SZ.api('/api/book/confirm', { body: { session_id: sid } });
+    history.replaceState(null, '', location.pathname + location.hash);
+    const lines = (r.books || []).map(k => { const [b, q] = k.split(':'), ed = b.slice(0, 2); return BK_ED[ed] ? `<div class="bkline"><span>${+q || 1}× ${bkName(ed)} · ${b.endsWith('hard') ? 'Hardcover' : 'Softcover'}</span></div>` : ''; }).join('');
+    const n = (r.books || []).reduce((t2, k) => t2 + (+k.split(':')[1] || 1), 0);
+    sheet(`<div class="lbl">${t('bk_conf_l')}</div><h2 class="t">${t(n > 1 ? 'bk_conf_t2' : 'bk_conf_t')}</h2><div class="lbl" style="margin-top:10px">${t('bk_conf_s')}</div>${lines}${r.total != null ? `<div class="bkline tot"><span>${t('bk_total')}</span><span>${bkEur(r.total / 100)}</span></div>` : ''}<p class="note">${t('bk_ship')}. ${t('bk_conf_m')}</p><button class="btn" data-go="bp">${t('bk_conf_go')} →</button>`);
+  } catch (e) {
+    // 4xx: niet automatisch te verwerken (admin is gewaarschuwd waar nodig). Anders: opnieuw laden probeert het nog eens.
+    const final = e.status >= 400 && e.status < 500;
+    if (final) history.replaceState(null, '', location.pathname + location.hash);
+    sheet(`<h2 class="t">${t('bk_conf_l')}</h2><p class="err" role="alert">${t(final ? 'bk_conf_err' : 'bk_conf_retry')}</p><button class="btn dk" data-act="closesheet">${t('close')}</button>`);
+  }
+}
 
 S.welcome = {
   render: () => `<div class="light scr-welcome"><div class="hero" style="height:300px;background-image:url(${SZ.img('pyramid')});background-position:center 30%"><div class="topabs" style="color:#FFF8EC">${topbar()}</div>
@@ -939,7 +1001,7 @@ S.disc = { render: () => {
   };
   const it = [['library', '[[library]]', t('know'), 'arch'], ['mandala', '[[mandala]]', t('mandala_s'), 'flower'], ['cards', '[[cardsic]]', t('cards_s'), 'milky'],
     ['freq', '[[wave]]', t('soon'), 'g03'], ['partner', '[[rings]]', t('more_info'), 'nile'], ['family', '[[tree]]', t('soon'), 'olivetree'],
-    ['pbook', '[[book]]', t('bk_price'), 'pyramid'], ['centers', '[[pin]]', t('inner'), 'terrace'], ['events', '[[cal]]', t('online_live'), 'coast']];
+    ['pbook', '[[book]]', bkFrom(), 'pyramid'], ['centers', '[[pin]]', t('inner'), 'terrace'], ['events', '[[cal]]', t('online_live'), 'coast']];
   if (SZ.actions.prac) it.splice(3, 0, ['ground', '[[leaf]]', t('ground_ds'), 'stairs']);
   return `<div class="dark full scr-disc" style="--bg:url(${SZ.img('starpyr')});--h:520px">${topbar()}<div class="pad dpad"><div class="lbl dstep">5 · EXPAND</div><div class="dsp"></div><h1 class="t">${t('disc_t')}</h1><div class="grid2 g5">${it.map(x => {
     const st = `style="background-image:url(${SZ.img(x[3])});box-shadow:0 0 0 1px rgba(201,169,110,.45),0 8px 24px rgba(0,0,0,.4)"`;
@@ -1116,7 +1178,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Oude links "Start je elf dagen" (/app/?start=trial): proef starten en de Companion openen.
   const st = q.get('start') === 'trial';
   if (st && SZ.me) SZ.api('/api/trial/start', { method: 'POST' }).catch(() => {}).finally(() => SZ.openCompanion());
-  if (code || sub || top || st || q.get('lang')) history.replaceState(null, '', location.pathname + location.hash);
+  // Terug van Stripe (boek van de bestaande Blueprint): de parameter blijft staan tot de bevestiging lukt.
+  const bks = q.get('book_session');
+  if (code || sub || top || st || q.get('lang')) history.replaceState(null, '', location.pathname + (bks ? '?book_session=' + encodeURIComponent(bks) : '') + location.hash);
   show(location.hash.slice(1) || (code ? 'code' : ''));
+  if (bks && SZ.me) bookConfirm(bks);
 });
 })();

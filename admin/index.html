@@ -513,6 +513,7 @@ function renderOrders(orders) {
             <span style="display:inline-flex;gap:4px;align-items:center"><input id="rug-${o.id}" inputmode="decimal" placeholder="rug mm" style="width:64px;font-size:11px;padding:4px 6px" title="Rugbreedte die Print&amp;Bind bij het uploaden toont"><button class="btn btn-ghost btn-sm" onclick="setSpine('${o.id}')">Omslag bijwerken</button></span>` : ''}
           ${o.book ? `<span style="font-size:11px;color:var(--muted)" title="${esc(o.book.error || '')}">📖 Boek${o.book.books ? ' (' + esc(o.book.books.join(', ')) + ')' : ''}: ${o.book.pb_order_id ? `Print&amp;Bind #${o.book.pb_order_id}` : esc(o.book.status)}</span>
             ${o.status === 'completed' && !o.book.file_attached ? `<button class="btn btn-ghost btn-sm" onclick="printBook('${o.id}')">${o.book.pb_order_id ? 'PDF naar drukker' : 'Opnieuw naar drukker'}</button>` : ''}` : ''}
+          ${(o.book_prints || []).map(p => `<span style="font-size:11px;color:var(--muted)" title="${esc(p.error || '')}">📖 Nabestelling ${esc(p.id)} (${esc((p.books || []).join(', '))}): ${p.pb_order_id ? `Print&amp;Bind #${p.pb_order_id}` : esc(p.status)}</span>`).join('')}
         </div>
       </td>
     </tr>`;

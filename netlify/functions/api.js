@@ -222,7 +222,8 @@ async function triggerGuide(orderId) {
   return res.ok;
 }
 
-async function triggerBookPrint(order, email) {
+// print: een losse drukopdracht uit order.book_prints (bestaande Blueprint opnieuw laten drukken).
+async function triggerBookPrint(order, email, print = null) {
   const base = process.env.URL || process.env.DEPLOY_URL;
   if (!base || !require('../../lib/printenbind').configured()) {
     console.log(`Boek-trigger overgeslagen (geen site-URL of PRINTENBIND_TOKEN): ${order.id}`);
@@ -231,9 +232,9 @@ async function triggerBookPrint(order, email) {
   const res = await fetch(`${base}/.netlify/functions/print-book-background`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orderId: order.id, book: order.book, kitFiles: order.kit_files, email, name: order.client_name, secret: TRIGGER_SECRET }),
+    body: JSON.stringify({ orderId: order.id, printId: print?.id || null, book: print || order.book, kitFiles: order.kit_files, email, name: order.client_name, secret: TRIGGER_SECRET }),
   });
-  console.log(`Boek naar Print&Bind getriggerd voor ${order.id}: HTTP ${res.status}`);
+  console.log(`Boek naar Print&Bind getriggerd voor ${print?.id || order.id}: HTTP ${res.status}`);
   return res.status >= 200 && res.status < 300;
 }
 
@@ -385,6 +386,8 @@ app.get('/api/auth/me', async (req, res) => {
     initials: user.name.substring(0, 2).toUpperCase(),
     mustIntake: !!user.intake_grant && !hasBlueprint,
     photo,
+    // Boekprijzen (centen) voor dit account: met afgeronde Blueprint de lage prijs (Elly 09).
+    book: { own: hasBlueprint, prices: bookPrices(hasBlueprint), maxQty: BOOK_MAX_QTY },
   });
 });
 
@@ -524,34 +527,52 @@ const GIFT_PRICE_CENTS = parseInt(process.env.GIFT_PRICE_CENTS || '2990', 10);
 const GIFT_BOOK_PRICE_CENTS = parseInt(process.env.GIFT_BOOK_PRICE_CENTS || '4490', 10);
 const GIFT_BOOK_PAY_LINK = process.env.GIFT_BOOK_PAY_LINK || '';
 
+// Heeft dit account een afgeronde Blueprint? Bepaalt de boekprijs; komt nooit uit de browser.
+const ownsBlueprint = (db, userId) => !!userId && db.orders.some(o => o.user_id === userId && o.status === 'completed');
+
+// Wat er afgerekend wordt, alleen uit de keuze + de db (een meegestuurde prijs of 'own' telt niet).
+// body: route (2 digitaal, 3 met boek), self (boek voor jezelf), books ("a5-soft:2,a4-hard:1";
+// bij een cadeau telt de boekkeuze niet). → { error } of { book, self, books, own, priceCents }.
+function bookCheckoutPlan(db, userId, body) {
+  const book = String(body?.route) === '3';
+  const self = book && body?.self === true;
+  const books = self ? parseBooks(body?.books) : [];
+  if (!books) return { error: `Ongeldige boekkeuze (A5/A4, softcover/hardcover, aantal 1 t/m ${BOOK_MAX_QTY}).` };
+  if (self && !books.length) return { error: 'Kies minstens één boek.' };
+  const own = self && ownsBlueprint(db, userId);
+  const priceCents = self ? books.reduce((t, b) => t + bookPrice(b.book, own) * b.qty, 0)
+    : book ? GIFT_BOOK_PRICE_CENTS : GIFT_PRICE_CENTS;
+  return { book, self, books, own, priceCents };
+}
+
 // Zonder login: de gever hoeft geen account te hebben (naam/e-mail komen uit Stripe).
 app.post('/api/gift/checkout', async (req, res) => {
-  const book = String(req.body?.route) === '3';
   const lang = req.body?.lang === 'en' ? 'en' : 'nl';
-  // self: boek voor jezelf (knop in /app). Stripe-referentie 'self' zet de intake in boekmodus.
-  const self = book && req.body?.self === true;
+  const db = stripeConfigured() ? await loadDB() : { users: [], orders: [] };
+  const plan = bookCheckoutPlan(db, req.auth?.userId, req.body);
+  if (plan.error) return res.status(400).json({ error: plan.error });
+  const { book, self, books, own, priceCents } = plan;
   if (stripeConfigured()) {
-    const db = await loadDB();
     const user = req.auth && db.users.find(u => u.id === req.auth.userId);
-    // Boek voor jezelf met keuze (A5/A4, hard/soft): eigen checkout met de som van de gekozen boeken.
-    const books = self ? parseBooks(req.body?.books).slice(0, 1) : []; // één boek per bestelling
-    if (books.length) {
-      try { return res.json({ url: (await createBookCheckout({ email: user?.email, baseUrl: SITE_URL, books, lang })).url }); }
+    // Boek voor jezelf: eigen checkout. Met afgeronde Blueprint de lage prijs en alleen een
+    // bezorgadres (via Stripe); anders boek + nieuwe Blueprint via de intake. Bij een fout een
+    // melding, nooit een terugval op een vaste betaallink met een ander bedrag.
+    if (self) {
+      try { return res.json({ url: (await createBookCheckout({ email: user?.email, baseUrl: SITE_URL, books, lang, own, userId: user?.id })).url }); }
       catch (e) {
         console.error('boek-checkout mislukt:', e.message);
-        return res.status(500).json({ error: 'Kon de betaalpagina niet openen. Probeer het later opnieuw.' });
+        return res.status(500).json({ error: lang === 'en' ? 'The payment page could not be opened. Please try again later.' : 'Kon de betaalpagina niet openen. Probeer het later opnieuw.' });
       }
     }
     if (book && GIFT_BOOK_PAY_LINK) {
       const u = new URL(GIFT_BOOK_PAY_LINK);
-      if (self) u.searchParams.set('client_reference_id', 'self');
-      else if (req.auth) u.searchParams.set('client_reference_id', String(req.auth.userId));
+      if (req.auth) u.searchParams.set('client_reference_id', String(req.auth.userId));
       if (user?.email) u.searchParams.set('prefilled_email', user.email);
       if (lang === 'en') u.searchParams.set('locale', 'en');
       return res.json({ url: u.toString() });
     }
     try {
-      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents: book ? GIFT_BOOK_PRICE_CENTS : GIFT_PRICE_CENTS, book, lang, ref: self ? 'self' : null });
+      const session = await createGiftCheckout({ email: user?.email, userId: req.auth?.userId, baseUrl: SITE_URL, priceCents, book, lang });
       return res.json({ url: session.url });
     } catch (e) {
       console.error('cadeau-checkout mislukt:', e.message);
@@ -584,6 +605,49 @@ function giftShippingToBookAddress(s) {
   });
 }
 
+// Boek van de bestaande Blueprint (Stripe → /app?book_session=…): betaling en eigendom
+// controleren, Stripe-bezorgadres overnemen en een losse drukopdracht maken. Geen intake.
+// Idempotent: dezelfde sessie levert één drukopdracht. Muteert db; → { error, alert? } of { order, user, print, again? }.
+function addBookPrint(db, userId, s) {
+  const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');
+  if (!paid || s.metadata?.own !== '1' || String(s.client_reference_id) !== String(userId))
+    return { error: 'Deze betaling hoort niet bij een boekbestelling van dit account.' };
+  const books = parseBooks(s.metadata?.books);
+  const user = db.users.find(u => u.id === userId);
+  const order = [...db.orders].reverse().find(o => o.user_id === userId && o.status === 'completed');
+  if (!user || !order || !books?.length) return { error: 'Geen Blueprint om te drukken.', alert: true };
+  const prints = order.book_prints = order.book_prints || [];
+  const known = prints.find(p => p.session === s.id);
+  if (known) return { order: { ...order }, user: { ...user }, print: known, again: true };
+  db.usedCheckoutSessions = db.usedCheckoutSessions || [];
+  if (db.usedCheckoutSessions.includes(s.id)) return { error: 'Deze betaling is al gebruikt.' };
+  const sd = s.shipping_details || s.collected_information?.shipping_details || null;
+  const address = sd?.address ? giftShippingToBookAddress({ name: sd.name || null, ...sd.address }) : null;
+  if (!address) return { error: 'Het bezorgadres is niet bruikbaar.', alert: true };
+  db.usedCheckoutSessions.push(s.id);
+  // Eigen Print&Bind-referentie per drukopdracht (orderId is daar het eerste boek).
+  const print = { id: `${order.id}-B${prints.length + 1}`, session: s.id, address, books: bookKeys(books), pages: order.book?.pages || null, status: 'waiting', created_at: new Date().toISOString() };
+  prints.push(print);
+  return { order: { ...order }, user: { ...user }, print };
+}
+app.post('/api/book/confirm', async (req, res) => {
+  if (!req.auth) return res.status(401).json({ error: 'Niet ingelogd' });
+  const sid = String(req.body?.session_id || '').trim();
+  if (!sid || !stripeConfigured()) return res.status(400).json({ error: 'Geen betaling om te bevestigen.' });
+  let s;
+  try { s = await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(sid)}`); }
+  catch (e) { console.error('boeksessie ophalen mislukt:', e.message); return res.status(502).json({ error: 'Kon de betaling niet controleren. Probeer het later opnieuw.' }); }
+  const made = await updateDB(db => addBookPrint(db, req.auth.userId, s));
+  if (made.error) {
+    console.error(`boekbestelling ${sid}: ${made.error}`);
+    // Betaald maar niet automatisch te drukken: Elly bestelt met de hand (adres staat in Stripe).
+    if (made.alert) await require('../../lib/email').sendAdminAlert({ orderId: sid, error: `Boek van bestaande Blueprint betaald, maar: ${made.error}`, attempts: 'handmatig bestellen bij Print&Bind (adres in Stripe)' }).catch(() => {});
+    return res.status(400).json({ error: made.error });
+  }
+  if (!made.again) await triggerBookPrint(made.order, made.user.email, made.print).catch(e => console.error('boek-trigger mislukt:', e.message));
+  res.json({ ok: true, books: made.print.books, total: s.amount_total ?? null });
+});
+
 function giftIsDue(sendDate) {
   if (!sendDate) return true;
   return sendDate <= new Date().toISOString().slice(0, 10);
@@ -597,7 +661,7 @@ async function verifyGiftPayment(db, sid) {
   try {
     const s = await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(sid)}`);
     // 100%-kortingscode → Stripe zet no_payment_required i.p.v. paid; ook geldig (zoals intakeAccess).
-    const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');
+    const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') && s.metadata?.own !== '1';
     // Geeft de sessie terug (truthy) zodat het verzendadres van het boek bewaard kan worden.
     return paid ? s : false;
   } catch (e) { console.error('cadeaubetaling verifiëren mislukt:', e.message); return false; }
@@ -989,7 +1053,7 @@ app.post('/api/companion/topup/confirm', async (req, res) => {
   const sid = String(req.body?.session_id || '').trim();
   if (!sid) return res.status(400).json({ error: 'session_id verplicht' });
   const s = await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(sid)}`);
-  if (s.mode !== 'payment' || s.payment_status !== 'paid' || String(s.client_reference_id) !== String(req.auth.userId))
+  if (s.mode !== 'payment' || s.payment_status !== 'paid' || String(s.client_reference_id) !== String(req.auth.userId) || s.metadata?.own === '1')
     return res.status(400).json({ error: 'Deze betaalsessie hoort niet bij dit account.' });
   const db = await loadDB();
   const user = db.users.find(u => u.id === req.auth.userId);
@@ -1079,7 +1143,7 @@ app.post('/api/settings/password', async (req, res) => {
 // gebruiker rustig kan invullen (en een concept later kan afmaken).
 const {
   stripeReq, stripeConfigured,
-  createSubscriptionCheckout, createGiftCheckout, createBookCheckout, parseBooks, createCompanionTopupCheckout, TOPUP_QUESTIONS,
+  createSubscriptionCheckout, createGiftCheckout, createBookCheckout, parseBooks, bookKeys, bookPrice, bookPrices, BOOK_MAX_QTY, createCompanionTopupCheckout, TOPUP_QUESTIONS,
   summarizeSub, subIsActive, trialStartedAt, refreshSubIfStale, cancelSubscription,
 } = require('../../lib/stripe');
 const INTAKE_PAY_LINK = process.env.INTAKE_PAY_LINK || 'https://buy.stripe.com/fZu9AL8g20KT5xgdpO0kE00';
@@ -1105,7 +1169,8 @@ async function paidSession(db, sessionId) {
   try {
     const s = await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(sessionId)}`);
     // client_reference_id 'self' = boek voor jezelf via de cadeau-boeklink (homepage-knop).
-    if (s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'))
+    // Boek van een bestaande Blueprint (metadata.own) geeft geen recht op een nieuwe intake.
+    if (s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') && s.metadata?.own !== '1')
       return { ok: true, sid: sessionId, fresh: true, buyer: s.customer_details || null, book: BOOK_PAYMENT_LINK_IDS.includes(s.payment_link) || s.client_reference_id === 'self' };
   } catch (e) { console.error('checkout-sessie verifiëren mislukt:', e.message); }
   return null;
@@ -1608,8 +1673,8 @@ app.post('/api/intake/submit', async (req, res) => {
     order.book = { address: bookAddress, status: 'waiting' };
     // Gekozen boeken (A5/A4, hard/soft) staan in de metadata van de Stripe-sessie waarmee is betaald.
     const books = access.sid && stripeConfigured()
-      ? parseBooks((await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(access.sid)}`).catch(() => null))?.metadata?.books) : [];
-    if (books.length) order.book.books = books;
+      ? parseBooks((await stripeReq('GET', `/checkout/sessions/${encodeURIComponent(access.sid)}`).catch(() => null))?.metadata?.books) || [] : [];
+    if (books.length) order.book.books = bookKeys(books);
   }
   db.orders.push(order);
   // Concept opruimen: het formulier is nu definitief ingestuurd
@@ -2458,6 +2523,38 @@ if (require.main === module) {
     assert.strictEqual(normalizePhone(raw), '31637296448', raw);
   assert.strictEqual(normalizePhone('+32 470 12 34 56'), '32470123456');
   console.log('api quota self-check ok');
+
+  // Boeken (Elly 09 + 16): prijs en recht alleen uit de keuze + de db.
+  {
+    const db = { users: [{ id: 1, email: 'a@b.c' }, { id: 2, email: 'd@e.f' }], orders: [{ id: 'ORD-T-1', user_id: 1, status: 'completed', book: { pages: 300 } }, { id: 'ORD-T-2', user_id: 2, status: 'processing' }] };
+    const plan = (userId, body) => bookCheckoutPlan(db, userId, { route: 3, self: true, ...body });
+    assert.deepStrictEqual([plan(1, { books: 'a4-soft' }).own, plan(1, { books: 'a4-soft' }).priceCents], [true, 2000], 'met Blueprint: A4 € 20');
+    assert.strictEqual(plan(1, { books: 'a5-hard:2,a4-soft:3' }).priceCents, 2 * 1500 + 3 * 2000, 'meerdere boeken en aantallen');
+    assert.deepStrictEqual([plan(2, { books: 'a5-soft' }).own, plan(2, { books: 'a5-soft' }).priceCents], [false, 4490], 'Blueprint nog niet af: gewone prijs');
+    assert.strictEqual(plan(null, { books: 'a4-hard' }).priceCents, 4990, 'zonder login: gewone prijs');
+    // Browser stuurt een prijs of "ik heb een Blueprint" mee: genegeerd.
+    const fake = plan(2, { books: 'a5-soft', own: true, hasBlueprint: true, price: 1, priceCents: 1, amount: 0 });
+    assert.deepStrictEqual([fake.own, fake.priceCents], [false, 4490], 'meegestuurde prijs/vlag telt niet');
+    for (const bad of ['a5-soft:0', 'a5-soft:-1', 'a5-soft:1000', 'a5-soft:abc', 'a5-soft:1.5', 'a3-soft', 'a5-soft;drop'])
+      assert.ok(plan(1, { books: bad }).error, `geweigerd: ${bad}`);
+    assert.ok(plan(1, { books: '' }).error, 'geen boek gekozen');
+    // Cadeau: nooit de lage prijs.
+    assert.strictEqual(bookCheckoutPlan(db, 1, { route: 3, own: true }).priceCents, GIFT_BOOK_PRICE_CENTS);
+    // Na betaling: drukopdracht op de bestaande Blueprint, geen intake; eenmalig per sessie.
+    const ses = (extra) => ({ id: 'cs_t1', status: 'complete', payment_status: 'paid', client_reference_id: '1', metadata: { own: '1', books: 'a4-soft:2,a5-hard:1' },
+      shipping_details: { name: 'Test Persoon', address: { line1: 'Teststraat 12a', line2: '', postal_code: '1234 AB', city: 'Teststad', country: 'NL' } }, ...extra });
+    assert.ok(addBookPrint(db, 2, ses()).error, 'andere gebruiker');
+    assert.ok(addBookPrint(db, 1, ses({ payment_status: 'unpaid' })).error, 'niet betaald');
+    assert.ok(addBookPrint(db, 1, ses({ metadata: { books: 'a4-soft' } })).error, 'geen eigen-boeksessie');
+    assert.ok(addBookPrint(db, 1, ses({ shipping_details: null })).alert, 'adres ontbreekt: admin-alert');
+    const made = addBookPrint(db, 1, ses());
+    assert.deepStrictEqual([made.print.id, made.print.books, made.print.pages, made.print.address.number, made.print.address.number_ext], ['ORD-T-1-B1', ['a4-soft:2', 'a5-hard:1'], 300, '12a', null]);
+    assert.deepStrictEqual(db.usedCheckoutSessions, ['cs_t1']);
+    assert.strictEqual(addBookPrint(db, 1, ses()).again, true, 'herladen: zelfde drukopdracht, niet opnieuw');
+    assert.strictEqual(db.orders[0].book_prints.length, 1);
+    assert.strictEqual(addBookPrint(db, 1, ses({ id: 'cs_t2' })).print.id, 'ORD-T-1-B2', 'tweede bestelling: eigen referentie');
+    console.log('api book self-check ok');
+  }
 
   // Admin-overrides: dashboard-toegang + intake-heractivering (geen Stripe/Blobs nodig).
   (async () => {
