@@ -34,3 +34,5 @@
 .chpend{border-color:var(--gold2,#C9A96E)}
 /* Lege foutregel in de avondlijst gaf een gat tussen de kaarten. */
 #everr:empty{display:none}
+/* Vijf tegels onder Vandaag: desktop één rij van vijf (.g5), mobiel de laatste over de volle breedte. */
+body:not(.desk) .grid2.g5>:last-child:nth-child(odd){grid-column:1/-1}
