@@ -742,8 +742,8 @@
         <label class="field-label" data-nl="Geboortedatum" data-en="Date of birth">Date of birth</label>
         <!-- Dag, maand (naam), jaar in vaste volgorde: geen verwarring tussen dag-maand en maand-dag. -->
         <div class="datum-delen">
-          <select id="gd-dag"><option value="" data-nl="Dag" data-en="Day">Day</option></select>
-          <select id="gd-maand">
+          <select id="gd-dag" aria-label="Day of birth" data-aria-nl="Geboortedag" data-aria-en="Day of birth"><option value="" data-nl="Dag" data-en="Day">Day</option></select>
+          <select id="gd-maand" aria-label="Month of birth" data-aria-nl="Geboortemaand" data-aria-en="Month of birth">
             <option value="" data-nl="Maand" data-en="Month">Month</option>
             <option value="1" data-nl="januari" data-en="January">January</option>
             <option value="2" data-nl="februari" data-en="February">February</option>
@@ -758,7 +758,7 @@
             <option value="11" data-nl="november" data-en="November">November</option>
             <option value="12" data-nl="december" data-en="December">December</option>
           </select>
-          <select id="gd-jaar"><option value="" data-nl="Jaar" data-en="Year">Year</option></select>
+          <select id="gd-jaar" aria-label="Year of birth" data-aria-nl="Geboortejaar" data-aria-en="Year of birth"><option value="" data-nl="Jaar" data-en="Year">Year</option></select>
         </div>
         <input type="hidden" id="geboortedatum">
         <span class="err-msg" data-nl="Vul je geboortedatum in" data-en="Please enter your date of birth">Please enter your date of birth</span>
@@ -772,8 +772,8 @@
         </select>
         <!-- 24 uur, uur en minuut los: geen AM/PM van het systeem. -->
         <div class="tijd-delen" id="gt-delen">
-          <select id="gt-uur"><option value="" data-nl="Uur" data-en="Hour">Hour</option></select>
-          <select id="gt-min"><option value="" data-nl="Min." data-en="Min.">Min.</option></select>
+          <select id="gt-uur" aria-label="Hour of birth" data-aria-nl="Geboorte-uur" data-aria-en="Hour of birth"><option value="" data-nl="Uur" data-en="Hour">Hour</option></select>
+          <select id="gt-min" aria-label="Minute of birth" data-aria-nl="Geboorteminuut" data-aria-en="Minute of birth"><option value="" data-nl="Min." data-en="Min.">Min.</option></select>
         </div>
         <input type="hidden" id="geboortetijd">
         <span class="err-msg" data-nl="Vul je geboortetijd in" data-en="Please enter your time of birth">Please enter your time of birth</span>
@@ -1457,6 +1457,9 @@ function setLang(l) {
     const txt = el.getAttribute('data-' + l);
     if (txt) el.innerHTML = txt;
   });
+
+  // Update aria-labels
+  document.querySelectorAll('[data-aria-nl]').forEach(el => el.setAttribute('aria-label', el.getAttribute('data-aria-' + l)));
 
   // Update placeholders
   document.querySelectorAll('[data-placeholder-nl]').forEach(el => {
