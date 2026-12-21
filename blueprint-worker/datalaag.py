@@ -407,7 +407,11 @@ def tijdnoot_v7(f, order):
         mins = T[w['minuten']] if w['minuten'] < len(T) else str(w['minuten'])
         mins = (f"{mins} {'minute' if w['minuten'] == 1 else 'minutes'} {'earlier' if w['richting'] == 'eerder' else 'later'}" if en else
                 f"{mins} {'minuut' if w['minuten'] == 1 else 'minuten'} {w['richting']}")
-        if w['soort'] == 'teken':
+        if w['soort'] == 'teken' and w['wat'] != 'Ascendant':   # Elly 12: Maan of Midhemel net op een tekengrens
+            je = w['wat'] in ('Zon', 'Maan', 'Midhemel')
+            zinnen.append(f"Had you been born {mins}, {'your ' if je else ''}{nm(w['wat'])} would be in {nm(w['naar'])} instead of {nm(w['van'])}." if en else
+                          f"{mins.capitalize()} staat {'je ' if je else ''}{w['wat']} in {w['naar']} in plaats van {w['van']}.")
+        elif w['soort'] == 'teken':
             asc = True
             zinnen.append(f"Had you been born {mins}, your Ascendant would be {nm(w['naar'])} instead of {nm(w['van'])}, and your chart ruler "
                           f"{nm(w['chartheerser_naar'])} instead of {nm(w['chartheerser_van'])}." if en else
@@ -458,13 +462,19 @@ def wissels(order, tz, chart, zoek):
     geboortemoment blijft staan, de datum schuift mee over middernacht). Per punt en richting de eerste wissel."""
     t0 = datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M')
     asc0 = sign(chart['asc'])
+    lon = lambda ch, n: ch['mc'] if n == 'Midhemel' else ch['pos'][n]['lon']
     uit = []
     with tempfile.TemporaryDirectory() as tmp:
         for richting, stap in (('eerder', -1), ('later', 1)):
             open_ = set(chart['pos']) | {'Ascendant'}
+            teken_open = set(chart['pos']) | {'Midhemel'}   # Elly 12 (v7.1): ook een planeet of de Midhemel die van teken wisselt
             for k in range(1, zoek + 1):
                 t = t0 + timedelta(minutes=stap * k)
                 c, _ = run_chart(tmp, t.strftime('%Y-%m-%d'), t.strftime('%H:%M'), tz, order['lat'], order['lon'], 'schuif.json')
+                for n in sorted(teken_open):
+                    if sign(lon(c, n)) != sign(lon(chart, n)):
+                        uit.append(dict(wat=n, soort='teken', van=sign(lon(chart, n)), naar=sign(lon(c, n)), minuten=k, richting=richting))
+                        teken_open.discard(n)
                 for n in sorted(open_):
                     if n == 'Ascendant':
                         if sign(c['asc']) != asc0:
@@ -475,7 +485,7 @@ def wissels(order, tz, chart, zoek):
                         uit.append(dict(wat=n, soort='huis', van=chart['pos'][n]['house'], naar=c['pos'][n]['house'],
                                         minuten=k, richting=richting))
                         open_.discard(n)
-                if not open_:
+                if not open_ and not teken_open:
                     break
     return sorted(uit, key=lambda w: (w['minuten'], w['richting'], w['wat']))
 
@@ -520,4 +530,8 @@ if __name__ == '__main__':
     # v7.1 §4.2: Persoonlijke Maand = PJ + kalendermaand, gereduceerd; december bij PJ 8 is 20 → 2, PJ 9 + februari = 11 blijft staan
     assert reduceer(8 + 12) == 2 and reduceer(9 + 2) == 11
     assert TAL['nl'][26] == 'zesentwintig' and RANG['en'][12] == 'twelfth'
+    # Elly 12: een Maan op 0° van een teken komt in de geboortetijdnoot
+    tn = dict(zekerheid='exact', marge_asc_min=15, wissels=[dict(wat='Maan', soort='teken', van='Schorpioen', naar='Weegschaal', minuten=2, richting='eerder')])
+    noot = tijdnoot_v7(dict(tijdnoot=tn, tijdnoot_nodig=True, geboortetijd='08:00', ut_tijd='07:00', asc=dict(teken='Leeuw')), {})
+    assert 'Twee minuten eerder staat je Maan in Weegschaal in plaats van Schorpioen.' in noot or LANG == 'en', noot
     print('datalaag ok')

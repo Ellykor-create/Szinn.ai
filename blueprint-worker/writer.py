@@ -171,8 +171,8 @@ OPDRACHT = {
 'B': """GROEP B · Deel II: 03 Astrologie, 04 Noord- & Zuidknoop, 06 Kabbalah & Tikkun, 08 Overzicht
 - deel2_quote: één zin van 10 tot 15 woorden voor de opener van Deel II, begint met "{R}, je groeirichting ligt in [teken van de Noordknoop]: ".
 - planeten: per planeet de kolom "Kwaliteit" van de planeetentabel: één of twee hele zinnen, 12 tot 25 woorden, met herkenbare karaktertrekken. Uranus, Neptunus en Pluto beginnen met "{generatie}"; Noordknoop begint met "{groeirichting}"; Chiron met "{gevoelig}". Ascendant: één zin van 5 tot 12 woorden over hoe {R} overkomt; Midhemel begint met "{mc}". Bij geboortetijd onbekend zijn Ascendant en Midhemel een lege string "". Ook hier geen graden, huisnummers of aspectnamen.
-- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten.
-- patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to ").
+- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen checken en benoemen): staat er in VERDIEPING een yod, dan noemt één alinea hem bij naam ("Je kaart heeft een yod."), legt in de zin erna in gewone woorden uit wat dat is (twee planeten steunen elkaar en wijzen samen, vanuit een hoek die niet vanzelf loopt, naar één derde punt), noemt de drie planeten met hun teken en zegt waar de vinger naar wijst. Staat er geen yod in VERDIEPING, zeg dan in één zin dat je kaart geen yod heeft. Elders in het boek mag "je yod" terugkomen.
+- patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to "). Heeft de kaart een yod, dan gaat de eerste kaart erover, met label "Een yod naar [planeet] in [teken]" (EN "A yod to [planet] in [sign]").
 - knopen: PRECIES 2 alinea's. De eerste (40 tot 60 woorden) begint met "{R}, vertrouwd voor jou is " (EN "{R}, what feels familiar to you is "): het patroon van de Zuidknoop in teken en levensgebied, wat het kost, eindigt met "Herken je dat?". De tweede (35 tot 55 woorden) begint met "De groeirichting ligt in " (EN "Your direction of growth lies in "): de Noordknoop in teken en levensgebied, en wat de as steunt of laat schuren.
 - zuidknoop_label / noordknoop_label: "[teken] · [levensgebied in 2 tot 4 woorden]" ("Schorpioen · relaties").
 - zuidknoop_kaart: 2 zinnen, 12 tot 20 woorden: drie kernwoorden, dan "Uit balans ...". noordknoop_kaart: 2 zinnen, 20 tot 28 woorden: drie kernwoorden, dan "{concrete_stap}" met één kleine stap voor deze week.
@@ -402,7 +402,7 @@ Werkregels voor deze pipeline (aanvullend op sectie 17):
 2. De schrijflaag berekent niets. Gebruik uitsluitend de tekens, elementen, levensgebieden, aspecten, getallen, datums en tellingen uit de FEITEN. De graden en huisnummers in de FEITEN zijn alleen voor jou: ze komen nooit in de tekst. Een huis schrijf je als het levensgebied dat in de FEITEN achter de plaatsing staat; een aspect met de vaste woorden uit sectie 17 regel 2.
 3. Herkenning eerst, plaatsing als label: begin bij gedrag en gevoel; de plaatsing staat in het label of in het veld bron. Geen bronvermelding tussen haakjes in lopende tekst. Zinnen in de duiding beginnen niet met een planeetnaam als dat de herkenning naar achteren duwt.
 4. Er is geen intake. Gebruik geen aanhalingstekens (" of “ ”): het bouwscript zet ze zelf waar ze horen.
-5. Verboden in alle persoonlijke tekst: em-dashes (—), de woorden zeldzaam/zeldzame/uniek, causaliteit (verklaart, bewijst, daarom, zorgt ervoor dat, is de reden dat), medische woorden (diagnose, ziekte, stoornis), percentages, u/uw, Hz, "permission slips", "Je was nooit verloren", "110 Life & Business Awareness", andere bedrijfsnamen, een prijs. In lopende tekst ook niet: graden, boogminuten, "huis" met een nummer, conjunctie, sextiel, vierkant, driehoek, oppositie, orb, retrograde, Rx, Placidus, cusp, stellium, modaliteit, hoofdteken, vast teken, veranderlijk teken, yod, T-kruis, groot kruis, grote driehoek, mystieke rechthoek, AC of MC zonder het woord voluit. Schrijf SZINN in kapitalen.
+5. Verboden in alle persoonlijke tekst: em-dashes (—), de woorden zeldzaam/zeldzame/uniek, causaliteit (verklaart, bewijst, daarom, zorgt ervoor dat, is de reden dat), medische woorden (diagnose, ziekte, stoornis), percentages, u/uw, Hz, "permission slips", "Je was nooit verloren", "110 Life & Business Awareness", andere bedrijfsnamen, een prijs. In lopende tekst ook niet: graden, boogminuten, "huis" met een nummer, conjunctie, sextiel, vierkant, driehoek, oppositie, orb, retrograde, Rx, Placidus, cusp, stellium, modaliteit, hoofdteken, vast teken, veranderlijk teken, T-kruis, groot kruis, grote driehoek, mystieke rechthoek, AC of MC zonder het woord voluit. Schrijf SZINN in kapitalen.
 6. Voorzichtige woorden zijn: misschien, kan, mogelijk, vaak, waarschijnlijk. Hooguit één per alinea (een kaart, label of maandkaart telt als één alinea). Uitgezonderd: "{herken_slot}", de vorm van Tot slot, het veld kracht van de schaduwkaarten en de alinea "Welk patroon herken jij?".
 7. Niets overnemen: schrijf elke zin nieuw voor deze ene mens. Gebruik geen voorbeeldzinnen uit deze opdracht of uit sectie 17 letterlijk.
 8. Geen namen van andere mensen. Geen andere geboortedata dan die van de klant. In de kalender staat de transitdatum zonder jaartal; eerdere of latere momenten van een reeks met jaartal als dat een ander jaar is.
@@ -561,13 +561,16 @@ def reeks_tekst(r):
 
 def _wissel_zin(w):
     """Eén berekende wissel (datalaag.geboortetijdnoot) als letterlijke zin; in het Engels de namen via nm()."""
+    teken = w['soort'] == 'teken' and w['wat'] != 'Ascendant'   # Elly 12: Maan of Midhemel op een tekengrens
     if LANG == 'en':
         z = f"Born {w['minuten']} minutes {'earlier' if w['richting'] == 'eerder' else 'later'}: "
         z += (f"{nm(w['wat'])} in house {w['naar']} instead of house {w['van']}." if w['soort'] == 'huis' else
+              f"{nm(w['wat'])} in {nm(w['naar'])} instead of {nm(w['van'])}." if teken else
               f"Ascendant in {nm(w['naar'])} instead of {nm(w['van'])}, chart ruler {nm(w['chartheerser_naar'])} instead of {nm(w['chartheerser_van'])}.")
         return z
     z = f"Ben je {w['minuten']} minuten {w['richting']} geboren, dan "
     return z + (f"staat {w['wat']} in huis {w['naar']} in plaats van huis {w['van']}." if w['soort'] == 'huis' else
+                f"staat {w['wat']} in {w['naar']} in plaats van {w['van']}." if teken else
                 f"is je Ascendant {w['naar']} in plaats van {w['van']}, en je chartheerser {w['chartheerser_naar']} in plaats van {w['chartheerser_van']}.")
 
 
@@ -586,7 +589,7 @@ def _heerser_wankel(f):
     """(van, naar) als de chartheerser binnen de marge wisselt en de geboortetijd ongeveer is (v4.9 D3), anders None."""
     tn = f['tijdnoot']
     for w in tn['wissels']:
-        if tn['zekerheid'] == 'ongeveer' and w['soort'] == 'teken' and w['chartheerser_van'] != w['chartheerser_naar']:
+        if tn['zekerheid'] == 'ongeveer' and w['soort'] == 'teken' and w.get('chartheerser_van') != w.get('chartheerser_naar'):
             return w['chartheerser_van'], w['chartheerser_naar']
 
 
@@ -702,7 +705,7 @@ def _rx(woorden):
 if LANG == 'en':
     VAKTAAL = re.compile(r'\b(manifestation\w*|polarit\w*|archetyp\w*|transformative\w*|resonat\w*|integrat(e|es|ed|ing)|paradigm\w*|essence|catalyst\w*)\b', re.I)
     TECHNIEK = re.compile(r"\d+\s?°|\d+'|\bhouse \d|\bRx\b|\bretrograde\b|\bconjunct(ion)?s?\b|\bsextiles?\b|\btrines?\b|\boppositions?\b|\borbs?\b|"
-                          r"\bPlacidus\b|\bcusps?\b|\bstellium\b|\bmodalit\w+|\b(cardinal|fixed|mutable) signs?\b|\byod\b|\bT-square\b|\bgrand (cross|trine)\b|"
+                          r"\bPlacidus\b|\bcusps?\b|\bstellium\b|\bmodalit\w+|\b(cardinal|fixed|mutable) signs?\b|\bT-square\b|\bgrand (cross|trine)\b|"
                           r"\bmystic rectangle\b|\b(AC|MC)\b(?! ?\))")
     VOORZICHTIG = _rx(['maybe', 'perhaps', 'may', 'might', 'can', 'often'])
     CLAIM = _rx(['rare', 'unique', 'explains?', 'proves?', 'therefore', 'ensures that', 'is the reason that', 'diagnosis', 'disease', 'disorder', 'illness', r'\d+(?= ?%)', 'Hz'])
@@ -712,7 +715,7 @@ else:
     VAKTAAL = re.compile(r'\b(manifestatie\w*|polariteit\w*|archetypisch\w*|transformatie[fv]\w*|resoner\w*|integreer\w*|integreren|paradigma\w*|essentie|katalysator\w*)\b', re.I)
     TECHNIEK = re.compile(r"\d+\s?°|\d+'|\bhuis \d|\bRx\b|\bretrograde?\b|\bconjun(ct|ctie)s?\b|\bsextiel(en)?\b|\bvierkant(en)?\b|\bdriehoek(en)?\b|"
                           r"\boppositie(s)?\b|\borbs?\b|\bPlacidus\b|\bcusps?\b|\bstellium\b|\bmodaliteit\w*|\bhoofdteken\w*|\b(vaste|veranderlijke) tekens?\b|"
-                          r"\byod\b|\bT-kruis\b|\bgroot kruis\b|\bgrote driehoek\b|\bmystieke rechthoek\b|\b(AC|MC)\b(?! ?\))")
+                          r"\bT-kruis\b|\bgroot kruis\b|\bgrote driehoek\b|\bmystieke rechthoek\b|\b(AC|MC)\b(?! ?\))")
     VOORZICHTIG = _rx(['misschien', 'kan', 'mogelijk', 'vaak', 'waarschijnlijk'])
     CLAIM = _rx(['zeldzaam', 'zeldzame', 'uniek', 'unieke', 'verklaart', 'bewijst', 'daarom', 'zorgt ervoor dat', 'is de reden dat', 'diagnose', 'ziekte',
                  'stoornis', r'\d+(?= ?%)', 'Hz'])
@@ -778,6 +781,14 @@ def _begint(p, pad, tekst, met):
         p.append(f'{pad} moet beginnen met "{met}"')
 
 
+def _yod_fout(opvalt, verdieping):
+    """Elly 12 (v7.1, dec): de yod wordt bij iedereen benoemd in "Wat opvalt", of juist dat er geen is."""
+    if re.search(r'\byod\b', ' '.join(opvalt), re.I):
+        return []
+    yod = any(str(v).startswith('yod') for v in verdieping or [])
+    return ['opvalt: ' + ('noem de yod uit VERDIEPING bij naam en leg hem uit in gewone woorden' if yod else 'zeg in één zin dat je kaart geen yod heeft')]
+
+
 def vormcontrole(groepen, f, leesbaar=True):
     """Geeft {groep: [problemen]} terug; leeg = in orde. leesbaar=False slaat de B1-controle, twee voorzichtige woorden per
     alinea en de roepnaamtelling over (die mogen de oplevering niet blokkeren)."""
@@ -824,6 +835,7 @@ def vormcontrole(groepen, f, leesbaar=True):
             for pad, t in (('opvalt[0]', (c['opvalt'] or [''])[0]), ('knopen[0]', (c['knopen'] or [''])[0]),
                            ('tikkun[0].tekst', (c['tikkun'] or [{'tekst': ''}])[0]['tekst']), ('deel2_quote', c['deel2_quote'])):
                 _begint(p, pad, t, f'{R}, ')
+            p += _yod_fout(c['opvalt'], f.get('verdieping'))
             for n, pre in (('Uranus', FR['generatie']), ('Neptunus', FR['generatie']), ('Pluto', FR['generatie']), ('Noordknoop', FR['groeirichting']),
                            ('Chiron', FR['gevoelig'])) + ((('Midhemel', FR['mc']),) if not f.get('tijd_onbekend') else ()):
                 _begint(p, f'planeten.{n}', c['planeten'][n], pre)
@@ -1007,8 +1019,9 @@ if __name__ == '__main__':
                 d = d['properties'][k]
             assert d['type'] == 'array', pad
     f = dict(roepnaam='Sanne', geboortedatum='14 maart 1985', geboortetijd='07:42', geboorteplaats='Haarlem', tijdnoot={'zekerheid': 'exact', 'wissels': []},
+             planeten={'Zon': {'teken': 'Vissen'}}, asc={'teken': 'Leeuw'}, mc={'teken': 'Ram'}, zuidknoop={'teken': 'Maagd'},
              tijdnoot_nodig=True, el_kaarten=[dict(element='vuur', aantal=4), dict(element='water', aantal=3), dict(element='aarde', aantal=2), dict(element='lucht', aantal=1)],
-             maanden=[dict(transits=['21 november · Uranus conjunct natale Chiron · exact · transit', '11 december · x · bijna exact, komt tot op 14\''])] * 6)
+             maanden=[dict(transits=['21 november · Uranus conjunct natale Chiron · exact · transit', '11 december · x · bijna exact, komt tot op 14\''], maanfasen=[])] * 6)
     for g in GROEPEN:
         assert '{' not in opdracht(g, f).replace('{R}', ''), g
     if LANG == 'en':
@@ -1031,4 +1044,8 @@ if __name__ == '__main__':
                              + [dict(onderwerp='o', tekst='Ik ben Sanne. Het reactiepatroon uit de dramadriehoek: naar Maker, Uitdager of Coach.')],
                              maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Op 11 december komt Saturnus heel dicht bij je Jupiter.')] * 6))
     assert not vormcontrole({'D': D}, f, leesbaar=False), vormcontrole({'D': D}, f, leesbaar=False)
+    assert 'yod' not in str(vormcontrole({'A': dict(A, introductie=['Sanne, je kaart heeft een yod: twee planeten wijzen samen naar een derde.', 'b'])}, f, leesbaar=False))
+    yv = ['yod: Zon en Jupiter wijzen samen naar Mars (het gevoel van een eigen opdracht, via Mars)']
+    assert 'noem de yod' in _yod_fout(['Sanne, x.'], yv)[0] and 'geen yod' in _yod_fout(['x'], [])[0]
+    assert not _yod_fout(['x', 'Je kaart heeft een yod.'], yv) and not _yod_fout(['In je kaart staat geen yod.'], [])
     print('writer ok')
