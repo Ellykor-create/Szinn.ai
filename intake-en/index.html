@@ -391,7 +391,9 @@
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   #field-geboortedatum { grid-column: 1 / -1; }
   .datum-delen { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 10px; }
-  .field .datum-delen select { padding-left: 12px; padding-right: 30px; background-position: right 10px center; }
+  .tijd-delen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .tijd-delen[hidden] { display: none; }
+  .field .datum-delen select, .field .tijd-delen select { padding-left: 12px; padding-right: 30px; background-position: right 10px center; }
 
   @media (max-width: 540px) {
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -768,7 +770,12 @@
           <option value="benadering" data-nl="Ik weet het ongeveer" data-en="I know it approximately">I know it approximately</option>
           <option value="onbekend" data-nl="Ik weet mijn geboortetijd niet" data-en="I don&#39;t know my time of birth">I don&#39;t know my time of birth</option>
         </select>
-        <input type="time" id="geboortetijd" style="margin-top:10px">
+        <!-- 24 uur, uur en minuut los: geen AM/PM van het systeem. -->
+        <div class="tijd-delen" id="gt-delen">
+          <select id="gt-uur"><option value="" data-nl="Uur" data-en="Hour">Hour</option></select>
+          <select id="gt-min"><option value="" data-nl="Min." data-en="Min.">Min.</option></select>
+        </div>
+        <input type="hidden" id="geboortetijd">
         <span class="err-msg" data-nl="Vul je geboortetijd in" data-en="Please enter your time of birth">Please enter your time of birth</span>
       </div>
       <div class="field" id="field-geboorteland">
@@ -1541,6 +1548,22 @@ function zetDatum(v) {
   syncDatum();
 }
 
+// ── GEBOORTETIJD (exact): uur 00–23 en minuut 00–59; het verborgen #geboortetijd houdt UU:MM ──
+const GT = ['gt-uur', 'gt-min'].map(id => document.getElementById(id));
+const tw = n => String(n).padStart(2, '0');
+for (let u = 0; u < 24; u++) GT[0].add(new Option(tw(u), tw(u)));
+for (let m = 0; m < 60; m++) GT[1].add(new Option(tw(m), tw(m)));
+function syncTijd() {
+  document.getElementById('geboortetijd').value = GT[0].value && GT[1].value ? GT[0].value + ':' + GT[1].value : '';
+}
+GT.forEach(el => el.addEventListener('change', syncTijd));
+function zetTijd(v) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(v || '');
+  if (!m || +m[1] > 23 || +m[2] > 59) return;
+  GT[0].value = tw(+m[1]); GT[1].value = m[2];
+  syncTijd();
+}
+
 function tijdWindow() {
   const status = document.getElementById('geboortetijd-status').value;
   if (status !== 'benadering') return '';
@@ -1565,14 +1588,14 @@ function updateTijdUI() {
   const verfijning = document.getElementById('field-tijd-verfijning');
   const hint = document.getElementById('tijd-window-hint');
 
-  tijdInput.hidden = status !== 'exact';
+  document.getElementById('gt-delen').hidden = status !== 'exact';
   benadering.hidden = status !== 'benadering';
   onbekend.hidden = status !== 'onbekend';
   help.hidden = status === 'exact';
   uitleg.hidden = status === 'exact';
   document.getElementById('tijd-disclaimer').hidden = status === 'exact';
 
-  if (status !== 'exact') tijdInput.value = '';
+  if (status !== 'exact') { tijdInput.value = ''; GT[0].value = ''; GT[1].value = ''; }
   if (status !== 'benadering') {
     document.getElementById('tijd-dagdeel').value = '';
     document.getElementById('tijd-verfijning').value = '';
@@ -1946,6 +1969,7 @@ function fillForm(d) {
     if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
   });
   zetDatum(d.geboortedatum);
+  zetTijd(d.geboortetijd);
   // Oude concepten bewaren de landnaam (NL of EN) i.p.v. de code.
   const land = document.getElementById('geboorteland');
   const oud = Array.prototype.find.call(land.options, function (o) { return o.value && (o.dataset.nl === d.geboorteland || o.dataset.en === d.geboorteland); });
