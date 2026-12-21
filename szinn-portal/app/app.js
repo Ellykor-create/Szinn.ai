@@ -364,6 +364,7 @@ const TX={
  "c_err":["Please check all boxes above to continue.","Vink alle bovenstaande vakjes aan om verder te gaan."],
  "snd_on":["Sound on","Geluid aan"],
  "skip_vid":["Skip the video","Video overslaan"],
+ "show_vid":["Watch the video","Video bekijken"],
  "voucher_t":["The SZINN gift voucher","De SZINN Cadeaubon"],
  "voucher_tx":["You receive the voucher as a gift, from a shop such as Primera or online. On it, or in the letter with your book, you find your unique code and a QR code. Together they open your own SZINN space.","Je krijgt de cadeaubon cadeau, via een winkel zoals Primera of online. Erop, of in de brief bij je boek, staan je unieke code en een QR-code. Samen openen ze jouw eigen SZINN-omgeving."],
  "give_btn":["Give one yourself","Geef er zelf een cadeau"],
@@ -759,7 +760,9 @@ S.making = {
     } else if (o.status === 'failed') {
       body = head(t('making_t'), `<div class="vid still" style="background-image:url(${SZ.img('welcome')})"></div><p class="lead c" style="margin-top:14px">${t('mk_fail')}</p>`);
     } else {
-      body = head(t('making_t'), `<div class="vid" id="vidbox">${SZ.vidTag('blueprint', 'id="bpv" autoplay muted')}<button class="snd" id="snd" data-act="sound">[[sound]] ${t('snd_on')}</button></div><div class="c"><button class="link" data-act="skipvid" style="color:#EBD9AE">${t('skip_vid')}</button></div>
+      // Overgeslagen blijft overgeslagen, ook als het scherm opnieuw tekent (bv. taalwissel).
+      const sk = SZ._vidSkip;
+      body = head(t('making_t'), `<div class="vid${sk ? ' gone' : ''}" id="vidbox"${sk ? ' inert' : ''}>${SZ.vidTag('blueprint', 'id="bpv" muted' + (sk ? '' : ' autoplay'))}<button class="snd" id="snd" data-act="sound">[[sound]] ${t('snd_on')}</button></div><div class="c"><button class="link" id="vidtg" data-act="skipvid" style="color:#EBD9AE">${t(sk ? 'show_vid' : 'skip_vid')}</button></div>
        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pgw"><i id="pg"></i></div><div id="mk" class="note" style="color:#EBD9AE;text-align:center;min-height:22px" aria-live="polite"></div>
        <p class="note c" style="color:#CDBB98;margin:6px 0 0">${t('making_tx')}</p>`);
     }
@@ -988,7 +991,13 @@ Object.assign(SZ.actions, {
     const v = $('vsv'); if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
   },
   sound(el) { const v = $('bpv'); if (v) { v.muted = false; v.play().catch(() => {}); el.style.display = 'none'; } },
-  skipvid() { const v = $('bpv'); if (v) v.pause(); const b = $('vidbox'); if (b) b.classList.add('gone'); },
+  // Overslaan en terughalen wisselen elkaar af; de knop eronder wisselt mee.
+  skipvid() {
+    const sk = SZ._vidSkip = !SZ._vidSkip, v = $('bpv'), b = $('vidbox'), l = $('vidtg');
+    if (v) { if (sk) v.pause(); else { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+    if (b) { b.classList.toggle('gone', sk); b.inert = sk; }
+    if (l) l.textContent = t(sk ? 'show_vid' : 'skip_vid');
+  },
   voucher: () => sheet(`<div class="hero" style="height:180px;border-radius:16px;background-image:url(${SZ.img('gift')})"></div><h2 class="t">${t('voucher_t')}</h2><p>${t('voucher_tx')}</p><button class="btn" style="margin-bottom:10px" data-act="tocode">${t('to_code')} →</button><button class="btn dk" data-act="closesheet">${t('close')}</button>`),
   tocode: () => { closeSheet(); SZ.go('code'); },
   async logout() {
