@@ -635,8 +635,8 @@
 @media (max-width:480px){.lang-switch{top:7px;right:10px;}.lang-btn{padding:9px 14px;}}
 </style>
 <div class="lang-switch" role="group" aria-label="Language / Taal">
-  <button type="button" id="btn-nl" class="lang-btn active" onclick="setLang('nl')">NL</button>
-  <button type="button" id="btn-en" class="lang-btn" onclick="setLang('en')">EN</button>
+  <button type="button" id="btn-nl" class="lang-btn active" onclick="kiesTaal('nl')">NL</button>
+  <button type="button" id="btn-en" class="lang-btn" onclick="kiesTaal('en')">EN</button>
 </div>
 
 <!-- HEADER -->
@@ -1418,6 +1418,12 @@ function setLang(l) {
   updateProgress(current);
 }
 
+// Taalknop: wisselen op deze pagina en de keuze onthouden (zelfde sleutel als /activeer/ en de contentpagina's).
+function kiesTaal(l) {
+  setLang(l);
+  try { localStorage.setItem('szinn_lang', l); } catch (e) {}
+}
+
 function updateProgress(i) {
   const steps = document.querySelectorAll('.progress-step');
   steps.forEach((s, idx) => {
@@ -1852,21 +1858,25 @@ function setupDraft() {
   });
 }
 
+// Vult het formulier met opgeslagen antwoorden (concept, of meegenomen bij de taalwissel).
+function fillForm(d) {
+  Object.keys(FIELD_KEYS).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
+  });
+  if (typeof updateTijdUI === 'function') updateTijdUI();
+  if (d.geboorte_lat && d.geboorte_lng && window._setCoords) {
+    window._setCoords(parseFloat(d.geboorte_lat), parseFloat(d.geboorte_lng),
+      d.geboorte_tz || '', d.geboorteplaats_volledig || '');
+  }
+}
+
 function restoreDraft() {
   fetch('/api/intake/draft', { credentials: 'same-origin' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (!j.exists || !j.data) return;
-      const d = j.data;
-      Object.keys(FIELD_KEYS).forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
-      });
-      if (typeof updateTijdUI === 'function') updateTijdUI();
-      if (d.geboorte_lat && d.geboorte_lng && window._setCoords) {
-        window._setCoords(parseFloat(d.geboorte_lat), parseFloat(d.geboorte_lng),
-          d.geboorte_tz || '', d.geboorteplaats_volledig || '');
-      }
+      fillForm(j.data);
       draftToast(lang === 'en'
         ? 'Your saved answers have been loaded — continue where you left off.'
         : 'Je opgeslagen antwoorden zijn ingeladen — ga verder waar je gebleven was.');
@@ -2133,12 +2143,18 @@ function initI18n() {
   });
 }
 
-// Init — taal automatisch NL
+// Init — taal uit szinn_lang (gezet door /activeer/, de contentpagina's en de taalknop), anders NL
 document.addEventListener('DOMContentLoaded', function() {
   initI18n();
-  setLang('nl');
+  var opgeslagen = null; try { opgeslagen = localStorage.getItem('szinn_lang'); } catch (e) {}
+  setLang(opgeslagen === 'en' ? 'en' : 'nl');
   setupBirthplace();
   setupDraft();
+  // Taalwissel vanaf /intake-en: de ingevulde velden komen mee.
+  try {
+    var mee = sessionStorage.getItem('szinn_intake_handoff');
+    if (mee) { sessionStorage.removeItem('szinn_intake_handoff'); fillForm(JSON.parse(mee)); }
+  } catch (e) {}
   // Cadeau (koper vult stap 1 in voor de ontvanger): alleen stap 1 tonen.
   (window.SZINN_ACCESS || Promise.resolve(null)).then(function (j) { if (j && j.gift) enterGiftMode(j.gift); else if (j && j.book) enterBookMode(); else oneStep(); });
   // restoreDraft() bewust uitgeschakeld: het formulier opent altijd volledig leeg

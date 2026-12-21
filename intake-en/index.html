@@ -604,7 +604,7 @@
   .header-hero{min-height:320px;}
   .header h1{font-size:clamp(28px,8vw,42px);}
   .main{padding:48px 16px 80px;}
-  .progress-wrap{padding:16px;}
+  .progress-wrap{padding:16px 124px 16px 16px;} /* room for the fixed language toggle top right */
   .btn{padding:12px 20px;font-size:10px;}
   .btn-submit{padding:14px 24px;}
   .section-title{font-size:clamp(24px,7vw,36px);}
@@ -624,6 +624,17 @@
 </head>
 <body>
 
+<!-- LANGUAGE TOGGLE -->
+<style>
+.lang-switch{position:fixed;top:14px;right:14px;z-index:1000;display:flex;gap:2px;background:rgba(20,16,10,0.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(201,169,110,0.4);border-radius:999px;padding:3px;}
+.lang-btn{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:0.08em;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:#E8DDCB;cursor:pointer;transition:all .2s;}
+.lang-btn.active{background:#C9A96E;color:#1a140c;font-weight:600;}
+@media (max-width:480px){.lang-switch{top:7px;right:10px;}.lang-btn{padding:9px 14px;}}
+</style>
+<div class="lang-switch" role="group" aria-label="Language / Taal">
+  <button type="button" id="btn-nl" class="lang-btn" onclick="naarNl()">NL</button>
+  <button type="button" id="btn-en" class="lang-btn active" onclick="setLang('en')">EN</button>
+</div>
 
 <!-- HEADER -->
 <header class="header">
@@ -1427,6 +1438,16 @@ function setLang(l) {
   updateProgress(current);
 }
 
+// NL is a separate page (/intake): remember the choice, take the query (?code=, ?session_id=)
+// and everything filled in along; /intake picks the fields up from sessionStorage.
+function naarNl() {
+  try {
+    localStorage.setItem('szinn_lang', 'nl');
+    sessionStorage.setItem('szinn_intake_handoff', JSON.stringify(collect()));
+  } catch (e) {}
+  location.href = '/intake' + location.search;
+}
+
 function updateProgress(i) {
   const steps = document.querySelectorAll('.progress-step');
   steps.forEach((s, idx) => {
@@ -1861,21 +1882,25 @@ function setupDraft() {
   });
 }
 
+// Vult het formulier met opgeslagen antwoorden (concept, of meegenomen bij de taalwissel).
+function fillForm(d) {
+  Object.keys(FIELD_KEYS).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
+  });
+  if (typeof updateTijdUI === 'function') updateTijdUI();
+  if (d.geboorte_lat && d.geboorte_lng && window._setCoords) {
+    window._setCoords(parseFloat(d.geboorte_lat), parseFloat(d.geboorte_lng),
+      d.geboorte_tz || '', d.geboorteplaats_volledig || '');
+  }
+}
+
 function restoreDraft() {
   fetch('/api/intake/draft', { credentials: 'same-origin' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (!j.exists || !j.data) return;
-      const d = j.data;
-      Object.keys(FIELD_KEYS).forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
-      });
-      if (typeof updateTijdUI === 'function') updateTijdUI();
-      if (d.geboorte_lat && d.geboorte_lng && window._setCoords) {
-        window._setCoords(parseFloat(d.geboorte_lat), parseFloat(d.geboorte_lng),
-          d.geboorte_tz || '', d.geboorteplaats_volledig || '');
-      }
+      fillForm(j.data);
       draftToast(lang === 'en'
         ? 'Your saved answers have been loaded — continue where you left off.'
         : 'Je opgeslagen antwoorden zijn ingeladen — ga verder waar je gebleven was.');
