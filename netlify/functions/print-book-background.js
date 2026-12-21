@@ -49,7 +49,9 @@ exports.handler = async (event) => {
       // keuze, dan bestelt Elly de hele order met de hand (admin-alert). Automatiseren zodra
       // Print&Bind hardcover via de API aanbiedt.
       // Opslag 'a5-hard:2' (oude orders: 'a5-hard', aantal 1).
-      const books = parseBooks(book?.books) || [];
+      // Ontbrekende keuze (oude orders) → [] en het standaardboek; onleesbare keuze → fout + admin-alert.
+      const books = parseBooks(book?.books);
+      if (!books) throw new Error(`onleesbare boekkeuze: ${JSON.stringify(book?.books)}`);
       const fileOf = b => kitFiles.includes(b.slice(0, 2) + 'boek') ? SITE() + signedFileUrl(orderId, b.slice(0, 2) + 'boek', 3600) : null;
       if (books.some(b => b.book.endsWith('-hard') || !fileOf(b.book))) {
         const a = book.address || {};

@@ -540,6 +540,7 @@ function bookCheckoutPlan(db, userId, body) {
   if (!books) return { error: `Ongeldige boekkeuze (A5/A4, softcover/hardcover, aantal 1 t/m ${BOOK_MAX_QTY}).` };
   if (self && !books.length) return { error: 'Kies minstens één boek.' };
   if (!self && (books.length > 1 || books[0]?.qty > 1)) return { error: 'Bij een cadeau hoort één boek.' };
+  if (!self && books.some(b => !b.book.endsWith('-soft'))) return { error: 'Een cadeau is altijd een softcover.' };
   const own = self && ownsBlueprint(db, userId);
   const priceCents = self ? books.reduce((t, b) => t + bookPrice(b.book, own) * b.qty, 0)
     : !book ? GIFT_PRICE_CENTS : books.length ? bookPrice(books[0].book, false) : GIFT_BOOK_PRICE_CENTS;
@@ -627,8 +628,10 @@ function addBookPrint(db, userId, s) {
   const address = sd?.address ? giftShippingToBookAddress({ name: sd.name || null, ...sd.address }) : null;
   if (!address) return { error: 'Het bezorgadres is niet bruikbaar.', alert: true };
   db.usedCheckoutSessions.push(s.id);
-  // Eigen Print&Bind-referentie per drukopdracht (orderId is daar het eerste boek).
-  const print = { id: `${order.id}-B${prints.length + 1}`, session: s.id, address, books: bookKeys(books), pages: order.book?.pages || null, status: 'waiting', created_at: new Date().toISOString() };
+  // Eigen Print&Bind-referentie per drukopdracht (orderId is daar het eerste boek), afgeleid van
+  // de Stripe-sessie: een herhaalde bevestiging op een verouderde db geeft dezelfde referentie
+  // (Print&Bind weigert de dubbele), twee betalingen nooit dezelfde (ook niet na een verloren update).
+  const print = { id: `${order.id}-B${s.id.slice(-8)}`, session: s.id, address, books: bookKeys(books), pages: order.book?.pages || null, status: 'waiting', created_at: new Date().toISOString() };
   prints.push(print);
   return { order: { ...order }, user: { ...user }, print };
 }
@@ -2545,24 +2548,30 @@ if (require.main === module) {
     // Cadeau: A5 € 44,90, A4 € 49,90, digitaal € 29,90; nooit de lage prijs, hooguit één boek.
     const gift = body => bookCheckoutPlan(db, 1, body);
     assert.strictEqual(gift({ route: 3, books: 'a4-soft' }).priceCents, 4990);
-    assert.strictEqual(gift({ route: 3, books: 'a5-hard' }).priceCents, 4490);
+    assert.strictEqual(gift({ route: 3, books: 'a5-soft' }).priceCents, 4490);
+    assert.ok(gift({ route: 3, books: 'a4-hard' }).error && gift({ route: 3, books: 'a5-hard' }).error, 'cadeau: alleen softcover');
     assert.strictEqual(gift({ route: 2, books: 'a4-soft' }).priceCents, GIFT_PRICE_CENTS, 'digitaal: boekkeuze telt niet');
     assert.strictEqual(gift({ route: 3 }).priceCents, GIFT_BOOK_PRICE_CENTS, 'oude cadeaupagina zonder keuze');
     assert.strictEqual(gift({ route: 3, books: 'a4-soft', own: true }).own, false);
     assert.ok(gift({ route: 3, books: 'a4-soft:2' }).error && gift({ route: 3, books: 'a4-soft,a5-soft' }).error, 'cadeau: één boek');
     // Na betaling: drukopdracht op de bestaande Blueprint, geen intake; eenmalig per sessie.
-    const ses = (extra) => ({ id: 'cs_t1', status: 'complete', payment_status: 'paid', client_reference_id: '1', metadata: { own: '1', books: 'a4-soft:2,a5-hard:1' },
+    const ses = (extra) => ({ id: 'cs_test_aaaa0001', status: 'complete', payment_status: 'paid', client_reference_id: '1', metadata: { own: '1', books: 'a4-soft:2,a5-hard:1' },
       shipping_details: { name: 'Test Persoon', address: { line1: 'Teststraat 12a', line2: '', postal_code: '1234 AB', city: 'Teststad', country: 'NL' } }, ...extra });
     assert.ok(addBookPrint(db, 2, ses()).error, 'andere gebruiker');
     assert.ok(addBookPrint(db, 1, ses({ payment_status: 'unpaid' })).error, 'niet betaald');
     assert.ok(addBookPrint(db, 1, ses({ metadata: { books: 'a4-soft' } })).error, 'geen eigen-boeksessie');
     assert.ok(addBookPrint(db, 1, ses({ shipping_details: null })).alert, 'adres ontbreekt: admin-alert');
     const made = addBookPrint(db, 1, ses());
-    assert.deepStrictEqual([made.print.id, made.print.books, made.print.pages, made.print.address.number, made.print.address.number_ext], ['ORD-T-1-B1', ['a4-soft:2', 'a5-hard:1'], 300, '12a', null]);
-    assert.deepStrictEqual(db.usedCheckoutSessions, ['cs_t1']);
+    assert.deepStrictEqual([made.print.id, made.print.books, made.print.pages, made.print.address.number, made.print.address.number_ext], ['ORD-T-1-Baaaa0001', ['a4-soft:2', 'a5-hard:1'], 300, '12a', null]);
+    assert.deepStrictEqual(db.usedCheckoutSessions, ['cs_test_aaaa0001']);
     assert.strictEqual(addBookPrint(db, 1, ses()).again, true, 'herladen: zelfde drukopdracht, niet opnieuw');
     assert.strictEqual(db.orders[0].book_prints.length, 1);
-    assert.strictEqual(addBookPrint(db, 1, ses({ id: 'cs_t2' })).print.id, 'ORD-T-1-B2', 'tweede bestelling: eigen referentie');
+    // Herhaalde bevestiging op een verouderde db (zonder de eerste drukopdracht): zelfde referentie.
+    const stale = { users: db.users, orders: [{ ...db.orders[0], book_prints: [] }] };
+    assert.strictEqual(addBookPrint(stale, 1, ses()).print.id, made.print.id, 'verouderde db: zelfde Print&Bind-referentie');
+    // Tweede betaling krijgt een eigen referentie, ook als de eerste drukopdracht verloren ging.
+    assert.strictEqual(addBookPrint(stale, 1, ses({ id: 'cs_test_bbbb0002' })).print.id, 'ORD-T-1-Bbbbb0002', 'tweede bestelling: eigen referentie');
+    assert.strictEqual(addBookPrint(db, 1, ses({ id: 'cs_test_bbbb0002' })).print.id, 'ORD-T-1-Bbbbb0002');
     console.log('api book self-check ok');
   }
 
