@@ -40,7 +40,9 @@ class Tegenhouden(Exception):
 LANDCODE = {'Nederland': 'NL', 'Netherlands': 'NL', 'België': 'BE', 'Belgium': 'BE', 'Duitsland': 'DE', 'Germany': 'DE',
             'Frankrijk': 'FR', 'France': 'FR', 'Verenigd Koninkrijk': 'GB', 'United Kingdom': 'GB', 'Spanje': 'ES', 'Spain': 'ES',
             'Italië': 'IT', 'Italy': 'IT', 'Zwitserland': 'CH', 'Switzerland': 'CH', 'Oostenrijk': 'AT', 'Austria': 'AT',
-            'Verenigde Staten': 'US', 'Canada': 'CA', 'Australië': 'AU', 'Zuid-Afrika': 'ZA'}
+            'Verenigde Staten': 'US', 'United States': 'US', 'Canada': 'CA', 'Australië': 'AU', 'Australia': 'AU',
+            'Zuid-Afrika': 'ZA', 'South Africa': 'ZA'}
+LANDCODE.update({c: c for c in set(LANDCODE.values())})  # intake stuurt sinds dec 2026 de landcode; oude orders de naam
 
 
 def naamgenoten(plaats, land=None):

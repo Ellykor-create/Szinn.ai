@@ -752,20 +752,20 @@
         <label class="field-label" data-nl="Geboorteland" data-en="Country of birth">Country of birth</label>
         <select id="geboorteland">
           <option value="" data-nl="— Selecteer —" data-en="— Select —">— Select —</option>
-          <option>Netherlands</option>
-          <option>Belgium</option>
-          <option>Germany</option>
-          <option>France</option>
-          <option>United Kingdom</option>
-          <option>Spain</option>
-          <option>Italy</option>
-          <option>Switzerland</option>
-          <option>Austria</option>
-          <option>Verenigde Staten</option>
-          <option>Canada</option>
-          <option>Australië</option>
-          <option>Zuid-Afrika</option>
-          <option data-nl="Anders" data-en="Other">Other</option>
+          <option value="NL" data-nl="Nederland" data-en="Netherlands">Netherlands</option>
+          <option value="BE" data-nl="België" data-en="Belgium">Belgium</option>
+          <option value="DE" data-nl="Duitsland" data-en="Germany">Germany</option>
+          <option value="FR" data-nl="Frankrijk" data-en="France">France</option>
+          <option value="GB" data-nl="Verenigd Koninkrijk" data-en="United Kingdom">United Kingdom</option>
+          <option value="ES" data-nl="Spanje" data-en="Spain">Spain</option>
+          <option value="IT" data-nl="Italië" data-en="Italy">Italy</option>
+          <option value="CH" data-nl="Zwitserland" data-en="Switzerland">Switzerland</option>
+          <option value="AT" data-nl="Oostenrijk" data-en="Austria">Austria</option>
+          <option value="US" data-nl="Verenigde Staten" data-en="United States">United States</option>
+          <option value="CA" data-nl="Canada" data-en="Canada">Canada</option>
+          <option value="AU" data-nl="Australië" data-en="Australia">Australia</option>
+          <option value="ZA" data-nl="Zuid-Afrika" data-en="South Africa">South Africa</option>
+          <option value="anders" data-nl="Anders" data-en="Other">Other</option>
         </select>
         <span class="err-msg">Please select your country of birth</span>
       </div>
@@ -1888,6 +1888,10 @@ function fillForm(d) {
     const el = document.getElementById(id);
     if (el && d[FIELD_KEYS[id]]) el.value = d[FIELD_KEYS[id]];
   });
+  // Oude concepten bewaren de landnaam (NL of EN) i.p.v. de code.
+  const land = document.getElementById('geboorteland');
+  const oud = Array.prototype.find.call(land.options, function (o) { return o.value && (o.dataset.nl === d.geboorteland || o.dataset.en === d.geboorteland); });
+  if (oud) land.value = oud.value;
   if (typeof updateTijdUI === 'function') updateTijdUI();
   if (d.geboorte_lat && d.geboorte_lng && window._setCoords) {
     window._setCoords(parseFloat(d.geboorte_lat), parseFloat(d.geboorte_lng),
