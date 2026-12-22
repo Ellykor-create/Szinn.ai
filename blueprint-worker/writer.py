@@ -1339,7 +1339,7 @@ def _vaste_vormen(groepen, f):
     for k, x in enumerate(b.get('opvalt') or []):   # 5: een aspect in Wat opvalt noemt beide punten
         for z in _zinnen(x):
             if asp_rx.search(z) and len(set(punt_rx.findall(z))) < 2 and not re.search(r'\byod\b', z, re.I):
-                fouten.setdefault('B', []).append(f'opvalt[{k}]: een aspect zonder de twee planeten bij naam in "{z[:100]}"; noem beide ("Je Maan steunt je Mars")')
+                fouten.setdefault('B', []).append(f'opvalt[{k}]: een aspect zonder de twee planeten bij naam in "{z[:100]}"; noem beide planeten uit ASPECTEN bij naam')
     if GENERATIE_RX.search(b.get('retrograde') or ''):
         fouten.setdefault('B', []).append('retrograde: zeg niet zelf dat het voor iedereen of je generatie gold; die vaste zin zet het bouwscript erachter')
     d = (groepen.get('D') or {}).get('integratie') or {}
@@ -1817,11 +1817,9 @@ def herstel_met_geheugen(meldingen, c, g, f, log=print):
             opgegeven.append(m)
             continue
         if n == 1 and all(p and POGINGEN[_sleutel(g, p, m)][-1] != json.dumps(_haal(c, p), ensure_ascii=False)[:1500] for p in ps):
-            # test 7: de patch veranderde het veld en dezelfde melding komt terug: vermoedelijk vals alarm. Niet escaleren (in run 7
-            # kostte dat 360 s en vijf herschreven maanden); de melding blijft open in het rapport en in audit_open.
-            log(f'schrijflaag {g}: vermoedelijk vals alarm (veld aangepast, melding komt terug), niet opnieuw: {m[:160]}')
-            opgegeven.append(None)
-            continue
+            # test 9: alleen een label. Veld aangepast en dezelfde melding terug: mogelijk vals alarm, maar we escaleren nog één keer
+            # (de patch landt sinds test 8 op één veld, dus dat kost geen herschrijving van een hele groep meer).
+            log(f'schrijflaag {g}: vermoedelijk vals alarm (veld aangepast, melding komt terug); toch één escalatie: {m[:160]}')
         nieuw.append(m)
         if n == 1:
             for p in ps:
@@ -2151,7 +2149,11 @@ TEKENS_ALLE = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegsc
 # 7: een plaatsing of getal uit de FEITEN in een AI-prompt ("Zuidknoop in Vissen", "Ram-Zon", "Levenspad 1", "Zielenurge 11")
 _PUNT = '|'.join(sorted({nm(x) for x in PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop']} | set(PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop']), key=len, reverse=True))
 _TEKEN = '|'.join(sorted({nm(x) for x in TEKENS_ALLE} | set(TEKENS_ALLE), key=len, reverse=True))
-PLAATSING_RX = re.compile(rf"\b({_PUNT})\b[^.?!]{{0,40}}\b({_TEKEN})\b|\b({_TEKEN})-({_PUNT})\b|\b(Levenspad|Life Path|Persoonlijk Jaar|Personal Year|Uitdrukking|Expression|Zielenurge|Soul Urge|Persoonlijkheid|Personality|Geboortedag|Birth Day) \d+")
+PLAATSING_RX = re.compile(rf"\b({_PUNT})\b[^.?!]{{0,40}}\b({_TEKEN})\b|\b({_TEKEN})-({_PUNT})\b|\b(Levenspad|Life Path|Persoonlijk Jaar|Personal Year|Uitdrukking|Expression|Zielenurge|Soul Urge|Persoonlijkheid|Personality|Geboortedag|Birth Day) \d+"
+                          # test 9: een stellium ("drie planeten in Ram") en een aspect in woorden ("Jupiter schuurt met Pluto", "yod naar Chiron")
+                          rf"|\b(\w+ planeten|\w+ planets) in ({_TEKEN})\b"
+                          rf"|\b({_PUNT})\b (?:\w+ )?(?:steunt|schuurt met|staat tegenover|valt samen met|supports|rubs against|is opposite|meets) (?:(?:je|jouw|mijn|my|your) )?(?:eigen |own )?({_PUNT})\b"
+                          rf"|\byod\b[^.?!]{{0,30}}\b({_PUNT})\b")
 TELTAAL = re.compile(r'telt niet|apart moment|niet mee(ge)?teld|in de telling|does not count|doesn.t count|separate moment|in the count', re.I)
 WOORD_GRENS = 28   # Elly's eigen boeken: "voelt" 33-39, "laten" 28, "gevoel" 25 (A4, hele boek); zie de zelftest
 
@@ -2291,7 +2293,12 @@ def vormcontrole(groepen, f, leesbaar=True):
                       if not x['tekst'].startswith(FR['ik_ben'].format(R=R))]
             for k, x in enumerate(pr):   # 7: zoals Elly noemt elke prompt minstens één plaatsing of getal uit de FEITEN
                 if not PLAATSING_RX.search(x['tekst']):
-                    p.append(f'integratie.prompts[{k}].tekst noemt geen plaatsing of getal uit de FEITEN; noem er minstens één ("mijn Zuidknoop in Vissen", "Levenspad 4")')
+                    try:   # test 9: het voorbeeld is de toegewezen bron van deze prompt, uit de feiten van deze klant
+                        bron_ = prompt_plaatsingen(f, (groepen.get('A') or {}).get('kern'))[k]
+                    except (IndexError, KeyError, TypeError):
+                        bron_ = ''
+                    p.append(f'integratie.prompts[{k}].tekst noemt geen plaatsing of getal uit de FEITEN'
+                             + (f'; noem de toegewezen bron "{bron_}" (zie PLAATSING PER PROMPT)' if bron_ else '; noem er minstens één uit PLAATSING PER PROMPT'))
             if len(pr) == 6 and not (FR['drama'] in pr[5]['tekst'] and all(s in pr[5]['tekst'] for s in FR['shifts'])):
                 p.append(f'integratie.prompts[5] noemt de {FR["drama"]} en de verschuiving naar {", ".join(FR["shifts"])}')
             for k, (m, x) in enumerate(zip(f['maanden'], i['maanden'])):

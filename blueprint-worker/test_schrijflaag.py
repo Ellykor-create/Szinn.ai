@@ -169,15 +169,23 @@ assert eff7 == [writer.EFFORT['patch'], 'high'] and all(a['soort'] == 'F' and a[
 assert f'maanden[{mi}].betekenis[0]' in nep7.aanroepen[0]['tekst'] and 'regel: direct na de zin met de datum' in nep7.aanroepen[0]['tekst']
 assert 'De vorige poging' in nep7.aanroepen[1]['tekst'] and writer.ALLES_OPGEGEVEN, (u7, log)
 assert any('geeft het op' in x for x in log) and any('effort high' in x for x in log), log
-# test 7: de patch veranderde de zin wél en de melding komt terug → vermoedelijk vals alarm: niet escaleren, opgeven en loggen
+# test 9: de patch veranderde de zin wél en de melding komt terug → label "vermoedelijk vals alarm", maar toch één escalatie;
+# de derde keer opgeven
 writer.POGINGEN.clear(); teller = iter(range(100))
 nep8 = Nep(lambda rec: ({'v0': f'Het kan iets anders zijn {next(teller)}'}, 'end_turn'), duur=0); log.clear()
 v8 = dict(uit)
-for ronde in range(2):
+for ronde in range(3):
     u8 = writer.schrijf(F, groepen=['D'], vorige=v8, correcties={'D': [melding]}, log=log.append, client=nep8)
     v8 = {**v8, **u8}
-assert [a['kw']['output_config']['effort'] for a in nep8.aanroepen] == [writer.EFFORT['patch']], [a['kw']['output_config']['effort'] for a in nep8.aanroepen]
-assert any('vermoedelijk vals alarm' in x for x in log) and writer.ALLES_OPGEGEVEN, log
+assert [a['kw']['output_config']['effort'] for a in nep8.aanroepen] == [writer.EFFORT['patch'], 'high'], [a['kw']['output_config']['effort'] for a in nep8.aanroepen]
+assert any('vermoedelijk vals alarm' in x and 'toch één escalatie' in x for x in log) and writer.ALLES_OPGEGEVEN, log
+# test 9: prompt 6 uit run 9 ("drie planeten in Ram", "Jupiter schuurt met Pluto") is een plaatsing; de melding noemt de toegewezen bron
+assert writer.PLAATSING_RX.search('Ik ben Sanne. Mijn drie planeten in Ram maken dat ik snel in de aanval schiet.' if writer.LANG == 'nl' else 'I am Sanne. My three planets in Aries make me attack.')
+assert writer.PLAATSING_RX.search(f"Ik ben Sanne, net als wanneer mijn Jupiter schuurt met Pluto." if writer.LANG == 'nl' else 'I am Sanne, as when my Jupiter rubs against Pluto.')
+assert not writer.PLAATSING_RX.search('Ik ben Sanne. Ik wil kijken naar mijn patroon.')
+D9 = json.loads(json.dumps(uit['D'])); D9['integratie']['prompts'] = [dict(onderwerp='o', tekst='x') for _ in range(6)]; D9['integratie']['prompts'][5]['tekst'] = writer.FR['ik_ben'].format(R=F['roepnaam']) + '. ' + writer.FR['drama'] + ' ' + ', '.join(writer.FR['shifts'])
+m9 = [x for x in writer.vormcontrole({'D': D9}, F, leesbaar=False).get('D', []) if 'prompts[5].tekst noemt geen plaatsing' in x]
+assert m9 and writer.prompt_plaatsingen(F)[5] in m9[0] and 'Vissen' not in m9[0].replace(writer.prompt_plaatsingen(F)[5], ''), m9
 writer.POGINGEN.clear()
 print('test 4 ok: betekeniszin als in de audit, ontbrekend item → F, lus → escalatie → stop')
 

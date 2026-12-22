@@ -33,8 +33,8 @@ jobs:
         run: |
           set -eo pipefail
           for L in nl en; do
-            for s in datalaag.py writer.py verdieping.py test_schrijflaag.py; do
-              echo "== $L $s"; BLUEPRINT_LANG=$L python $s | tail -3
+            for s in datalaag.py writer.py verdieping.py test_schrijflaag.py test_worker.py; do
+              echo "== $L $s"; BLUEPRINT_LANG=$L DATA_DIR="$RUNNER_TEMP/data_$L" python $s | tail -3
             done
           done
       - name: robuustheid (willekeurige kaarten, NL en EN)

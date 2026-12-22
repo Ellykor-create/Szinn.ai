@@ -198,6 +198,26 @@ def corpus_zonder(order_id, geboortenaam):
     return tmp
 
 
+GEAUDIT = {}   # job_dir -> (sha van content.json, soorten): wat de audit het laatst op precies deze tekst heeft gecontroleerd
+
+
+def _content_sha(job_dir):
+    import hashlib
+    return hashlib.sha256(open(os.path.join(job_dir, 'content.json'), 'rb').read()).hexdigest()
+
+
+class GeenAudit(RuntimeError):
+    """Oplevering zonder audit op de eindtekst: harde fout (status mislukt + beheerdersmelding via de callback), nooit stil."""
+
+
+def eis_audit(job_dir, bestanden):
+    """Test 9: de oplevering eist dat de audit op precies deze content.json en op alle edities heeft gedraaid."""
+    sha, soorten = GEAUDIT.get(job_dir, (None, set()))
+    nodig = set(EINDE)
+    if sha != _content_sha(job_dir) or not nodig <= set(soorten) or not nodig <= set(bestanden):
+        raise GeenAudit(f'oplevering zonder audit op de eindtekst (geaudit: {sorted(soorten)}, content gelijk: {sha == _content_sha(job_dir)})')
+
+
 def audit(job_dir, bestanden, f, order_id, heeft_intake):
     """audit.py drie keer per editie op dezelfde versie (v7.1 §15; masterprompt sectie 9 "drievoudige controle", audit.py telt
     de OK-runs per versie in het controlelog en eist er 3). Geeft (ok, fouten, uitvoer per editie)."""
@@ -227,6 +247,7 @@ def audit(job_dir, bestanden, f, order_id, heeft_intake):
                 ok = False
                 regels = [l.strip()[2:] for l in r.stdout.splitlines() if l.strip().startswith('✗')]
                 fouten += [x for x in regels if x not in fouten] if regels else [f'audit.py {soort} faalde: {r.stderr[-800:]}']
+        GEAUDIT[job_dir] = (_content_sha(job_dir), set(s for s in bestanden if s in EINDE))
         return ok, fouten, '\n\n'.join(uitvoer)
     finally:
         shutil.rmtree(andere, ignore_errors=True)
@@ -356,20 +377,21 @@ def genereer(job):
     log(oid, f"datalaag klaar (LP {f['levenspad']}, PJ {f['pj']}, tijdnoot {f['tijdnoot_nodig']})")
 
     groepen = writer.schrijf(f, intake, log=lambda m: log(oid, m))
-    laatste, uitvoer, ok = [], '', False
+    laatste, uitvoer, ok, vorm_open = [], '', False, []
     for ronde in range(1, MAX_RONDES + 1):
         writer.zonder_aanhalingstekens(groepen)
         vorm = writer.vormcontrole(groepen, f, leesbaar=ronde <= 2)
+        vorm_open = sum(vorm.values(), [])
         if vorm:
-            laatste = sum(vorm.values(), [])
             log(oid, f'ronde {ronde}: vormcontrole {vorm}')
-            if ronde == MAX_RONDES:
-                break
-            nieuw = writer.schrijf(f, intake, list(vorm), groepen, vorm, log=lambda m: log(oid, m))
-            if writer.ALLES_OPGEGEVEN:   # schrijflaag gaf het op voor alle meldingen: verder herschrijven is zinloos
-                break
-            groepen.update(nieuw)
-            continue
+            if ronde < MAX_RONDES:
+                nieuw = writer.schrijf(f, intake, list(vorm), groepen, vorm, log=lambda m: log(oid, m))
+                if not writer.ALLES_OPGEGEVEN:
+                    groepen.update(nieuw)
+                    continue
+            # test 9: een opgegeven vormpunt (of de laatste ronde) blokkeert niet: door naar bouwen + audit met de tekst zoals hij is;
+            # het open vormpunt komt in het rapport en in audit_open. De audit beslist.
+            log(oid, f'ronde {ronde}: vormpunten blijven open, door naar de audit: {vorm_open}')
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
         # eerst alleen de A4 Digitaal: valt de audit daarop, dan hoeven de andere drie edities en de drukbestanden niet
@@ -379,26 +401,27 @@ def genereer(job):
             bestanden = bouwen(job_dir)
             ok, laatste, uitvoer = audit(job_dir, bestanden, f, oid, bool(intake.strip()))
         log(oid, f"ronde {ronde}: audit {'OK (3×)' if ok else laatste}")
-        if ok:
-            break
-        if ronde == MAX_RONDES:   # na de laatste audit niet meer herschrijven: opgeleverd wordt wat geaudit is
+        if ok or ronde == MAX_RONDES:   # na de laatste audit niet meer herschrijven: opgeleverd wordt wat geaudit is
             break
         per = {}
         for fout in laatste:
             for g in groepen_voor(fout, groepen):
                 per.setdefault(g, []).append(fout + naam_hint(fout, groepen[g]))
         nieuw = writer.schrijf(f, intake, list(per), groepen, per, log=lambda m: log(oid, m))
-        if writer.ALLES_OPGEGEVEN:   # dezelfde meldingen kwamen te vaak terug: stoppen, opleveren met open punten
+        if writer.ALLES_OPGEGEVEN:   # dezelfde meldingen kwamen te vaak terug: stoppen, opleveren wat geaudit is
             log(oid, f'ronde {ronde}: schrijflaag geeft het op voor alle open meldingen; stoppen')
             break
         groepen.update(nieuw)
-    if not ok:   # nooit tegenhouden: laatste versie opleveren, open punten staan in het auditrapport voor Elly en gaan naar Netlify
-        content = samenvoegen(groepen)
-        json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
-        bestanden = bouwen(job_dir)   # alle edities en drukbestanden van precies deze content
-        uitvoer = (f'! Na {ronde} ronde(s) toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste)
-                   + (f'\n\nLaatste audit:\n{uitvoer}' if uitvoer else ''))
-        log(oid, f'na {ronde} ronde(s) toch opgeleverd: {laatste}')
+    if not ok:   # nooit tegenhouden: de geaudite versie opleveren, met het volledige auditlog van alle edities en de open punten
+        if set(bestanden) != set(EINDE) | {'binnenwerk', 'omslag'}:   # de audit viel op de A4 Digitaal: alle edities bouwen en auditen
+            bestanden = bouwen(job_dir)
+            ok, laatste, uitvoer = audit(job_dir, bestanden, f, oid, bool(intake.strip()))
+        if not ok:
+            uitvoer = (f'! Na {ronde} ronde(s) toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste) + f'\n\nLaatste audit:\n{uitvoer}')
+            log(oid, f'na {ronde} ronde(s) toch opgeleverd: {laatste}')
+    if vorm_open:   # opgegeven vormpunten: blokkeren niet, wel in het rapport en in audit_open
+        uitvoer = '! Open vormpunten (de schrijflaag gaf ze op; geen feitfout):\n' + '\n'.join(f'- {x}' for x in vorm_open) + '\n\n' + uitvoer
+    eis_audit(job_dir, bestanden)   # test 9: geen oplevering zonder audit op precies deze tekst, in alle edities
 
     log(oid, writer.tokenregel())   # tokens van de hele run (per aanroep staan ze hierboven)
     f['kern'] = groepen['A'].get('kern')   # v7.1 §5.1: kern- en groeizin in het auditrapport
@@ -419,7 +442,7 @@ def genereer(job):
               open(os.path.join(DATA, 'orders', oid, 'current.json'), 'w'))
     return dict(ok=True, lang=writer.LANG, texts=dashboard_teksten(content, f['levenspad']), mail=content['mail'],
                 files=['digitaal', 'a5digitaal', 'a4boek', 'a5boek', 'binnenwerk', 'omslag', 'audit'], rondes=ronde, pages=paginas.get('a5boek'),
-                audit_open=[] if ok else laatste[:20])
+                audit_open=([] if ok else laatste[:20]) + vorm_open[:20])
 
 
 def huidig(oid):
