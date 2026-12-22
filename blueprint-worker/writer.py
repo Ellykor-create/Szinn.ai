@@ -130,8 +130,17 @@ GROEPEN = ('A', 'B', 'C', 'D', 'E')
 TL = obj(titel=S, label=S)
 
 
+# Groep B wordt in twee aanroepen geschreven (run 5: 63,5k uitvoer, vlak onder de 64k): B1 de astrologie (planeten, opvalt,
+# patroonkaarten), B2 knopen, Chiron, Tikkun, retrograde en het overzicht (de rijen Zielrichting en Tikkun vatten B2 samen).
+B_DELEN = {'B1': ('deel2_quote', 'planeten', 'opvalt', 'patroonkaarten'),
+           'B2': ('knopen', 'zuidknoop_label', 'zuidknoop_kaart', 'noordknoop_label', 'noordknoop_kaart', 'chiron', 'tikkun', 'retrograde', 'overzicht')}
+
+
 def api_schema(groep, facts=None):
-    """Schema dat naar de API gaat. Groep D zonder de maanden (die schrijft F); de content houdt de vorm van schema('D')."""
+    """Schema dat naar de API gaat. Groep D zonder de maanden (die schrijft F); B1/B2 elk een deel van B; de content houdt de vorm van schema()."""
+    if groep in B_DELEN:
+        b = schema('B', facts)
+        return obj(**{k: b['properties'][k] for k in B_DELEN[groep]})
     s = schema(groep, facts)
     if groep == 'D':
         s = json.loads(json.dumps(s))
@@ -259,15 +268,15 @@ OPDRACHT = {
 - introductie: PRECIES 2 alinea's, elk 50 tot 62 woorden. De eerste begint met "{R}, " en gaat over Zon, Ascendant en Maan (het drieluik); de tweede over de grote lijn van Zuidknoop naar Noordknoop en het Levenspad met de vaste titel tussen haakjes ("Je Levenspad is 4 (De Bouwer).") en het lopende en het volgende Persoonlijk Jaar ("Persoonlijk Jaar 8", nooit "8-jaar").""",
 'B': """GROEP B · Deel II: 03 Astrologie, 04 Noord- & Zuidknoop, 06 Kabbalah & Tikkun, 08 Overzicht
 - deel2_quote: één zin van 10 tot 15 woorden voor de opener van Deel II, begint met "{R}, je groeirichting ligt in [teken van de Noordknoop]: ".
-- planeten: per planeet de kolom "Kwaliteit" van de planeetentabel: één of twee hele zinnen, 12 tot 25 woorden, met herkenbare karaktertrekken. Alleen Uranus, Neptunus en Pluto beginnen met "{generatie}" (de andere planeten, ook Saturnus en Jupiter, nooit: dat zijn geen generatieplaneten); Noordknoop begint met "{groeirichting}"; Chiron met "{gevoelig}". Ascendant: één zin van 5 tot 12 woorden over hoe {R} overkomt; Midhemel begint met "{mc}". Bij geboortetijd onbekend zijn Ascendant en Midhemel een lege string "". Ook hier geen graden, huisnummers of aspectnamen.
-- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen benoemd): de uitleg wat een yod is, is een VASTE zin die het bouwscript ervoor zet ("{yod_zin}"); schrijf die uitleg NIET zelf en zeg niet zelf dat de kaart wel of geen yod heeft. Staat er in VERDIEPING een yod (of een ruime yod), dan gaat de vierde alinea over de yod: het bouwscript zet er twee vaste zinnen voor (wat een yod is, en welke twee punten samen naar welk derde punt wijzen). Jij schrijft alleen wat dat voor {R} betekent, in gedrag, en begint met "Dat" of "Daar" (EN "That" / "There"); noem de drie punten niet opnieuw en gebruik het werkwoord wijzen (EN point) niet. Staat er geen yod in VERDIEPING, noem de yod dan niet. Elders in het boek mag "je yod" (of "je ruime yod") terugkomen.
+- planeten: per planeet de kolom "Kwaliteit" van de planeetentabel: één of twee hele zinnen, 12 tot 25 woorden, met herkenbare karaktertrekken. Alleen Uranus, Neptunus en Pluto beginnen met "{generatie}"; daarna volgt een zelfstandig stuk dat het thema bij naam noemt, zoals Elly ("{generatie} Vernieuwing in creativiteit en plezier, vlak bij Mars en Venus."), nooit een verwijzing als "Bij jou kleurt dat" of "Jij draagt dat" (de andere planeten, ook Saturnus en Jupiter, nooit: dat zijn geen generatieplaneten); Noordknoop begint met "{groeirichting}"; Chiron met "{gevoelig}". Ascendant: één zin van 5 tot 12 woorden over hoe {R} overkomt; Midhemel begint met "{mc}". Bij geboortetijd onbekend zijn Ascendant en Midhemel een lege string "". Ook hier geen graden, huisnummers of aspectnamen.
+- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen benoemd): de uitleg wat een yod is, is een VASTE zin die het bouwscript ervoor zet ("{yod_zin}"); schrijf die uitleg NIET zelf en zeg niet zelf dat de kaart wel of geen yod heeft. Staat er in VERDIEPING een yod (of een ruime yod), dan gaat de vierde alinea over de yod: het bouwscript zet er twee vaste zinnen voor (wat een yod is, en welke twee punten samen naar welk derde punt wijzen). Jij schrijft alleen wat dat voor {R} betekent, in gedrag, en begint met de naam van het punt waar de yod naar wijst ("Chiron staat bij jou voor ..."), nooit met "Dat" of "Dit"; noem de twee andere punten niet opnieuw en gebruik het werkwoord wijzen (EN point) niet. Staat er geen yod in VERDIEPING, noem de yod dan niet. Elders in het boek mag "je yod" (of "je ruime yod") terugkomen.
 - patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to "). Heeft de kaart een yod, dan gaat de eerste kaart erover, met label "yod" (het bouwscript zet er de drie punten neer); titel en tekst gaan over wat het voor {R} betekent.
 - knopen: PRECIES 2 alinea's. De eerste (70 tot 90 woorden) begint met "{R}, vertrouwd voor jou is " (EN "{R}, what feels familiar to you is "): het patroon van de Zuidknoop in teken en levensgebied, wat het kost, eindigt met "Herken je dat?". De tweede (65 tot 85 woorden) begint met "De groeirichting ligt in " (EN "Your direction of growth lies in "): de Noordknoop in teken en levensgebied, en wat de as steunt of laat schuren.
 - zuidknoop_label / noordknoop_label: "[teken] · [levensgebied in 2 tot 4 woorden]" ("Schorpioen · relaties").
 - zuidknoop_kaart: 2 zinnen, 12 tot 20 woorden: drie kernwoorden, dan "Uit balans ...". noordknoop_kaart: 2 zinnen, 20 tot 28 woorden: drie kernwoorden, dan "{concrete_stap}" met één kleine stap voor deze week.
 - chiron: 6 tot 7 zinnen, 85 tot 105 woorden, na de vaste openingszin (die zet het bouwscript): Chiron in teken en levensgebied, het thema, de gave, wat Chiron steunt of schuurt, en eindigt met "Herken je dit, {R}?".
 - tikkun: PRECIES 4 in deze volgorde: {tikkun}. titel = 3 tot 7 woorden. Kernthema (65 tot 80 woorden) begint met "{R}, je kernthema ligt in " en leest Zuidknoop, Noordknoop en Levenspad samen. Herhalingspatroon (60 tot 75 woorden) begint met "{herhaling}". Groei (55 tot 70 woorden) begint met "{groei}". Zielstaak (55 tot 70 woorden) begint met "Lees je [drie bronnen] samen, " gevolgd door "{zielstaak}".
-- retrograde: "Planeten die naar binnen werken": één alinea van 50 tot 70 woorden die begint met "{retro_open}" en in gewone woorden zegt welke planeten bij de geboorte, van de aarde uit gezien, schijnbaar achteruit liepen (zoals RETROGRADE in de feiten), en wat dat bij {R} laat zien. De eerste zin noemt alle planeten uit RETROGRADE en niets meer; daarna schrijf je alleen over de persoonlijke planeten (niet Uranus, Neptunus of Pluto). Staat Uranus, Neptunus of Pluto in RETROGRADE, dan zet het bouwscript direct na je eerste zin een vaste zin dat je die met iedereen uit die maanden deelt: zeg dat niet zelf. Staan er alleen generatieplaneten in RETROGRADE, schrijf dan na de eerste zin over het levensgebied waar ze bij {R} staan. Gebruik het woord "retrograde" niet. Staan er geen planeten in RETROGRADE, schrijf dan één rustige zin dat alle planeten bij je geboorte vooruit liepen.
+- retrograde: "Planeten die naar binnen werken": één alinea van 50 tot 70 woorden die begint met "{retro_open}" en in gewone woorden zegt welke planeten bij de geboorte, van de aarde uit gezien, schijnbaar achteruit liepen (zoals RETROGRADE in de feiten), en wat dat bij {R} laat zien. De eerste zin noemt alle planeten uit RETROGRADE en niets meer; daarna schrijf je alleen over de persoonlijke planeten (niet Uranus, Neptunus of Pluto), en de tweede zin noemt ze bij naam, zoals Elly: "Persoonlijker is waar Venus, de planeet van liefde, bij jou staat: ..." (EN "More personal is where Venus ..."), nooit "dat" of "dit" als begin: tussen je eerste en tweede zin staat een vaste zin. Staat Uranus, Neptunus of Pluto in RETROGRADE, dan zet het bouwscript direct na je eerste zin een vaste zin dat je die met iedereen uit die maanden deelt: zeg dat niet zelf. Staan er alleen generatieplaneten in RETROGRADE, schrijf dan na de eerste zin over het levensgebied waar ze bij {R} staan. Gebruik het woord "retrograde" niet. Staan er geen planeten in RETROGRADE, schrijf dan één rustige zin dat alle planeten bij je geboorte vooruit liepen.
 - overzicht.een_zin: "{R} in één zin": één zin van 32 tot 45 woorden die begint met "{een_zin}" (het bouwscript zet hem tussen aanhalingstekens): kernzin, dan "en je wordt uitgenodigd om" met de groeizin.
 - overzicht.bijzonder_waarde: 2 tot 5 woorden voor de linkerkolom van de rij Bijzonder ("drie planeten in Ram"). Staat er in VERDIEPING een yod of ruime yod, dan noemt deze waarde de yod ("yod naar Chiron"), zoals in Elly's voorbeelden.
 - overzicht.rijen: PRECIES 9 korte duidingen (één zin, 10 tot 20 woorden), in deze volgorde: {rijen}. Elke rij gaat alleen over wat het label belooft: Elementen = de verdeling; Kernidentiteit = Zon en Ascendant; Emotioneel kompas = Maan; Zielrichting = van Zuidknoop naar Noordknoop; Levensthema = Levenspad-titel en Persoonlijk Jaar (lopend en volgend, geen planeten); Naamgetallen = Uitdrukking, Zielenurge, Persoonlijkheid, keynote, returning number, untrained muscle (niet het Levenspad); Tikkun = de zielstaak; Bijzonder = de opvallendste plaatsing (bij een yod: wat de yod betekent, de drie punten zet het bouwscript in de linkerkolom); Geboortetijd = altijd een lege string "": die rij bouwt het bouwscript uit de geboortetijdnoot.""",
@@ -639,6 +648,34 @@ def prompt_plaatsingen(f, kern=None):
     return astro + val[:2] + [zk]
 
 
+# Een AI-zin direct na een vaste zin van het bouwscript mag niet met een verwijswoord beginnen: de lezer weet dan niet waar
+# "dat" op slaat (run 5: "Een generatielaag. Jij draagt dat ...", "Pluto deel je ... Bij jou raakt dat vooral ...").
+VERWIJS = re.compile(r'^(?:(?:bij jou|voor jou|jij|je|for you|in you|you)\s+(?:\w+\s+){0,2}?)?(dat|dit|het|die|daar|daardoor|daarom|this|that|it|there)\b', re.I)
+
+
+def verwijs_fouten(groepen, f):
+    """Plekken waar het bouwscript een vaste zin vóór AI-tekst zet: generatielaag (planeettabel), retrograde (na de eerste
+    zin, als er een generatieplaneet retrograde is) en de yod-alinea in Wat opvalt."""
+    uit = {}
+    b = groepen.get('B') or {}
+    for n in ('Uranus', 'Neptunus', 'Pluto'):
+        t = str((b.get('planeten') or {}).get(n, ''))
+        rest = t[len(FR['generatie']):].strip() if t.startswith(FR['generatie']) else ''
+        if rest and VERWIJS.match(rest):
+            uit.setdefault('B', []).append(f'planeten.{n}: na "{FR["generatie"]}" begint de zin met een verwijswoord ("{VERWIJS.match(rest).group(0)}"); '
+                                           f'begin met het thema zelf, zoals Elly: "{FR["generatie"]} Vernieuwing in ..., in het gebied van ..."')
+    zs = _zinnen(b.get('retrograde') or '')
+    if len(zs) > 1 and set(f.get('retrograde') or []) & {'Uranus', 'Neptunus', 'Pluto'} and VERWIJS.match(zs[1]):
+        uit.setdefault('B', []).append(f'retrograde: de tweede zin begint met een verwijswoord ("{VERWIJS.match(zs[1]).group(0)}"), maar daar zet het bouwscript '
+                                       'de vaste zin over de generatieplaneten tussen; noem de planeten bij naam ("Venus en Saturnus ...")')
+    op = b.get('opvalt') or []
+    k = next((i for i, x in enumerate(op) if re.search(r'\byod\b', str(x), re.I)), 3 if f.get('yod') and len(op) > 3 else None)
+    if f.get('yod') and k is not None and _zinnen(op[k]) and VERWIJS.match(_zinnen(op[k])[0]):
+        uit.setdefault('B', []).append(f'opvalt[{k}]: de yod-alinea begint met een verwijswoord ("{VERWIJS.match(_zinnen(op[k])[0]).group(0)}") na de vaste zinnen; '
+                                       f'begin met het punt waar de yod naar wijst ("{nm(f["yod"]["apex"])} ...")')
+    return uit
+
+
 GENERATIE_RX = re.compile(r'\b(iedereen|generatie|leeftijdsgenoten|everyone|everybody|generation)\b', re.I)
 ADEM_INSTRUCTIE = re.compile(r'\b(tel|tellen|telt|adem\w* (in|uit)|in ?adem\w*|uit ?adem\w*|vasthouden|count\w*|breathe (in|out)|hold)\b', re.I)
 
@@ -853,11 +890,16 @@ def opdracht(groep, f, kern=None):
                 shift1=FR['shifts'][0], shift2=FR['shifts'][1], shift3=FR['shifts'][2],
                 **{k: ', '.join(FR[k]) for k in ('ritme', 'tikkun', 'gaven', 'rijen', 'bronnen')},
                 naam_pre=' / '.join(f'"{x}"' for x in FR['naam_pre']), yod_zin=YOD_ZIN[yod_soort(f.get('verdieping'))])
-    tekst = OPDRACHT[groep].format(**vals)
+    if groep in B_DELEN:   # B1/B2: de kopregel van B plus alleen de eigen velden
+        kop, *regels = OPDRACHT['B'].split('\n- ')
+        eigen = [r for r in regels if re.match(r'(' + '|'.join(B_DELEN[groep]) + r')\b', r)]
+        tekst = ('\n- '.join([kop + f' (deel {groep[1]} van 2: alleen de velden hieronder; de rest schrijft een andere aanroep tegelijk)'] + eigen)).format(**vals)
+    else:
+        tekst = OPDRACHT[groep].format(**vals)
     if f.get('tijd_onbekend'):
         tekst += ('\n- GEBOORTETIJD ONBEKEND (sectie 17 regel 17): geen Ascendant, geen huizen, geen levensgebieden, de kernzin zonder Ascendant. '
                   'Labels en bronnen noemen alleen planeet in teken. Velden die over de Ascendant of de Midhemel gaan, vul je met de Zon of laat je leeg waar dat staat.')
-    hw = _heerser_wankel(f) if groep in ('K', 'A', 'B') else None
+    hw = _heerser_wankel(f) if groep in ('K', 'A', 'B', 'B1', 'B2') else None
     if hw:   # v4.9 D3: bij een geboortetijd "ongeveer" mag dit niet alleen op de chartheerser rusten
         tekst += (f"\n- LET OP (geboortetijd bij benadering): de chartheerser is {hw[0]}, maar kan ook {hw[1]} zijn. "
                   + ('Laat de karakterstukken' if groep in ('K', 'A') else 'Laat de Tikkun')
@@ -870,10 +912,11 @@ def opdracht(groep, f, kern=None):
                   f"Kernzin en groeizin zijn achtergrond: alleen voor gebruikt hun beeld; {GEEN_KERNBEELD}\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}\n"
                   f"Karakter:\n{rij(sk['karakter'])}\nValkuilen:\n{rij(sk['valkuilen'])}\nvalkuilen_pull: {sk['valkuilen_pull']}")
     thema = kern.get('thema') or f"{kern.get('kernzin', '')} / {kern.get('groeizin', '')}" if kern else ''
-    if kern and groep in KERN_DRAGERS and groep != 'A':   # B en E: het thema voor hun dragende velden, niet de zinnen zelf
-        tekst += (f"\n\nTHEMA VAN DIT BOEK (in eigen woorden, niet citeren). Alleen {' en '.join(KERN_DRAGERS[groep])} "
-                  f"{'draagt' if len(KERN_DRAGERS[groep]) == 1 else 'dragen'} dit thema, elk met eigen woorden en een eigen invalshoek; {GEEN_KERNBEELD}\nThema: {thema}")
-    elif kern and groep in ('C', 'D'):
+    kgroep = 'B' if groep == 'B2' else groep   # B2 draagt overzicht.een_zin
+    if kern and kgroep in KERN_DRAGERS and kgroep != 'A':   # B en E: het thema voor hun dragende velden, niet de zinnen zelf
+        tekst += (f"\n\nTHEMA VAN DIT BOEK (in eigen woorden, niet citeren). Alleen {' en '.join(KERN_DRAGERS[kgroep])} "
+                  f"{'draagt' if len(KERN_DRAGERS[kgroep]) == 1 else 'dragen'} dit thema, elk met eigen woorden en een eigen invalshoek; {GEEN_KERNBEELD}\nThema: {thema}")
+    elif kern and groep in ('B1', 'C', 'D'):
         tekst += f"\n\nTHEMA: de rode draad van dit boek staat al elders; {GEEN_KERNBEELD}"
     if kern and kern.get('profiel') and groep in ('C', 'D', 'E'):   # vastgesteld in de kern; alles hier sluit erop aan
         tekst += "\n\nPROFIEL (vastgesteld in de kern, als feit; prompts, reflectievragen, gedachten, schaduw en ankers spreken dit niet tegen):\n" + kern['profiel']
@@ -891,7 +934,7 @@ def profiel(a):
 
 # Effort per aanroep: K, A t/m E en patch. BLUEPRINT_EFFORT="D=high,patch=low" past er één aan;
 # BLUEPRINT_EFFORT=oud = het gedrag van vóór dec 2026 (alles high, afgekeurde groepen helemaal opnieuw).
-EFFORT = dict(K='high', A='high', B='high', C='high', D='medium', E='medium', F='medium', patch='medium')
+EFFORT = dict(K='high', A='high', B='high', C='high', D='medium', E='medium', F='medium', patch='medium')   # B1 en B2 lopen op EFFORT['B']
 _E = os.environ.get('BLUEPRINT_EFFORT', '').strip()
 HEEL_OPNIEUW = _E == 'oud'
 if HEEL_OPNIEUW:
@@ -1227,6 +1270,9 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
     ALLES_OPGEGEVEN = bool(vorige) and not taken   # herschrijfronde waarin elke melding al twee keer terugkwam
     if taken.get('D', ('',))[0] == 'volledig':   # D zonder maanden: de kalender schrijft F, tegelijk
         taken['F'] = ('volledig', taken['D'][1], None, EFFORT['F'])
+    if taken.get('B', ('',))[0] == 'volledig':   # B in twee aanroepen, tegelijk; samengevoegd tot de vorm van B
+        _, ex_b, _, eff_b = taken.pop('B')
+        taken['B1'], taken['B2'] = ('volledig', ex_b, None, eff_b), ('volledig', ex_b, None, eff_b)
     with ThreadPoolExecutor(max(1, len(taken))) as ex:
         futs = {g: ex.submit(_schrijf_een, client, ('patch:' + g) if soort == 'patch' else g, f, feiten, kern,
                              eff, extra, log, patch_schema(g, paden) if soort == 'patch' else None)
@@ -1234,8 +1280,11 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         for g, fu in futs.items():
             soort, _, paden, _ = taken[g]
             res, _ = fu.result()
-            if g == 'F':
+            if g in ('F', 'B2'):
                 continue
+            if g == 'B1':   # B = B1 + B2, in de volgorde van schema('B')
+                res = {k: {**res, **futs['B2'].result()[0]}[k] for k in schema('B')['properties']}
+                g = 'B'
             if g == 'D' and soort == 'volledig':
                 res['integratie']['maanden'] = kalender_naar_d(kalender_herstel(client, futs['F'].result()[0], f, feiten, kern, log), f, log)
             if soort == 'patch':
@@ -1659,6 +1708,8 @@ def vormcontrole(groepen, f, leesbaar=True):
         fouten.setdefault(g, []).extend(xs)
     for g, xs in _vaste_vormen(groepen, f).items():
         fouten.setdefault(g, []).extend(xs)
+    for g, xs in verwijs_fouten(groepen, f).items():
+        fouten.setdefault(g, []).extend(xs)
     # P8: "[planeet] in [teken]" moet kloppen met de FEITEN (reviews vonden "Jupiter in Leeuw" bij Jupiter in Tweelingen).
     # Kalender en lagen overslaan: daar staan lopende planeten (transits) in een ander teken.
     TEKENS = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
@@ -1768,6 +1819,18 @@ if __name__ == '__main__':
     assert deel in r3.split('. ')[1] and 'Venus' not in r3.split('. ')[1] and r3.endswith('Liefde zoek je eerst vanbinnen.'), r3
     assert retro_alinea(rt, ['Venus']) == rt and retro_alinea('Alle planeten liepen vooruit.', []) == 'Alle planeten liepen vooruit.'
     assert retro_alinea(rt, ['Uranus', 'Pluto']).split('. ')[1].startswith(('You share Uranus and Pluto', 'Uranus en Pluto deel je'))
+    # test 5: geen verwijswoord direct na een vaste zin (generatielaag, retrograde, yod)
+    vg = dict(f, retrograde=['Venus', 'Pluto'], yod=dict(soort='yod', a='Neptunus', b='Pluto', apex='Chiron'))
+    g5 = {'B': {'planeten': {'Uranus': FR['generatie'] + (' For you that colours your beliefs.' if LANG == 'en' else ' Bij jou kleurt dat je geloof.'),
+                             'Neptunus': FR['generatie'] + (' Dreams of meaning, in the area of work.' if LANG == 'en' else ' Dromen over zin, in het gebied van werk.')},
+                'retrograde': 'x gingen achteruit. ' + ('That touches your longing.' if LANG == 'en' else 'Bij jou raakt dat vooral je verlangen.'),
+                'opvalt': ['a', 'b', 'c', 'Dat voelt als een opdracht.', 'e']}}
+    vf = verwijs_fouten(g5, vg)['B']
+    assert len(vf) == 3 and any('planeten.Uranus' in x for x in vf) and not any('Neptunus' in x for x in vf), vf
+    g5['B']['retrograde'] = 'x gingen achteruit. Persoonlijker is waar Venus staat.'
+    g5['B']['opvalt'][3] = 'Chiron staat bij jou voor je stem.'
+    assert len(verwijs_fouten(g5, vg).get('B', [])) == 1
+    assert not verwijs_fouten(g5, dict(vg, retrograde=['Venus'], yod=None)).get('B', [None])[1:]
     # punt 2: de yod met alle drie de punten, ook een hoek of knoop als poot
     yd = yod_uit(['Aspectpatroon: ruime yod: Pluto en Midhemel wijzen samen naar Chiron, met iets meer speling (x)',
                   'Aspectpatroon: yod: Neptunus en Pluto wijzen samen naar Chiron (x)'])
