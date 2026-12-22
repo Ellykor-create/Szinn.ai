@@ -385,7 +385,7 @@ add(sec(S_['kicker'], S_['titel'], S_['lead'], sch + SCH.blok(e(C['patroon'])), 
 
 # Inner Permissions
 perm = cards([f'<div class="lab">{EL_NAAM[x["element"]]}</div>{h3(e(x["tekst"]))}<p class="small">{e(x["uitleg"])}</p>'
-              f'<div class="sig"><span>{KOP["ip_handtekening"]}</span><span>{KOP["ip_datum"]}</span></div>' for x in C['permissions']], 2, cls='perm')
+              f'<div class="sig"><span>{KOP["ip_handtekening"]}</span><span>{KOP["ip_datum"]}</span></div>' for x in C['permissions']], 2, cls='perm', eq=True)
 add(sec(KOP['ip_kicker'], KOP['ip_titel'], INNER_PERMISSIONS_INTRO,
         perm + f'<div class="note"><div class="lab">{KOP["ip_zin_lab"]}</div><p>{e(C["zin_mee"])}</p></div>', id='ip'))
 add(quotepage(IMG['integ'], KOP['integratie_quote'], e(C['integratie_quote'])))

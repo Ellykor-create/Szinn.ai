@@ -67,12 +67,14 @@ MATEN = {
                 LEAD=12.5, TAB=9.6, TH=7.6, CALN=26, CALT=12, CALX=8.9, TOC=9.8, TOCP=13, TOCS=9.3, FL=22, FB=27, FK=8, FH1=40, FP=14.5, FQ=19,
                 MAND=150, NUM=30, COLS=2, HYPH='manual', CVK=199.5, CVN=205, CVR=241, CVL=252.2, CVM=256, CVD=280, CVNAAM=40, CVKL=9, CVMETA=8.3,
                 CVX=22, CVW=166, BRIEFX=24, BRT=27, BRP=13, BRA=14.5, BRQ=15, BRN=17, BRS=13.5, BRLOGO=12, BACKIN=13, BACKLOGO=21, BACKI=20,
-                BACKV=15.5, BACKR=19, BACKF=8.6, COLLOGO=22, COLQ=14, COLT=8.2, LIJN=8.6, CALW=44),
+                BACKV=15.5, BACKR=19, BACKF=8.6, COLLOGO=22, COLQ=14, COLT=8.2, LIJN=8.6, CALW=44,
+                NOTET=9.8, NOTEI=13, PROMPT=9.4, H3N=14, HPERM=13.5, BIB=8.4),
     True: dict(W=148, H=210, MT=16, MB=17, MI=17, MO=12, BODY=9.5, H1=22, H2=15, H3=12.5, H3P=12.5, LAB=6.9, FOOT=6.6, CARD=8.8, SMALL=8.2,
-               LEAD=11.8, TAB=8.6, TH=6.9, CALN=24, CALT=11.5, CALX=8.3, TOC=8.6, TOCP=11.5, TOCS=8.2, FL=15.5, FB=20, FK=6.8, FH1=30, FP=12.5,
+               LEAD=11.8, TAB=8.6, TH=6.9, CALN=24, CALT=11.5, CALX=8.3, TOC=8.6, TOCP=11.5, TOCS=8.7, FL=15.5, FB=20, FK=6.8, FH1=30, FP=12.5,
                FQ=15.5, MAND=78, NUM=26, COLS=1, HYPH='auto', CVK=139.4, CVN=144, CVR=171, CVL=176.1, CVM=179.4, CVD=197.7, CVNAAM=30, CVKL=7.2,
                CVMETA=6.8, CVX=15.5, CVW=117, BRIEFX=15, BRT=19, BRP=9.6, BRA=11, BRQ=11.5, BRN=12.5, BRS=10, BRLOGO=8.5, BACKIN=9, BACKLOGO=15,
-               BACKI=14.5, BACKV=11.4, BACKR=14, BACKF=6.8, COLLOGO=16, COLQ=11, COLT=6.6, LIJN=8.4, CALW=0),
+               BACKI=14.5, BACKV=11.4, BACKR=14, BACKF=6.8, COLLOGO=16, COLQ=11, COLT=6.6, LIJN=8.4, CALW=0,
+               NOTET=9.0, NOTEI=12.2, PROMPT=8.7, H3N=13, HPERM=12.5, BIB=8.8),
 }
 
 _CSS = Template(r"""
@@ -127,7 +129,7 @@ p{margin:0 0 8pt}
 .stuk h3{font-size:${H3P}pt;margin-top:12pt}
 .stuk .sub{margin-bottom:5pt}
 .pull{border-left:1.8pt solid var(--gold);padding:6pt 0 4pt 14pt;margin:14pt 0;break-inside:avoid;break-before:avoid}
-.pull p{font-family:'Cormorant Garamond';font-style:italic;font-size:13pt;line-height:1.4;margin-bottom:4pt}
+.pull p{font-family:'Cormorant Garamond';font-style:italic;font-size:${NOTEI}pt;line-height:1.4;margin-bottom:4pt}
 .bar{height:1.1mm;background:var(--line);margin:5pt 0 7pt}.bar i{display:block;height:1.1mm;background:var(--gold)}
 .cardhead{display:flex;justify-content:space-between;align-items:baseline}
 .cardhead h3{margin:0}
@@ -146,13 +148,15 @@ table.ptab td{padding:5pt 6pt}
 td.k{color:var(--gold);width:24%}
 .num{font-family:'Cormorant Garamond';font-size:${NUM}pt;color:var(--gold);line-height:1}
 .note{padding:12pt 14pt;margin:10pt 0}
-.note p{font-family:'Cormorant Garamond';font-style:italic;font-size:13pt;line-height:1.4}
-.note.t p,.note.sh p,.note.d30 p{font-family:Inter;font-style:normal;font-size:${CARD}pt;line-height:1.55}
-.note h3{margin-top:2pt}
+.note p{font-family:'Cormorant Garamond';font-style:italic;font-size:${NOTEI}pt;line-height:1.4}
+.note.t p,.note.sh p,.note.d30 p{font-family:Inter;font-style:normal;font-size:${NOTET}pt;line-height:1.55}
+.note h3{margin-top:2pt;font-size:${H3N}pt}
+.note.d30 h3{font-size:15pt}
+.stuk[data-n="valkuilen"] h3,[data-n="praktijk"] h3{font-size:${H3N}pt}
 ol.q{padding-left:0;list-style:none;counter-reset:q;break-inside:avoid}
 ol.q li{counter-increment:q;display:flex;gap:12pt;margin-bottom:9pt;break-inside:avoid}
 ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16pt;color:var(--gold);min-width:18pt;line-height:1.1}
-.prompt{padding:10pt 12pt;margin:0 0 10pt;font-size:9.4pt}
+.prompt{padding:10pt 12pt;margin:0 0 10pt;font-size:${PROMPT}pt}
 .prompt .lab{display:block;margin-bottom:4pt}
 .copy{display:none}
 .kh{border-left:1.8pt solid var(--gold);padding:2pt 0 0 10pt;margin:6pt 0 12pt}
@@ -170,8 +174,10 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .travel .mk .mr{border-left:0;border-top:.5pt solid var(--line);margin:4pt 10pt 0;padding:7pt 0 9pt}
 .perm{border:.8pt dashed var(--goldl);padding:11pt 13pt;break-inside:avoid;font-size:${CARD}pt}
 .perm .lab{font-family:'Cormorant Garamond';letter-spacing:.25em;font-size:9pt}
-.perm h3{font-size:13.5pt;margin:4pt 0 4pt;line-height:1.3}
+.perm h3{font-size:${HPERM}pt;margin:4pt 0 4pt;line-height:1.3}
 .perm .sig{display:flex;justify-content:space-between;border-top:.5pt solid var(--line);margin-top:10pt;padding-top:5pt;font-size:8.5pt;color:var(--muted)}
+.grid.eq>.perm{position:relative;padding-bottom:32pt}
+.grid.eq>.perm .sig{position:absolute;left:13pt;right:13pt;bottom:11pt;margin:0}
 .full{page:full;width:${W}mm;height:${H}mm;background-size:cover;background-position:center;position:relative;break-before:page;break-after:page}
 .full .ov{position:absolute;left:${FL}mm;right:${FL}mm;bottom:${FB}mm;color:#F5EFE3}
 .full .fk{font-size:${FK}pt;letter-spacing:.3em;text-transform:uppercase;color:var(--goldl);border-bottom:.6pt solid var(--goldl);display:inline-block;padding-bottom:4pt;margin-bottom:8pt;hyphens:manual}
@@ -226,6 +232,11 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .back .bv{font-size:${BACKV}pt;line-height:1.45;margin:0 0 3mm}
 .back .br{font-style:italic;font-size:${BACKR}pt;color:var(--gold);margin-top:8mm}
 .back .bf{position:absolute;left:0;right:0;bottom:calc(${BACKIN}mm + 12mm);font-family:Inter;font-size:${BACKF}pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.back{hyphens:manual}
+.travel .back .bi{top:calc(9mm + 17mm);left:calc(9mm + 15.5mm);right:calc(9mm + 15.5mm)}
+.travel .back .bl{font-size:9pt}
+.travel .back .bb{font-size:6.6pt}
+.travel .back .bf{font-size:6.4pt}
 .toc td{border-bottom:.5pt dotted #D9CDB5;padding:2.3pt 6pt;font-size:${TOC}pt;line-height:1.3}
 .toc .part{font-family:'Cormorant Garamond';font-size:${TOCP}pt;color:var(--gold);padding-top:8pt;border:0}
 .travel .toc td{padding:1.4pt 4pt;line-height:1.2}
@@ -245,6 +256,7 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .mo .rood{color:#B5523B}.mo .blauw{color:#3E6E9E}
 .src p{border-left:1.5pt solid var(--goldl);padding-left:10pt;margin-bottom:6pt;font-size:${CARD}pt;hyphens:manual;break-inside:avoid}
 .src b{font-weight:500}
+.bib p{font-size:${BIB}pt}
 .bib{columns:${COLS};column-gap:5mm}
 p.inl{break-after:avoid}
 .avoid{break-inside:avoid}
