@@ -127,9 +127,17 @@ PLANETEN = ['Zon', 'Maan', 'Mercurius', 'Venus', 'Mars', 'Jupiter', 'Saturnus', 
 GROEPEN = ('A', 'B', 'C', 'D', 'E')
 
 
+TL = obj(titel=S, label=S)
+PATCH = obj(patch=arr(obj(pad=S, waarde=S)))   # herschrijfronde: pad -> nieuwe waarde (lijst/object als JSON-tekst)
+
+
 def schema(groep, facts=None):
-    if groep == 'A':   # Voor [Roepnaam] + Deel I + 02 Introductie
-        return obj(kern=obj(kernzin=S, groeizin=S), voor=S, deel1_quote=S,
+    if groep == 'K':   # kern vooraf: wat B t/m E van A nodig hebben (kern- en groeizin + PROFIEL)
+        return obj(kern=obj(kernzin=S, groeizin=S), karakter=arr(TL), valkuilen=arr(TL), valkuilen_pull=S)
+    if groep == 'patch':
+        return PATCH
+    if groep == 'A':   # Voor [Roepnaam] + Deel I + 02 Introductie (kern komt uit K)
+        return obj(voor=S, deel1_quote=S,
                    karakter=arr(STUK), valkuilen=arr(STUK), valkuilen_pull=S, talenten_intro=S, talenten=arr(STUK),
                    elementen=obj(titel=S, kaarten=arr(obj(element=EL_ENUM, tag=S, tekst=S)), verdeling=arr(S), pull=S),
                    herkenning_quote=S, introductie=arr(S))
@@ -156,8 +164,12 @@ def schema(groep, facts=None):
 
 # ---------- opdrachten per groep (velden, aantallen en lengtes = kit/CONTENT_V71.md) ----------
 OPDRACHT = {
+'K': """KERN · de rode draad van dit boek. Je schrijft hier alleen de basis; groep A t/m E schrijven daarna tegelijk verder en nemen dit letterlijk over.
+- kern: de kernzin (Zon, Maan, Ascendant en het dominante element) en de groeizin (Noordknoop, zwakste element, ontbrekend of terugkerend getal), elk één zin van 12 tot 25 woorden. Ze komen niet in het boek maar vormen de rode draad van alles.
+- karakter: PRECIES 6 stukken, wie {R} is in balans, alleen titel en label. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus").
+- valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans, zelfde vorm (titel en label). Eerlijk, met een knipoog, nooit hard; de schaduwkaarten van groep E sluiten erop aan.
+- valkuilen_pull: één zin van 9 tot 22 woorden, de kern van je valkuilen ("Je hoeft niet alles meteen, en niet alles alleen.").""",
 'A': """GROEP A · Voor {R}, Deel I Herkenning en 02 Introductie
-- kern: bepaal EERST de kernzin (Zon, Maan, Ascendant en het dominante element) en de groeizin (Noordknoop, zwakste element, ontbrekend of terugkerend getal), elk één zin van 12 tot 25 woorden. Ze komen niet in het boek maar vormen de rode draad van alles hieronder; de andere groepen krijgen ze mee.
 - voor: quotepagina "Voor {R}": 3 tot 4 zinnen, 40 tot 55 woorden: kernzin en groeizin in herkenningstaal, de groeizin begint met "Wat mag groeien:" (EN "What may grow:"). De laatste zin is precies "{herken_slot}" (het bouwscript zet er de vaste zin achter).
 - deel1_quote: één zin van 8 tot 14 woorden voor de opener van Deel I, in de vorm "{R}: [beeld van kern en buitenkant]."
 - karakter: PRECIES 6 stukken, wie {R} is in balans. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus"); tekst = 3 tot 4 zinnen, 28 tot 40 woorden, een herkenningsbeeld van gedrag en binnenwereld, vaak met een vraag aan het eind ("Herken je dat?"). Het eerste stuk begint met "{R}, ".
@@ -485,6 +497,47 @@ if os.environ.get('PROMPT_EXTRA'):   # testvariant B: extra achtergrond uit de v
                 + open(os.environ['PROMPT_EXTRA'], encoding='utf-8').read())
 
 
+TELWOORD = (('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten') if LANG == 'en' else
+            ('nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'))
+
+
+def _per_teken(f):
+    """(tien planeten, alle twaalf punten uit PLANETEN) per teken, zoals audit.py telt."""
+    return Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10] if p in f['planeten']), Counter(v['teken'] for v in f['planeten'].values())
+
+
+def telling_tekst(f):
+    """De telling per teken uitgeschreven, zodat de AI "N planeten in X" niet zelf telt (audit ving "vier planeten in Ram" bij drie)."""
+    tien, _ = _per_teken(f)
+    w = lambda n: TELWOORD[n] if n < len(TELWOORD) else str(n)
+    if LANG == 'en':
+        return ('COUNT IN WORDS (write it exactly like this, one sign at a time, never two signs added together): '
+                + '; '.join(f"{w(n)} planet{'s' if n > 1 else ''} in {nm(t)}" for t, n in tien.most_common()) + '; every other sign: no planets.')
+    return ('TELLING IN WOORDEN (schrijf het precies zo, per teken apart, nooit twee tekens samengeteld zoals "drie planeten in Vissen en Schorpioen"): '
+            + '; '.join(f"{w(n)} {'planeten' if n > 1 else 'planeet'} in {t}" for t, n in tien.most_common()) + '; alle andere tekens: geen planeten.')
+
+
+def _telfout(groepen, f):
+    """Vormcontrole vóór het bouwen: "N planeten in [teken]" tegen de feiten (zelfde regel als audit.py v5.0 #6)."""
+    tien, alle = _per_teken(f)
+    tk = {nm(t).lower(): t for t in TEKENS_ALLE}
+    telw = {x: i for i, x in enumerate(TELWOORD)} | ({'een': 1} if LANG == 'nl' else {})
+    rx = re.compile(r'\b(\d+|' + '|'.join(telw) + r') (?:planeten|planets|planeet|planet) (?:staan |stand |are )?in ('
+                    + '|'.join(map(re.escape, sorted(tk, key=len, reverse=True))) + r')\b')
+    fouten = {}
+    for g, c in groepen.items():
+        for pad, t in _teksten(c, ('kern',)):
+            if pad.startswith('integratie.maanden'):
+                continue
+            for m in rx.finditer(t.lower()):
+                n = int(m.group(1)) if m.group(1).isdigit() else telw[m.group(1)]
+                s = tk[m.group(2)]
+                if n not in (tien[s], alle[s]):
+                    fouten.setdefault(g, []).append(f'{pad}: "{m.group(0)}" klopt niet: in {nm(s)} staan {tien[s]} planeten (zie TELLING IN WOORDEN); '
+                                                    'noem elk teken apart met zijn eigen aantal')
+    return fouten
+
+
 def feiten_tekst(f, intake=None):
     """De FEITEN voor de AI. intake wordt bewust genegeerd (v7.1 §5: geen intake, geen citaten, geen levensfeiten)."""
     onb = f.get('tijd_onbekend')
@@ -511,7 +564,8 @@ def feiten_tekst(f, intake=None):
                + ' · '.join(f"{k['element']} {k['aantal']}{' (' + k['status'] + ')' if k['status'] else ''}: {k['wie_v7']}" for k in f['el_kaarten']),
                'ELEMENTEN IN GEWONE WOORDEN (vaste tekst die het bouwscript boven de elementkaarten zet): ' + f['el_lead_v7'],
                'MODALITEITEN (alleen als tempo noemen: beginnen, volhouden, meebewegen): ' + ', '.join(f'{k} {v}' for k, v in f['modaliteiten'].items()),
-               'PLANETEN PER TEKEN (tien planeten): ' + ', '.join(f'{t} {n}' for t, n in Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10]).most_common())]
+               'PLANETEN PER TEKEN (tien planeten): ' + ', '.join(f'{t} {n}' for t, n in Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10]).most_common()),
+               telling_tekst(f)]
     if not onb:
         regels.append('PLANETEN PER HUIS: ' + ', '.join(f'huis {k}: {v}' for k, v in sorted(f['huizen_telling'].items(), key=lambda kv: int(kv[0]))))
     regels += ['RETROGRADE: ' + (', '.join(f['retrograde']) or 'geen'),
@@ -612,15 +666,22 @@ def opdracht(groep, f, kern=None):
     if f.get('tijd_onbekend'):
         tekst += ('\n- GEBOORTETIJD ONBEKEND (sectie 17 regel 17): geen Ascendant, geen huizen, geen levensgebieden, de kernzin zonder Ascendant. '
                   'Labels en bronnen noemen alleen planeet in teken. Velden die over de Ascendant of de Midhemel gaan, vul je met de Zon of laat je leeg waar dat staat.')
-    hw = _heerser_wankel(f) if groep in ('A', 'B') else None
+    hw = _heerser_wankel(f) if groep in ('K', 'A', 'B') else None
     if hw:   # v4.9 D3: bij een geboortetijd "ongeveer" mag dit niet alleen op de chartheerser rusten
         tekst += (f"\n- LET OP (geboortetijd bij benadering): de chartheerser is {hw[0]}, maar kan ook {hw[1]} zijn. "
-                  + ('Laat de karakterstukken' if groep == 'A' else 'Laat de Tikkun')
+                  + ('Laat de karakterstukken' if groep in ('K', 'A') else 'Laat de Tikkun')
                   + f" niet alleen op {hw[0]} als chartheerser rusten: onderbouw ze ook met plaatsingen die niet van de geboortetijd afhangen.")
-    if kern and groep != 'A':
-        tekst += f"\n\nRODE DRAAD (uit groep A). Laat dit idee doorklinken in je eigen woorden en beelden, met nieuwe voorbeelden. Citeer of parafraseer de kern- en groeizin hooguit één keer in je hele groep; de lezer heeft ze al gelezen. Herhaal geen woordgroep van vier woorden uit de kernzin (de controle keurt dat af):\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}"
+    if kern and groep == 'A' and kern.get('skelet'):   # A houdt de kern letterlijk aan (vormcontrole controleert dat)
+        sk = kern['skelet']
+        rij = lambda xs: '\n'.join(f"  {i + 1}. titel: {x['titel']} · label: {x['label']}" for i, x in enumerate(xs))
+        tekst += (f"\n\nVASTGESTELD IN DE KERN (de andere groepen bouwen hierop). Neem titel en label van karakter en valkuilen letterlijk over, "
+                  f"in deze volgorde, en schrijf er de tekst bij; valkuilen_pull letterlijk. Kernzin en groeizin zijn de rode draad van je teksten; "
+                  f"herhaal geen woordgroep van vier woorden eruit.\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}\n"
+                  f"Karakter:\n{rij(sk['karakter'])}\nValkuilen:\n{rij(sk['valkuilen'])}\nvalkuilen_pull: {sk['valkuilen_pull']}")
+    if kern and groep not in ('A', 'K'):
+        tekst += f"\n\nRODE DRAAD (uit de kern). Laat dit idee doorklinken in je eigen woorden en beelden, met nieuwe voorbeelden. Citeer of parafraseer de kern- en groeizin hooguit één keer in je hele groep; de lezer heeft ze al gelezen. Herhaal geen woordgroep van vier woorden uit de kernzin (de controle keurt dat af):\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}"
         if kern.get('profiel') and groep in ('C', 'D', 'E'):   # vastgesteld in groep A; alles hier sluit erop aan
-            tekst += "\n\nPROFIEL (al geschreven in groep A, als feit; prompts, reflectievragen, gedachten, schaduw en ankers spreken dit niet tegen):\n" + kern['profiel']
+            tekst += "\n\nPROFIEL (vastgesteld in de kern, als feit; prompts, reflectievragen, gedachten, schaduw en ankers spreken dit niet tegen):\n" + kern['profiel']
     return tekst
 
 
@@ -630,21 +691,37 @@ def profiel(a):
     return f"Karakter in balans: {r(a.get('karakter'))}\nValkuilen uit balans: {r(a.get('valkuilen'))}\nKern van de valkuilen: {a.get('valkuilen_pull', '')}"
 
 
-def _call(client, groep, f, feiten, kern=None, vorige=None, correcties=None, effort='high'):
+# Effort per aanroep: K, A t/m E en patch. BLUEPRINT_EFFORT="D=high,patch=low" past er één aan;
+# BLUEPRINT_EFFORT=oud = het gedrag van vóór dec 2026 (alles high, afgekeurde groepen helemaal opnieuw).
+EFFORT = dict(K='medium', A='high', B='high', C='high', D='medium', E='medium', patch='medium')
+_E = os.environ.get('BLUEPRINT_EFFORT', '').strip()
+HEEL_OPNIEUW = _E == 'oud'
+if HEEL_OPNIEUW:
+    EFFORT = {k: 'high' for k in EFFORT}
+elif _E:
+    EFFORT.update(dict(x.split('=', 1) for x in _E.replace(' ', '').split(',') if '=' in x))
+LAGER = {'max': 'xhigh', 'xhigh': 'high', 'high': 'medium', 'medium': 'low'}
+
+
+class Afgekapt(RuntimeError):
+    """Antwoord eindigde op max_tokens (denkwerk telt mee in de 64k): nooit stil op dezelfde manier opnieuw."""
+
+
+def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=print):
+    """Eén aanroep. groep = K, A t/m E of 'patch:<G>'; extra = herstelopdracht (patch of volledige herschrijving)."""
+    g = groep.split(':')[-1]
+    vorm = 'patch' if groep.startswith('patch') else g
     msgs = [{'role': 'user', 'content': [{'type': 'text', 'text': feiten, 'cache_control': {'type': 'ephemeral'}},
-                                         {'type': 'text', 'text': opdracht(groep, f, kern)}]}]
-    if vorige is not None:
-        msgs += [{'role': 'assistant', 'content': json.dumps(vorige, ensure_ascii=False)},
-                 {'role': 'user', 'content': 'De controle vond deze problemen in jouw tekst:\n- ' + '\n- '.join(correcties)
-                  + '\nSchrijf de volledige JSON van deze groep opnieuw met alle correcties. Herschrijf de betreffende zinnen vanuit de feiten (niet alleen een woord vervangen) en laat de rest zo goed mogelijk staan.'}]
+                                         {'type': 'text', 'text': opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')}]}]
     import anthropic, time
+    t0 = time.time()
     for poging in range(4):   # de SDK herhaalt geen fout die midden in een stream komt (api_error/overloaded) → zelf doen
         try:
             with client.beta.messages.stream(
                 model=MODEL, max_tokens=64000,
                 system=[{'type': 'text', 'text': SYSTEEM, 'cache_control': {'type': 'ephemeral'}}],
                 messages=msgs,
-                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': schema(groep, f)}},
+                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': schema(vorm, f)}},
                 betas=['server-side-fallback-2026-07-01'], extra_body={'fallbacks': 'default'},
             ) as stream:
                 msg = stream.get_final_message()
@@ -653,41 +730,172 @@ def _call(client, groep, f, feiten, kern=None, vorige=None, correcties=None, eff
             status = getattr(e, 'status_code', None)
             if poging == 3 or (status is not None and 400 <= status < 500 and status not in (408, 409, 429)):
                 raise
-            print(f'schrijflaag groep {groep}: API-fout ({e.__class__.__name__} {status}), poging {poging + 2} over {30 * (poging + 1)}s', flush=True)
+            log(f'schrijflaag {groep}: API-fout ({e.__class__.__name__} {status}), poging {poging + 2} over {30 * (poging + 1)}s')
             time.sleep(30 * (poging + 1))
+    u = msg.usage
+    log(f"schrijflaag {groep} ({effort}, {time.time() - t0:.0f}s, {msg.stop_reason}): in {u.input_tokens} (cache gelezen {u.cache_read_input_tokens or 0}, "
+        f"cache geschreven {getattr(u, 'cache_creation_input_tokens', 0) or 0}) · uit {u.output_tokens}")
     if msg.stop_reason == 'refusal':
-        raise RuntimeError(f'schrijflaag groep {groep}: geweigerd ({getattr(msg, "stop_details", None)})')
+        raise RuntimeError(f'schrijflaag {groep}: geweigerd ({getattr(msg, "stop_details", None)})')
     if msg.stop_reason == 'max_tokens':
-        # Het denkwerk telt mee in de 64k; één keer opnieuw met minder denkruimte in plaats van de hele order laten falen.
-        if effort == 'high':
-            print(f'schrijflaag groep {groep}: afgekapt (max_tokens), opnieuw met effort medium', flush=True)
-            return _call(client, groep, f, feiten, kern, vorige, correcties, effort='medium')
-        raise RuntimeError(f'schrijflaag groep {groep}: afgekapt (max_tokens)')
-    return json.loads(''.join(b.text for b in msg.content if b.type == 'text')), msg.usage
+        raise Afgekapt(f'schrijflaag {groep}: afgekapt op max_tokens bij effort {effort} (uit {u.output_tokens} tokens)')
+    return json.loads(''.join(b.text for b in msg.content if b.type == 'text')), u
 
 
-def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=print):
-    """Schrijft (of herschrijft) de gevraagde groepen. Groep A eerst (kern- en groeizin = rode draad), daarna de rest
-    parallel. vorige/correcties: {groep: json} / {groep: [problemen]}. intake wordt niet gebruikt (v7.1 §5)."""
-    import anthropic
-    client = anthropic.Anthropic(api_key=os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('CLAUDE_API_KEY'))
+def _schrijf_een(client, groep, f, feiten, kern, effort, extra=None, log=print):
+    """Afgekapt = fout: één keer opnieuw op een lagere effort (gelogd), daarna niet meer."""
+    try:
+        return _call(client, groep, f, feiten, kern, effort, extra, log)
+    except Afgekapt as e:
+        if effort not in LAGER:
+            raise
+        log(f'{e}; één keer opnieuw met effort {LAGER[effort]}')
+        return _call(client, groep, f, feiten, kern, LAGER[effort], extra, log)
+
+
+# ---------- herschrijfronde: alleen de afgekeurde velden ----------
+def _tokens(pad):
+    return [int(t[1:-1]) if t.startswith('[') else t for t in re.findall(r'\[\d+\]|[^.\[\]]+', pad)]
+
+
+def _haal(d, pad):
+    for t in _tokens(pad) if isinstance(pad, str) else pad:
+        d = d[t]
+    return d
+
+
+def _subschema(s, pad):
+    for t in _tokens(pad):
+        s = s['items'] if isinstance(t, int) else s['properties'][t]
+    return s
+
+
+def _past(s, v):
+    """Klopt v met het JSON-schema s (object/array/string/enum, zoals in schema())?"""
+    if s.get('type') == 'object':
+        return isinstance(v, dict) and set(v) == set(s['properties']) and all(_past(s['properties'][k], v[k]) for k in v)
+    if s.get('type') == 'array':
+        return isinstance(v, list) and all(_past(s['items'], x) for x in v)
+    return isinstance(v, str) and ('enum' not in s or v in s['enum'])
+
+
+def paden_voor(melding, c):
+    """Welke velden van groep c horen bij deze melding: het pad vooraan ("karakter[2].tekst: ..."), anders de velden waarin
+    een geciteerd stuk ("...") of een em-dash staat. Leeg = niet toe te wijzen (dan de hele groep opnieuw)."""
+    m = re.match(r'^([A-Za-z_]+(?:\[\d+\])?(?:\.[A-Za-z_]+(?:\[\d+\])?)*)', melding)
+    if m:
+        try:
+            _haal(c, m.group(1))
+            return [m.group(1)]
+        except (KeyError, IndexError, TypeError):
+            pass
+    norm = lambda t: ' '.join(re.findall(r"[a-zà-ÿ0-9']+", t.lower()))
+    stukken = [' '.join(norm(s.rstrip('…')).split()[:8]) for s in re.findall(r'"([^"]{3,})"', melding)]
+    uit = []
+    for pad, t in _teksten(c, ()):
+        nt = f' {norm(t)} '
+        if ('—' in melding and '—' in t) or any(s and f' {s} ' in nt for s in stukken):
+            uit.append(pad)
+    return uit[:12]
+
+
+def pas_patch(c, patch, toegestaan, s):
+    """Voegt een patch [{pad, waarde}] samen in een kopie van groep c. Alleen gevraagde paden (of daaronder), bestaand, met het
+    juiste type (tekst blijft tekst; lijst/object als JSON-tekst die aan het schema voldoet). Anders ValueError en niets toegepast."""
+    nieuw = json.loads(json.dumps(c))
+    for p in patch:
+        pad, w = p.get('pad', ''), p.get('waarde')
+        if not any(pad == a or pad.startswith((a + '.', a + '[')) for a in toegestaan):
+            raise ValueError(f'patch: pad {pad!r} is niet gevraagd')
+        try:
+            oud, ss = _haal(nieuw, pad), _subschema(s, pad)
+        except (KeyError, IndexError, TypeError):
+            raise ValueError(f'patch: onbekend pad {pad!r}')
+        if not isinstance(oud, str):
+            try:
+                w = json.loads(w)
+            except (TypeError, ValueError):
+                raise ValueError(f'patch: {pad} verwacht een {type(oud).__name__} als JSON')
+        if type(w) is not type(oud) or not _past(ss, w):
+            raise ValueError(f'patch: {pad} heeft het verkeerde type of de verkeerde velden')
+        *ouder, laatste = _tokens(pad)
+        _haal(nieuw, ouder)[laatste] = w
+    return nieuw
+
+
+def herstel_opdracht(meldingen, c):
+    """(extra opdracht, toegestane paden) voor de afgekeurde velden van één groep; (None, []) als niets toe te wijzen is."""
+    per, los = {}, []
+    for m in meldingen:
+        ps = paden_voor(m, c)
+        for p in ps:
+            per.setdefault(p, []).append(m)
+        if not ps:
+            los.append(m)
+    if not per:
+        return None, []
+    regels = [f"- pad: {p}\n  melding: {' | '.join(ms)}\n  huidige waarde: {json.dumps(_haal(c, p), ensure_ascii=False)}" for p, ms in per.items()]
+    tekst = ('HERSTEL. De controle keurde alleen de velden hieronder af; de rest van deze groep blijft staan. '
+             'Lever {"patch": [{"pad": ..., "waarde": ...}]} met precies deze paden. Voor een tekstveld is waarde de nieuwe tekst; '
+             'voor een lijst of object de volledige nieuwe waarde als JSON-tekst met dezelfde velden. Herschrijf de betreffende zinnen '
+             'vanuit de feiten (niet alleen een woord vervangen), houd je aan de regels van de opdracht hierboven en laat wat goed is staan.\n'
+             + '\n'.join(regels))
+    if los:
+        tekst += '\nAlgemene melding over deze groep (houd er in de velden hierboven rekening mee):\n- ' + '\n- '.join(los)
+    return tekst, list(per)
+
+
+def skelet(a):
+    """Titel en label van karakter en valkuilen plus valkuilen_pull: wat de kern vastlegt en A letterlijk overneemt."""
+    tl = lambda xs: [{'titel': x.get('titel', ''), 'label': x.get('label', '')} for x in xs or []]
+    return {'karakter': tl(a.get('karakter')), 'valkuilen': tl(a.get('valkuilen')), 'valkuilen_pull': a.get('valkuilen_pull', '')}
+
+
+def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=print, client=None):
+    """Ronde 1 (geen vorige): eerst de korte kernaanroep K (kern- en groeizin + PROFIEL), daarna A t/m E tegelijk.
+    Herschrijfronde (vorige/correcties = {groep: json} / {groep: [meldingen]}): per groep alleen de afgekeurde velden als patch,
+    allemaal tegelijk, met de kern uit de vorige ronde; een groep zonder toe te wijzen veld gaat helemaal opnieuw.
+    intake wordt niet gebruikt (v7.1 §5)."""
+    if client is None:
+        import anthropic
+        client = anthropic.Anthropic(api_key=os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('CLAUDE_API_KEY'))
     feiten = feiten_tekst(f)
     vorige, correcties, out = vorige or {}, correcties or {}, {}
-
-    def run(gs, kern):
-        with ThreadPoolExecutor(max(1, len(gs))) as ex:
-            futs = {g: ex.submit(_call, client, g, f, feiten, kern, vorige.get(g), correcties.get(g)) for g in gs}
-            for g, fu in futs.items():
-                out[g], usage = fu.result()
-                log(f"schrijflaag {g}: in {usage.input_tokens} (cache gelezen {usage.cache_read_input_tokens or 0}, "
-                    f"cache geschreven {getattr(usage, 'cache_creation_input_tokens', 0) or 0}) · uit {usage.output_tokens}")
-    if 'A' in groepen:
-        run(['A'], None)
-    a = out.get('A') or vorige.get('A') or {}
-    kern = dict(a['kern'], profiel=profiel(a)) if a.get('kern') else None
-    rest = [g for g in groepen if g != 'A']
-    if rest:
-        run(rest, kern)
+    a = vorige.get('A') or {}
+    if a.get('kern'):
+        kern = dict(a['kern'], profiel=profiel(a), skelet=a['kern'].get('skelet') or skelet(a))
+    else:
+        k, _ = _schrijf_een(client, 'K', f, feiten, None, EFFORT['K'], log=log)
+        kern = dict(k['kern'], profiel=profiel(k), skelet=skelet(k))
+    taken = {}
+    for g in groepen:
+        extra, paden = (None, []) if HEEL_OPNIEUW or g not in vorige else herstel_opdracht(correcties.get(g, []), vorige[g])
+        if extra:
+            taken[g] = ('patch', extra, paden)
+        elif g in vorige:
+            taken[g] = ('volledig', 'De controle vond deze problemen in de vorige versie van deze groep:\n- ' + '\n- '.join(correcties.get(g, []))
+                        + '\nVorige versie:\n' + json.dumps(vorige[g], ensure_ascii=False)
+                        + '\nSchrijf de volledige JSON van deze groep opnieuw met alle correcties en laat de rest zo goed mogelijk staan.', None)
+        else:
+            taken[g] = ('volledig', None, None)
+    with ThreadPoolExecutor(max(1, len(taken))) as ex:
+        futs = {g: ex.submit(_schrijf_een, client, ('patch:' + g) if soort == 'patch' else g, f, feiten, kern,
+                             EFFORT['patch' if soort == 'patch' else g], extra, log) for g, (soort, extra, _) in taken.items()}
+        for g, fu in futs.items():
+            soort, _, paden = taken[g]
+            res, _ = fu.result()
+            if soort == 'patch':
+                try:
+                    out[g] = pas_patch(vorige[g], res.get('patch') or [], paden, schema(g))
+                except ValueError as e:   # geweigerd: de groep blijft zoals hij was, de volgende controle vindt het opnieuw
+                    log(f'schrijflaag {g}: patch geweigerd ({e})')
+            elif _past(schema(g), res):
+                out[g] = res
+            else:
+                raise RuntimeError(f'schrijflaag {g}: antwoord past niet in het schema')
+    if 'A' in out:   # kern- en groeizin komen uit K (of de vorige ronde); A houdt ze letterlijk aan
+        out['A']['kern'] = {'kernzin': kern['kernzin'], 'groeizin': kern['groeizin'],
+                            'skelet': kern['skelet'] if taken['A'][0] == 'volledig' else skelet(out['A'])}
     return out
 
 
@@ -921,6 +1129,14 @@ def vormcontrole(groepen, f, leesbaar=True):
                     p.append(f'{pad}: {w} heeft {el_aantal[e]} planeet/planeten; schrijf "{"weinig" if el_aantal[e] == 1 else "het minst"}" in plaats van een woord voor tekort')
                     break
         if g == 'A':
+            sk = (c.get('kern') or {}).get('skelet')
+            if sk:   # A houdt de kern letterlijk aan: C, D en E kregen dit PROFIEL al mee
+                for lijst in ('karakter', 'valkuilen'):
+                    for i, (x, y) in enumerate(zip(c[lijst], sk[lijst])):
+                        p += [f'{lijst}[{i}].{k} moet letterlijk "{y[k]}" zijn (vastgesteld in de kern; groep C, D en E bouwen erop)'
+                              for k in ('titel', 'label') if x.get(k, '').strip() != y[k].strip()]
+                if c['valkuilen_pull'].strip() != sk['valkuilen_pull'].strip():
+                    p.append(f'valkuilen_pull moet letterlijk "{sk["valkuilen_pull"]}" zijn (vastgesteld in de kern)')
             if sorted(k['element'] for k in c['elementen']['kaarten']) != ['aarde', 'lucht', 'vuur', 'water']:
                 p.append('elementen.kaarten: elk element precies één keer')
             if not c['voor'].rstrip().endswith(FR['herken_slot']):
@@ -1044,8 +1260,8 @@ def vormcontrole(groepen, f, leesbaar=True):
                     plek.setdefault(' '.join(w[i:i + 5]), set()).add((g, pad))
         for ng, waar in sorted(plek.items(), key=lambda x: -len(x[1])):
             if len(waar) > 4 and R.lower() not in ng and not any(ng in v.lower() for v in FR.values() if isinstance(v, str)):
-                for g in sorted({g for g, _ in waar}):
-                    fouten.setdefault(g, []).append(f'"{ng}" staat op {len(waar)} plekken in het boek; zeg het daar met een ander beeld of voorbeeld')
+                g = Counter(g for g, _ in waar).most_common(1)[0][0]   # één groep (de meeste plekken) herschrijft, niet allemaal
+                fouten.setdefault(g, []).append(f'"{ng}" staat op {len(waar)} plekken in het boek; zeg het daar met een ander beeld of voorbeeld')
                 break
     kz = ((groepen.get('A') or {}).get('kern') or {}).get('kernzin', '')
     if leesbaar and kz and set(groepen) == set(GROEPEN):   # 12: het beeld van de kernzin (2+ eigen woorden in één zin) in hooguit 4 velden
@@ -1070,6 +1286,8 @@ def vormcontrole(groepen, f, leesbaar=True):
             if n > WOORD_GRENS:
                 g, ng = waar[w].most_common(1)[0]
                 fouten.setdefault(g, []).append(f'het woord "{w}" staat {n} keer in het boek (hooguit {WOORD_GRENS}), {ng} keer in deze groep; gebruik hier andere woorden en beelden')
+    for g, xs in _telfout(groepen, f).items():   # telling per teken al hier, niet pas in de audit na het bouwen
+        fouten.setdefault(g, []).extend(xs)
     # P8: "[planeet] in [teken]" moet kloppen met de FEITEN (reviews vonden "Jupiter in Leeuw" bij Jupiter in Tweelingen).
     # Kalender en lagen overslaan: daar staan lopende planeten (transits) in een ander teken.
     TEKENS = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
@@ -1188,6 +1406,14 @@ if __name__ == '__main__':
     huis = 'in the house of' if LANG == 'en' else 'in het huis van'
     assert not _gebied_fout(perm(f"{goed.split(',')[0]}, {huis} {kort[0]}."), fk)
     assert len(_gebied_fout(perm(f"{goed.split(',')[0]}, {huis} {kort[1]}."), fk)) == 1
+    assert '{' not in opdracht('K', f).replace('{R}', '')
+    # telling per teken al in de vormcontrole (audit ving "vier planeten in Ram" bij drie pas na het bouwen)
+    ft = dict(f, planeten={'Zon': {'teken': 'Ram'}, 'Mars': {'teken': 'Ram'}, 'Venus': {'teken': 'Ram'}, 'Maan': {'teken': 'Vissen'}})
+    tz = ('Four planets in Aries is your strongest colour. Three planets in Aries. One planet in Pisces. Three planets in Pisces and Scorpio.' if LANG == 'en' else
+          'Met vier planeten in Ram is dat je sterkste kleur. Drie planeten in Ram. Eén planeet in Vissen. Met drie planeten in Vissen en Schorpioen.')
+    tf = _telfout({'A': {'voor': tz}}, ft)['A']
+    assert len(tf) == 2 and any(x in tf[0] for x in ('"four planets in aries"', '"vier planeten in ram"')) and any(x in tf[1] for x in ('"three planets in pisces"', '"drie planeten in vissen"')), tf
+    assert ('three planets in Aries' if LANG == 'en' else 'drie planeten in Ram') in telling_tekst(ft)
     if LANG == 'en':
         print('writer ok (en: schema, opdrachten en toonblok)')
         sys.exit(0)

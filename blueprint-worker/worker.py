@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """SZINN Blueprint-worker. Draait de kit volledig automatisch per order:
-datalaag → schrijflaag (Claude) → vormcontrole → bouwen (digitaal + binnenwerk + omslag) → audit.py 3× →
-bij ✗ de betreffende tekst herschrijven en opnieuw bouwen (regenerate, not patch) → oplevering via callback.
+datalaag → schrijflaag (Claude: kern, dan groep A t/m E tegelijk) → vormcontrole → bouwen (eerst A4 Digitaal, bij OK alle
+edities + binnenwerk + omslag) → audit.py 3× → bij ✗ alleen de afgekeurde velden herschrijven en opnieuw bouwen → oplevering via callback.
 
 Draait als GitHub Actions-workflow in de private runner-repo (kit + .github/workflows/blueprint.yml), één run per job.
 Opslag is de repo zelf: release "order-<id>" (PDF's, auditrapport, job.tar.gz voor de rugbreedte) en release
@@ -161,16 +161,21 @@ EINDE = {'digitaal': ('_v7_A4_Digitaal', '_v7_A4_Digital_EN'), 'a5digitaal': ('_
          'a4boek': ('_v7_A4_Boek', '_v7_A4_Book_EN'), 'a5boek': ('_v7_A5_Travel_Edition_Boek', '_v7_A5_Travel_Edition_Book_EN')}
 
 
-def bouwen(job_dir, rug=None):
+def bouwen(job_dir, rug=None, soorten=None):
     """Bouwt de vier edities en de Print&Bind-bestanden van het A5 Boek (binnenwerk + omslag, §12.1).
-    Geeft {soort: pad zonder extensie} voor digitaal, a5digitaal, a4boek, a5boek, binnenwerk en omslag."""
+    Geeft {soort: pad zonder extensie} voor digitaal, a5digitaal, a4boek, a5boek, binnenwerk en omslag.
+    soorten = alleen die edities (geen drukbestanden): een snelle eerste audit op de A4 Digitaal."""
     uit = {}
     for soort, fmt, ed in EDITIES:
+        if soorten and soort not in soorten:
+            continue
         r = run([datalaag.py(), os.path.join(SCRIPTS, 'build_blueprint.py')], job_dir, {'BP_JOB': job_dir, 'SZINN_FORMAAT': fmt, 'SZINN_EDITIE': ed})
         if r.returncode:
             raise RuntimeError(f'bouwen {soort} mislukt: {r.stderr[-1500:]}')
         einde = EINDE[soort][os.environ.get('BLUEPRINT_LANG', 'nl').startswith('en')]   # rug-run: taal uit current.json
         uit[soort] = max(glob.glob(os.path.join(job_dir, f'*{einde}_print.html')), key=os.path.getmtime)[:-len('_print.html')]
+    if soorten:
+        return uit
     r = run([datalaag.py(), os.path.join(SCRIPTS, 'book.py')] + ([str(rug)] if rug else []), job_dir, {'BP_JOB': job_dir, 'SZINN_FORMAAT': 'A5'})
     if r.returncode:
         raise RuntimeError(f'drukbestanden mislukt: {r.stderr[-1500:]}')
@@ -196,10 +201,12 @@ def corpus_zonder(order_id, geboortenaam):
 def audit(job_dir, bestanden, f, order_id, heeft_intake):
     """audit.py drie keer per editie op dezelfde versie (v7.1 §15). Geeft (ok, fouten, uitvoer per editie)."""
     andere = corpus_zonder(order_id, f['geboortenaam'])
-    edities = [bestanden[s] + '_print.html' for s, *_ in EDITIES]
+    edities = [bestanden[s] + '_print.html' for s, *_ in EDITIES if s in bestanden]
     fouten, uitvoer, ok = [], [], True
     try:
         for soort, _, ed in EDITIES:
+            if soort not in bestanden:
+                continue
             b = bestanden[soort]
             cmd = [datalaag.py(), os.path.join(SCRIPTS, 'audit.py'), os.path.join(job_dir, 'klant_chart.json'), b + '_print.html',
                    f['geboortenaam'], str(f['dag']), str(f['maand']), str(f['jaar']), '--andere', andere, '--voornaam', f['voornaam'],
@@ -268,6 +275,7 @@ def samenvoegen(groepen):
     c = {}
     for g in writer.GROEPEN:
         c.update(groepen[g])
+    c['kern'] = {k: v for k, v in (c.get('kern') or {}).items() if k != 'skelet'}   # skelet = alleen voor de vormcontrole
     return c
 
 
@@ -358,8 +366,12 @@ def genereer(job):
             continue
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
-        bestanden = bouwen(job_dir)
+        # eerst alleen de A4 Digitaal: valt de audit daarop, dan hoeven de andere drie edities en de drukbestanden niet
+        bestanden = bouwen(job_dir, soorten=('digitaal',))
         ok, laatste, uitvoer = audit(job_dir, bestanden, f, oid, bool(intake.strip()))
+        if ok:
+            bestanden = bouwen(job_dir)
+            ok, laatste, uitvoer = audit(job_dir, bestanden, f, oid, bool(intake.strip()))
         log(oid, f"ronde {ronde}: audit {'OK (3×)' if ok else laatste}")
         if ok:
             break
