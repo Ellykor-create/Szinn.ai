@@ -119,7 +119,7 @@ sa = next(a['kw']['output_config']['format']['schema'] for a in nep.aanroepen if
 assert list(sa['properties']) == ['v0', 'v1'] and sa['properties']['v0'] == {'type': 'string'}, sa   # alleen de gevraagde paden
 assert 'valkuilen' not in ta.split('HERSTEL.')[1], 'niet-afgekeurde velden gingen mee'
 assert uit2['A']['karakter'][1]['tekst'] == 'NIEUW' and uit2['A']['voor'] == 'NIEUW' and uit2['A']['karakter'][0] == VORIGE['A']['karakter'][0]
-assert uit2['D']['integratie']['maanden'][1] == {'titel': 'NIEUW', 'vraagt': 'NIEUW', 'transits': 'NIEUW'}
+assert uit2['D']['integratie']['maanden'][1] == dict(VORIGE['D']['integratie']['maanden'][1], transits='NIEUW')   # alleen de transits
 assert uit2['D']['integratie']['maanden'][0] == VORIGE['D']['integratie']['maanden'][0] and uit2['D']['integratie']['gaven'] == VORIGE['D']['integratie']['gaven']
 assert all(a['kw']['output_config']['effort'] == writer.EFFORT['patch'] for a in nep.aanroepen)
 c = VORIGE['D']; m1 = {'titel': 'y', 'vraagt': 'y', 'transits': 'y'}
@@ -133,6 +133,32 @@ for paden, slecht in ((['integratie.maanden[9]'], {'v0': m1}), (['integratie.maa
     except ValueError:
         pass
 assert writer.pas_patch(c, {'v0': 'y'}, ['integratie.maanden[1].transits'], writer.schema('D'))['integratie']['maanden'][1]['transits'] == 'y'
+# test 3: audit-melding met een citaat dat ook in kern.skelet staat (karaktertitel) -> alleen het veld in A, nooit kern
+A3 = json.loads(json.dumps(VORIGE['A'])); A3['karakter'][1]['titel'] = 'Denkt sneller dan ze praat'
+A3['kern']['skelet'] = writer.skelet(A3)
+ex, ps = writer.herstel_opdracht(['derde persoon over de klant: "Denkt sneller dan ze praat"'], A3, 'A')
+assert ps == ['karakter[1].titel'] and writer.past_maat(writer.patch_schema('A', ps)), ps
+# de herschreven titel wordt het nieuwe kernstuk (de kern kan dat ene stuk niet meer zelf herstellen)
+nep4 = Nep(antwoord, duur=0)
+u4 = writer.schrijf(F, groepen=['A'], vorige={**VORIGE, 'A': A3}, correcties={'A': ['derde persoon over de klant: "Denkt sneller dan ze praat"']}, log=log.append, client=nep4)
+assert u4['A']['karakter'][1]['titel'] == 'NIEUW' and u4['A']['kern']['skelet']['karakter'][1]['titel'] == 'NIEUW'
+assert not any('moet letterlijk' in m for m in writer.vormcontrole({'A': u4['A']}, F, leesbaar=False).get('A', []))
+# onbekend pad of pad onder kern: geen crash, terugval op de hele groep
+assert writer.herstel_opdracht(['kern.skelet.karakter[0].titel: x', 'bestaatniet[3].x: y'], A3, 'A') == (None, [])
+assert writer.herstel_opdracht(['huis klopt niet met de datalaag: Pluto (huis 7) in het levensgebied van huis 8: "geen tekst die hier staat"'], A3, 'A') == (None, [])
+nep5 = Nep(antwoord, duur=0); log.clear()
+u5 = writer.schrijf(F, groepen=['A'], vorige={**VORIGE, 'A': A3}, correcties={'A': ['kern.skelet.karakter[0].titel: x']}, log=log.append, client=nep5)
+assert not nep5.aanroepen[0]['patch'] and any('hele groep opnieuw' in x for x in log), log
+orig = writer.herstel_opdracht
+writer.herstel_opdracht = lambda *a: (_ for _ in ()).throw(KeyError('kern'))
+log.clear(); writer.schrijf(F, groepen=['A'], vorige={**VORIGE, 'A': A3}, correcties={'A': ['x']}, log=log.append, client=Nep(antwoord, duur=0))
+writer.herstel_opdracht = orig
+assert any('KeyError' in x and 'hele groep opnieuw' in x for x in log), log
+# audit-meldingen van test 3 (huis, kalender) komen bij het juiste veld
+D3 = json.loads(json.dumps(VORIGE['D'])); D3['integratie']['maanden'][1]['transits'] = 'Op 10 april steunt Saturnus ook je Uranus, eenmalig in deze jaren. Meer.'
+assert writer.herstel_opdracht(['kalender: transit Saturnus → Uranus 10 april zonder korte betekenis-zin erbij in "Op 10 april steunt Saturnus ook je Uranus, eenmalig in deze jaren."'], D3, 'D')[1] == ['integratie.maanden[1].transits']
+print('test 3 ok: citaat uit kern → veld in A, onbekend pad/kern/uitzondering → hele groep, audit-meldingen → juist veld')
+
 # te veel afgekeurde velden voor de maat -> de hele groep opnieuw (gewoon groepsschema)
 veel = [f'{p}: te lang' for p, _ in writer._teksten(VORIGE['B'], ())]
 assert writer.herstel_opdracht(veel, VORIGE['B'], 'B') == (None, [])

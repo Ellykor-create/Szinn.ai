@@ -164,7 +164,7 @@ OPDRACHT = {
 'K': """KERN · de rode draad van dit boek. Je schrijft hier alleen de basis; groep A t/m E schrijven daarna tegelijk verder en nemen dit letterlijk over.
 - kern: de kernzin (Zon, Maan, Ascendant en het dominante element) en de groeizin (Noordknoop, zwakste element, ontbrekend of terugkerend getal), elk één zin van 12 tot 25 woorden. Ze komen niet in het boek maar vormen de rode draad van alles.
 - karakter: PRECIES 6 stukken, wie {R} is in balans, alleen titel en label. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus").
-- valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans, zelfde vorm (titel en label). Eerlijk, met een knipoog, nooit hard; de schaduwkaarten van groep E sluiten erop aan.
+- valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans, zelfde vorm (titel en label). Titels en labels zeggen elk iets eigens uit hun eigen plaatsing; herhaal daarin het beeld van de kernzin niet. Eerlijk, met een knipoog, nooit hard; de schaduwkaarten van groep E sluiten erop aan.
 - valkuilen_pull: één zin van 9 tot 22 woorden, de kern van je valkuilen ("Je hoeft niet alles meteen, en niet alles alleen.").""",
 'A': """GROEP A · Voor {R}, Deel I Herkenning en 02 Introductie
 - voor: quotepagina "Voor {R}": 3 tot 4 zinnen, 40 tot 55 woorden: kernzin en groeizin in herkenningstaal, de groeizin begint met "Wat mag groeien:" (EN "What may grow:"). De laatste zin is precies "{herken_slot}" (het bouwscript zet er de vaste zin achter).
@@ -688,6 +688,13 @@ def _heerser_wankel(f):
             return w['chartheerser_van'], w['chartheerser_naar']
 
 
+# Velden die de kernzin bewust dragen (vaste opbouw: Voor, "in één zin", de zin om mee te nemen, Tot slot); alle andere velden
+# kiezen een eigen beeld. Test 3: met de kernzin als "rode draad" in elke groep stond het beeld in 17 velden.
+KERN_DRAGERS = {'A': ['voor'], 'B': ['overzicht.een_zin'], 'E': ['zin_mee', 'tot_slot[0]', 'tot_slot_quote']}
+GEEN_KERNBEELD = ('alle andere velden kiezen een eigen beeld en eigen woorden, uit hun eigen plaatsing of getal: herhaal het beeld van de kernzin '
+                  'daar niet en neem er geen woordgroep van vier woorden uit over (de controle keurt dat af).')
+
+
 def opdracht(groep, f, kern=None):
     # onbekende tijd: 12:00 is alleen de rekentijd; in prompt 01 zou een chatbot er alsnog huizen mee uitrekenen
     tijd = ('time of birth unknown' if LANG == 'en' else 'geboortetijd onbekend') if f.get('tijd_onbekend') else f['geboortetijd']
@@ -709,11 +716,14 @@ def opdracht(groep, f, kern=None):
         sk = kern['skelet']
         rij = lambda xs: '\n'.join(f"  {i + 1}. titel: {x['titel']} · label: {x['label']}" for i, x in enumerate(xs))
         tekst += (f"\n\nVASTGESTELD IN DE KERN (de andere groepen bouwen hierop). Neem titel en label van karakter en valkuilen letterlijk over, "
-                  f"in deze volgorde, en schrijf er de tekst bij; valkuilen_pull letterlijk. Kernzin en groeizin zijn de rode draad van je teksten; "
-                  f"herhaal geen woordgroep van vier woorden eruit.\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}\n"
+                  f"in deze volgorde, en schrijf er de tekst bij; valkuilen_pull letterlijk (tenzij een HERSTEL-melding hieronder juist dat veld afkeurt). "
+                  f"Kernzin en groeizin zijn achtergrond: alleen voor gebruikt hun beeld; {GEEN_KERNBEELD}\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}\n"
                   f"Karakter:\n{rij(sk['karakter'])}\nValkuilen:\n{rij(sk['valkuilen'])}\nvalkuilen_pull: {sk['valkuilen_pull']}")
-    if kern and groep not in ('A', 'K'):
-        tekst += f"\n\nRODE DRAAD (uit de kern). Laat dit idee doorklinken in je eigen woorden en beelden, met nieuwe voorbeelden. Citeer of parafraseer de kern- en groeizin hooguit één keer in je hele groep; de lezer heeft ze al gelezen. Herhaal geen woordgroep van vier woorden uit de kernzin (de controle keurt dat af):\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}"
+    if kern and groep in KERN_DRAGERS and groep != 'A':   # alleen B en E hebben velden die de kernzin dragen
+        tekst += (f"\n\nKERN (achtergrond, geen refrein). Alleen {' en '.join(KERN_DRAGERS[groep])} {'draagt' if len(KERN_DRAGERS[groep]) == 1 else 'dragen'} "
+                  f"de kern- en groeizin; {GEEN_KERNBEELD}\nKernzin: {kern['kernzin']}\nGroeizin: {kern['groeizin']}")
+    elif kern and groep in ('C', 'D'):
+        tekst += f"\n\nKERN: de rode draad van dit boek staat al elders; {GEEN_KERNBEELD}"
         if kern.get('profiel') and groep in ('C', 'D', 'E'):   # vastgesteld in groep A; alles hier sluit erop aan
             tekst += "\n\nPROFIEL (vastgesteld in de kern, als feit; prompts, reflectievragen, gedachten, schaduw en ankers spreken dit niet tegen):\n" + kern['profiel']
     return tekst
@@ -738,11 +748,11 @@ LAGER = {'max': 'xhigh', 'xhigh': 'high', 'high': 'medium', 'medium': 'low'}
 
 
 # Prompt-cache (zelfde opbouw als run 1 en 2, door de API geaccepteerd): breakpoint op de systeemprompt en op de FEITEN
-# vooraan het user-bericht; de opdracht komt erna. Standaard-TTL (5 minuten), zonder ttl-veld. Elke aanroep heeft zijn eigen
-# JSON-schema (één gedeeld schema gaf "compiled grammar is too large"). De documentatie zegt niet of output_config.format
-# buiten het cachevoorvoegsel valt; reken dus op een cache per schema. Dan wordt er vrijwel niets gelezen en kost 1 uur
-# (2x schrijven) het dubbele van 5 minuten (1,25x); 5 minuten is het goedkoopst, en als het voorvoegsel wel gedeeld blijkt,
-# lezen A t/m E de cache die K schreef (zie de tokenlog: "cache gelezen").
+# vooraan het user-bericht; de opdracht komt erna. Elke aanroep heeft zijn eigen JSON-schema (één gedeeld schema gaf "compiled
+# grammar is too large"). Test 3 laat zien dat het schema in het gecachte voorvoegsel zit: de geschreven tokens stijgen precies
+# mee met de schemagrootte (K 20.239 < D < A < C < E < B 21.075) en alleen aanroepen met een gelijk schema lazen elkaars cache
+# (patch:B en patch:C in ronde 2, beide {v0, v1} als tekst: 19.896 gelezen). Delen tussen groepen kan dus alleen met hetzelfde
+# schema, en dat is te groot. Standaard-TTL 5 minuten: 1 uur kost 2x schrijven en wordt bijna nooit gelezen.
 CACHE = {'type': 'ephemeral'}
 TOTAAL, _LOCK = Counter(), threading.Lock()
 # Grootste schema dat de API in run 2 accepteerde (groep B, NL en EN): geen schema mag groter of dieper zijn.
@@ -864,19 +874,30 @@ def paden_voor(melding, c):
     een geciteerd stuk ("...") of een em-dash staat. Leeg = niet toe te wijzen (dan de hele groep opnieuw)."""
     m = re.match(r'^([A-Za-z_]+(?:\[\d+\])?(?:\.[A-Za-z_]+(?:\[\d+\])?)*)', melding)
     if m:
+        pad = m.group(1)
+        if re.fullmatch(r'integratie\.maanden\[\d+\]', pad) and re.search(r'transit|maan|moon|datum|date', melding[m.end():], re.I):
+            pad += '.transits'   # test 3: hele maandkaart (titel, vraagt, transits) ging terug voor één ontbrekende transit
         try:
-            _haal(c, m.group(1))
-            return [m.group(1)]
+            _haal(c, pad)
+            return [pad] if not pad.startswith('kern') else []
         except (KeyError, IndexError, TypeError):
             pass
     norm = lambda t: ' '.join(re.findall(r"[a-zà-ÿ0-9']+", t.lower()))
     stukken = [' '.join(norm(s.rstrip('…')).split()[:8]) for s in re.findall(r'"([^"]{3,})"', melding)]
     uit = []
-    for pad, t in _teksten(c, ()):
+    for pad, t in _teksten(c, ('kern',)):   # de kern ligt vast na K: nooit een pad daaronder
         nt = f' {norm(t)} '
         if ('—' in melding and '—' in t) or any(s and f' {s} ' in nt for s in stukken):
             uit.append(pad)
     return uit[:12]
+
+
+def _in_schema(g, pad):
+    try:
+        _subschema(schema(g), pad)
+        return not pad.startswith('kern')
+    except (KeyError, IndexError, TypeError):
+        return False
 
 
 def patch_schema(g, paden):
@@ -914,8 +935,9 @@ def herstel_opdracht(meldingen, c, g):
             per.setdefault(p, []).append(m)
         if not ps:
             los.append(m)
-    # een pad onder een ander gevraagd pad valt weg (dat zit er al in)
-    paden = [p for p in per if not any(q != p and p.startswith((q + '.', q + '[')) for q in per)]
+    # een pad onder een ander gevraagd pad valt weg (dat zit er al in); een pad dat niet in het groepsschema staat ook
+    paden = [p for p in per if not any(q != p and p.startswith((q + '.', q + '[')) for q in per) and _in_schema(g, p)]
+    los += [m for p in per if p not in paden and not any(p.startswith((q + '.', q + '[')) for q in paden) for m in per[p]]
     if not paden or not past_maat(patch_schema(g, paden)):
         return None, []
     regels = [f"- v{i} = {p}\n  melding: {' | '.join(per[p] + [m for q in per if q != p and q.startswith((p + '.', p + '[')) for m in per[q]])}\n"
@@ -953,7 +975,15 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         kern = dict(k['kern'], profiel=profiel(k), skelet=skelet(k))
     taken = {}
     for g in groepen:
-        extra, paden = (None, []) if HEEL_OPNIEUW or g not in vorige else herstel_opdracht(correcties.get(g, []), vorige[g], g)
+        extra, paden = None, []
+        if not HEEL_OPNIEUW and g in vorige:
+            try:   # een onverwachte melding of een onverwacht pad mag de run nooit laten vallen: dan de hele groep opnieuw
+                extra, paden = herstel_opdracht(correcties.get(g, []), vorige[g], g)
+            except Exception as e:  # noqa: BLE001
+                log(f'schrijflaag {g}: herstel niet per veld ({e.__class__.__name__}: {e}); hele groep opnieuw')
+                extra, paden = None, []
+        if g in vorige and not extra and not HEEL_OPNIEUW:
+            log(f'schrijflaag {g}: geen veld te vinden bij de meldingen; hele groep opnieuw')
         if extra:
             taken[g] = ('patch', extra, paden)
         elif g in vorige:
@@ -980,7 +1010,7 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
                 raise RuntimeError(f'schrijflaag {g}: antwoord past niet in het schema')
     if 'A' in out:   # kern- en groeizin komen uit K (of de vorige ronde); A houdt ze letterlijk aan
         out['A']['kern'] = {'kernzin': kern['kernzin'], 'groeizin': kern['groeizin'],
-                            'skelet': kern['skelet'] if taken['A'][0] == 'volledig' else skelet(out['A'])}
+                            'skelet': skelet(out['A']) if 'A' in vorige else kern['skelet']}   # herschreven titel = nieuw kernstuk
     return out
 
 
@@ -1366,10 +1396,11 @@ def vormcontrole(groepen, f, leesbaar=True):
         weg = STOP | {R.lower(), 'maar', 'naar', 'zoekt', 'leven', 'jouw', 'your', 'with', 'from', 'want', 'have'} | set(EL_WOORD) | set(EL_WOORD.values()) \
             | {x.lower() for x in PLANETEN + TEKENS_ALLE + [nm(y) for y in PLANETEN + TEKENS_ALLE]}
         kw = {w for w in re.findall(r"[a-zà-ÿ']+", kz.lower()) if len(w) >= 4 and w not in weg}
-        hits = [(g, pad) for g, c in groepen.items() for pad, t in _teksten(c) if pad not in ('kern', 'tot_slot_quote')
+        dragers = {p for ps in KERN_DRAGERS.values() for p in ps}
+        hits = [(g, pad) for g, c in groepen.items() for pad, t in _teksten(c) if pad not in dragers
                 and any(len(set(re.findall(r"[a-zà-ÿ']+", z.lower())) & kw) >= 2 for z in re.split(r'(?<=[.!?])\s+', t))]
-        for g, pad in hits[4:]:
-            fouten.setdefault(g, []).append(f'{pad} herhaalt het beeld van de kernzin (dat staat al in {len(hits)} velden, hooguit 4); kies hier een eigen beeld')
+        for g, pad in hits[2:]:   # buiten de dragende velden hooguit 2 (toeval), de rest kiest een eigen beeld
+            fouten.setdefault(g, []).append(f'{pad} herhaalt het beeld van de kernzin (buiten de vaste plekken al in {len(hits)} velden, hooguit 2); kies hier een eigen beeld')
     if leesbaar and set(groepen) == set(GROEPEN):   # stopwoord: hetzelfde inhoudswoord te vaak in het hele boek
         tel, waar = Counter(), {}
         eigen = {R.lower()} | {w.lower() for w in re.findall(r'[A-ZÀ-Ý][a-zà-ÿ]+', ' '.join(t for c in groepen.values() for _, t in _teksten(c)))}
@@ -1580,5 +1611,6 @@ if __name__ == '__main__':
     alles = {'A': dict(A, kern=dict(kernzin='Sanne, jij stapt met vuur naar voren, maar vanbinnen ben je stil en teer.', groeizin='g'), voor=beeld + ' ' + A['voor']),
              'B': dict(B, overzicht=dict(B['overzicht'], een_zin='Sanne, jij x. ' + beeld)), 'C': dict(C, deel3_quote='Sanne, ' + beeld), 'D': D,
              'E': dict(E, zin_mee='Sanne, ' + beeld, integratie_quote=beeld, achterkant=['Sanne, ' + beeld + ' woord' * 40])}
-    assert sum('beeld van de kernzin' in x for xs in vormcontrole(alles, gf).values() for x in xs) == 2, vormcontrole(alles, gf)
+    # voor, overzicht.een_zin en zin_mee dragen de kernzin; deel3_quote, integratie_quote en achterkant[0] niet: 3 > 2, één melding
+    assert sum('beeld van de kernzin' in x for xs in vormcontrole(alles, gf).values() for x in xs) == 1, vormcontrole(alles, gf)
     print('writer ok')

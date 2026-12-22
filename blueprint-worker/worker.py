@@ -240,7 +240,7 @@ if writer.LANG == 'en':
 
 def groepen_voor(fout, groepen):
     """Welke schrijfgroep(en) bevatten de tekst waar audit.py over valt."""
-    teksten = {g: json.dumps(c, ensure_ascii=False) for g, c in groepen.items()}
+    teksten = {g: json.dumps({k: v for k, v in c.items() if k != 'kern'}, ensure_ascii=False) for g, c in groepen.items()}   # kern ligt vast
     laag = {g: ' '.join(re.findall(r"[a-zà-ÿ0-9']+", t.lower())) for g, t in teksten.items()}
     for lab, rx in CLAIMS.items():
         if fout.startswith(lab):
