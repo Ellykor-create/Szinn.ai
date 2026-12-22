@@ -222,6 +222,37 @@ for lab, fk in kaarten.items():
             assert t.split(' · ')[0] in m['transits'] or (writer.LANG == 'nl' and 'Diezelfde dag' in m['transits']), (lab, t)
         assert not re.search(r'\bexact\b|natal', m['transits']) and not writer.betekenis_fout(m['transits']), (lab, m['transits'])
         assert m['transits'].count('Op ' if writer.LANG == 'nl' else 'On ') <= len(mf['transits'])
+# test 7: Zon, Maan en Ascendant elk in minstens twee secties; hoofd + tweede bron samen hooguit drie keer
+for lab, fk in kaarten.items():
+    regels = writer.bronverdeling_tekst(fk).splitlines()[1:]
+    bv7 = writer.bronverdeling(fk); namen7 = {p_: n__ for n__, p_ in writer.bronnen(fk) if p_}
+    for p_ in ['Zon', 'Maan'] + ([] if fk.get('tijd_onbekend') else ['Ascendant']):
+        t_ = (fk['asc'] if p_ == 'Ascendant' else fk['planeten'][p_])['teken']
+        nm_ = namen7.get(p_) or next(x for xs in bv7.values() for x in xs if writer.nm(t_) in x)
+        n_ = sum(nm_ in xs for xs in bv7.values())
+        assert n_ >= 2, (lab, p_, n_, regels)
+    tel7 = Counter(p_ for r in regels for p_ in set(writer.PLANEET_RX.findall(r.split(': ', 1)[1])))
+    assert max(tel7.values()) <= 3, (lab, tel7, regels)   # een planeet (hoofd- of tweede bron) in hooguit drie secties
+# test 7: één huis voor een groep planeten in verschillende huizen
+z7 = f"{writer.nm('Mercurius')}, {writer.nm('Venus')} {'and' if writer.LANG == 'en' else 'en'} {writer.nm('Mars')} in {writer.nm('Ram')}, {'in the house of' if writer.LANG == 'en' else 'in het huis van'} {F['planeten']['Venus']['gebied_kort']}."
+if F['planeten']['Mercurius']['huis'] != F['planeten']['Venus']['huis']:
+    assert writer.huis_groep_fouten({'A': {'x': z7}}, F), z7
+    assert not writer.huis_groep_fouten({'A': {'x': z7.replace(writer.nm('Mercurius') + ', ', '')}}, F)
+    assert ('DIFFERENT HOUSES' if writer.LANG == 'en' else 'VERSCHILLENDE HUIZEN') in writer.feiten_tekst(F)
+# test 7: lengteband bij de patch
+assert writer.lengteband('A', 'karakter[1].tekst') == (26, 36) and writer.lengteband('A', 'voor') is None
+# test 7: de eerste zin leest het label niet voor
+k7 = [dict(titel='t', label=f"{writer.nm('Venus')} {'and' if writer.LANG == 'en' else 'en'} {writer.nm('Mars')} in Ram", tekst=f"{writer.nm('Venus')} {'and' if writer.LANG == 'en' else 'en'} {writer.nm('Mars')} staan samen. x")]
+assert any('herhaalt de plaatsingen uit het label' in x for x in writer.vormcontrole({'A': {**{k: v for k, v in uit['A'].items()}, 'karakter': k7 * 6}}, F, leesbaar=False).get('A', []))
+# test 7: levensgebieden zijn geen beeld
+assert not writer.beeld_herhaling({'A': {'x': ('relationships and working together. ' if writer.LANG == 'en' else 'relaties en samenwerking. ') * 5}})
+# test 7: valse meldingen uit run 7 worden niet gemeld door de vormcontrole, de echte fouten uit run 6 wel
+if writer.LANG == 'nl':
+    goed7 = ['Diezelfde dag komt Pluto heel dicht bij je Jupiter en keert dan om, zonder exact te worden.',
+             'Op 10 april steunt Saturnus je Uranus, een moment dat verder niet terugkeert in deze jaren. Dat kan rust geven.']
+    for z in goed7:
+        assert not writer.feit_fouten({'E': {'x': z}}, F), (z, writer.feit_fouten({'E': {'x': z}}, F))
+    assert writer.feit_fouten({'E': {'x': 'Rond 1 januari keert Pluto exact terug op zijn eigen plek.'}}, F) or not any('Pluto vierkant' in t for m in F['maanden'] for t in m['transits'])
 # 4c: hooguit twee items per sectie met dezelfde bron
 # 8: hooguit twee karaktertrekken uit één teken (stellium + Ascendant = één bron)
 kar = [dict(titel='t', label=l, tekst='x') for l in (f"{writer.nm('Mercurius')} in {writer.nm('Ram')}", f"{writer.nm('Venus')} in {writer.nm('Ram')}", 'Ascendant', f"{writer.nm('Zon')} in {writer.nm('Vissen')}")]

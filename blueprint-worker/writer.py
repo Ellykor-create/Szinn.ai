@@ -415,7 +415,7 @@ OPDRACHT = {
 'A': """GROEP A · Voor {R}, Deel I Herkenning en 02 Introductie
 - voor: quotepagina "Voor {R}": 3 tot 4 zinnen, 40 tot 55 woorden: kernzin en groeizin in herkenningstaal, de groeizin begint met "Wat mag groeien:" (EN "What may grow:"). De laatste zin is precies "{herken_slot}" (het bouwscript zet er de vaste zin achter).
 - deel1_quote: één zin van 8 tot 14 woorden voor de opener van Deel I, in de vorm "{R}: [beeld van kern en buitenkant]."
-- karakter: PRECIES 6 stukken, wie {R} is in balans. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus"); tekst = 3 tot 4 zinnen, 28 tot 40 woorden, een herkenningsbeeld van gedrag en binnenwereld, vaak met een vraag aan het eind ("Herken je dat?"). Het eerste stuk begint met "{R}, ".
+- karakter: PRECIES 6 stukken, wie {R} is in balans. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus"); tekst = 3 tot 4 zinnen, 28 tot 40 woorden, een herkenningsbeeld van gedrag en binnenwereld, vaak met een vraag aan het eind ("Herken je dat?"). Het eerste stuk begint met "{R}, ". De tekst begint bij een situatie of waarneming, niet bij de plaatsing (die staat in het label). Eén of twee kaarten in karakter en in valkuilen mogen op een vraag eindigen, zoals bij Elly; de rest niet.
 - valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans; zelfde vorm, tekst 2 tot 3 zinnen, 20 tot 38 woorden: eerst het gedrag, dan wat het kost. Eerlijk, met een knipoog, nooit hard. Ze sluiten aan op de drie schaduwkaarten in groep E.
 - valkuilen_pull: één zin van 9 tot 22 woorden, de kern van je valkuilen ("Je hoeft niet alles meteen, en niet alles alleen.").
 - talenten_intro: één zin van 10 tot 20 woorden die begint met "{R}, " en de talenten inleidt.
@@ -456,7 +456,7 @@ OPDRACHT = {
 - flow.vragen: PRECIES 5 open vragen over flow, 10 tot 18 woorden.
 - reflectie: PRECIES 10 persoonlijke, open journaling-vragen van 6 tot 18 woorden, die aansluiten op het PROFIEL hieronder (geen gedrag dat ermee in tegenspraak is) en niets veronderstellen ("Is er ...?", "Ken je ...?", "Wacht je weleens ...?"); de eerste twee over het lopende en het volgende Persoonlijk Jaar.
 - ritme.alinea: één alinea van 40 tot 55 woorden die begint met "{R}, je hebt een " en het ritme van de sterkste elementen beschrijft, en wat het weinig aanwezige element vraagt.
-- ritme.kaarten: PRECIES 6 in deze volgorde: {ritme}. titel = een eigen korte kop van 2 tot 5 woorden in gedragstaal ("Eerst landen"), NIET het label zelf; tekst = één of twee zinnen, 12 tot 25 woorden, een concrete gewoonte; bron = de plaatsing in gewone woorden ("Noordknoop in Stier", "Levenspad 4; drie planeten in Ram"), het bouwscript zet hem tussen haakjes. Seizoen gaat over de Persoonlijke Jaren van dit halfjaar; bron = die jaren ("Persoonlijk Jaar 9 en 1"), nooit leeg.""",
+- ritme.kaarten: PRECIES 6 in deze volgorde: {ritme}. titel = een eigen korte kop van 2 tot 5 woorden in gedragstaal ("Eerst landen"), NIET het label zelf; tekst = één of twee zinnen, 12 tot 22 woorden, liever twee korte zinnen dan één lange, een concrete gewoonte; bron = de plaatsing in gewone woorden ("Noordknoop in Stier", "Levenspad 4; drie planeten in Ram"), het bouwscript zet hem tussen haakjes. Seizoen gaat over de Persoonlijke Jaren van dit halfjaar; bron = die jaren ("Persoonlijk Jaar 9 en 1"), nooit leeg.""",
 'D': """GROEP D · 12 Integratie
 - integratie.lagen: "Jouw vier lagen op dit moment": één alinea van 70 tot 90 woorden, 5 zinnen, die begint met "{R}, ": de kaart (drieluik), de getallen (Levenspad-titel, lopend en volgend Persoonlijk Jaar), de richting (Zuidknoop naar Noordknoop), de belangrijkste transits van dit halfjaar uit de KALENDER, en de laatste zin begint met "{groei_nu}".
 - integratie.gaven: PRECIES 6, in deze volgorde: {gaven}. tekst = 2 à 3 zinnen, 20 tot 35 woorden: hoe deze gave bij {R} oplicht en één concrete oefening; bron = de plaatsing of het getal in gewone woorden.
@@ -788,11 +788,14 @@ def bronnen(f):
         naam = (f"{TELWOORD[tien[t]] if tien[t] < len(TELWOORD) else tien[t]} {'planets' if LANG == 'en' else 'planeten'} in {nm(t)}" if t in stel
                 else f'{nm(p)} in {nm(t)}')
         uit.append((naam, p))
+    if not f.get('tijd_onbekend') and f.get('asc'):   # test 7: Ascendant als eigen bron, direct na Zon en Maan
+        i_ = next((k for k, (_, p) in enumerate(uit) if p == 'Maan'), 1)
+        uit.insert(i_ + 1, (f"Ascendant in {nm(f['asc']['teken'])}", 'Ascendant'))
     if f.get('zuidknoop'):
-        uit.insert(1, (f"{nm('Zuidknoop')} in {nm(f['zuidknoop']['teken'])}", 'Zuidknoop'))
+        uit.insert(3, (f"{nm('Zuidknoop')} in {nm(f['zuidknoop']['teken'])}", 'Zuidknoop'))
     sp = [a.split(' (')[0] for a in f.get('aspecten_alle') or [] if re.search(r' (vierkant|oppositie|square|opposition) ', a)]
     if sp:
-        uit.insert(2, (sp[0], None))
+        uit.insert(4, (sp[0], None))
     if f.get('levenspad'):
         uit.append((f"{'Life Path' if LANG == 'en' else 'Levenspad'} {f['levenspad']}", None))
     return uit
@@ -814,6 +817,40 @@ def bronverdeling(f):
     for sectie, n, _ in SECTIES:
         uit[sectie] = [b[(start + i) % len(b)] for i in range(min(n, len(b)))]
         start += n
+    # test 7: Zon, Maan en Ascendant (of het stellium waar ze in staan) elk in minstens twee secties; vervang zo nodig de laatste
+    # bron van een sectie zonder dat punt, bij voorkeur de bron die het vaakst voorkomt
+    naam_van = {}
+    tien, _ = _per_teken(f)
+    for n_, p_ in bronnen(f):
+        if p_:
+            naam_van[p_] = n_
+    for p_ in ('Zon', 'Maan', 'Ascendant'):
+        t_ = (f.get('asc') if p_ == 'Ascendant' else (f.get('planeten') or {}).get(p_) or {}).get('teken') if (p_ != 'Ascendant' or not f.get('tijd_onbekend')) else None
+        n_ = naam_van.get(p_) or next((x for x in b if t_ and nm(t_) in x and ('planeten' in x or 'planets' in x)), None)
+        if not n_:
+            continue
+        tel = Counter(x for xs in uit.values() for x in xs)
+        for sectie in [s_ for s_, _, _ in SECTIES]:
+            if sum(n_ in xs for xs in uit.values()) >= 2:
+                break
+            if n_ not in uit[sectie] and uit[sectie]:
+                j = max(range(len(uit[sectie])), key=lambda i: tel[uit[sectie][i]])
+                uit[sectie][j] = n_
+    # test 7: een planeet (ook via een aspect) in hooguit drie secties; vervang het overschot door de minst gebruikte bron
+    pl = lambda x: set(PLANEET_RX.findall(x))
+    beschermd = {naam_van.get(p_) for p_ in ('Zon', 'Maan', 'Ascendant')}
+    for _ in range(30):
+        per = Counter(p_ for xs in uit.values() for p_ in set().union(*map(pl, xs)) if xs)
+        te_veel = [p_ for p_, n in per.items() if n > 3]
+        if not te_veel:
+            break
+        p_ = te_veel[0]
+        sectie = next(s_ for s_, xs in reversed(list(uit.items())) if any(p_ in pl(x) for x in xs) and any(p_ in pl(x) and x not in beschermd for x in xs))
+        j = next(i for i, x in enumerate(uit[sectie]) if p_ in pl(x) and x not in beschermd)
+        kand = [x for x in b if x not in uit[sectie] and not pl(x) & {q for q, n in per.items() if n >= 3}]
+        if not kand:
+            break
+        uit[sectie][j] = min(kand, key=lambda x: sum(x in xs for xs in uit.values()))
     return uit
 
 
@@ -857,9 +894,62 @@ def bronverdeling_tekst(f):
            'hooguit twee items per sectie uit dezelfde bron; met "+" een tweede plaatsing die via een passend aspect meedoet: bij talenten, '
            'praktijken en ritme een steunend aspect, bij schaduw, patroon en gedachten een schurend aspect. Noem een tweede plaatsing alleen '
            'als de tekst uitlegt wat het samenspel doet; zonder "+" geen tweede plaatsing):']
+    tel = Counter(p for xs in bv.values() for p in set().union(*(set(PLANEET_RX.findall(x)) for x in xs)) if xs)   # test 7: secties per planeet, hoofd + tweede samen
     for s, xs in bv.items():
-        reg.append(f'  {s}: ' + '; '.join(x + (f' + {pa}' if br.get(x) and (pa := partner(f, br[x], soort[s])) else '') for x in xs))
+        delen = []
+        for x in xs:
+            pa = partner(f, br[x], soort[s]) if br.get(x) else ''
+            nieuw = set(PLANEET_RX.findall(pa)) - set(PLANEET_RX.findall(x))
+            in_sectie = set().union(*(set(PLANEET_RX.findall(y)) for y in delen + xs))
+            nieuw -= in_sectie
+            if pa and all(tel[p] < 3 for p in nieuw):
+                tel.update(nieuw)
+                delen.append(f'{x} + {pa}')
+            else:
+                delen.append(x)
+        reg.append(f'  {s}: ' + '; '.join(delen))
     return '\n'.join(reg)
+
+
+def stellium_huizen(f):
+    """Test 7: welke planeten van een groep in één teken in welk huis staan (een label met één huis voor allemaal was fout)."""
+    if f.get('tijd_onbekend'):
+        return ''
+    tien, _ = _per_teken(f)
+    reg = []
+    for t, n in tien.items():
+        if n >= 2:
+            ps = [p for p in PLANETEN[:10] if (f.get('planeten') or {}).get(p, {}).get('teken') == t]
+            huizen = {f['planeten'][p].get('huis') for p in ps}
+            if len(huizen) > 1:
+                reg.append(f"{nm(t)}: " + ', '.join(f"{nm(p)} {'in the house of' if LANG == 'en' else 'in het huis van'} {f['planeten'][p].get('gebied_kort')}" for p in ps))
+    kop = ('PLANETS IN ONE SIGN, DIFFERENT HOUSES (never name one house for the whole group): ' if LANG == 'en' else
+           'PLANETEN IN ÉÉN TEKEN, VERSCHILLENDE HUIZEN (noem nooit één huis voor de hele groep): ')
+    return (kop + '; '.join(reg)) if reg else ''
+
+
+def huis_groep_fouten(groepen, f):
+    """Een label of zin die meerdere planeten met één levensgebied noemt ("Mercurius, Venus en Mars in Ram, in het huis van
+    identiteit en lichaam"), terwijl een van hen in een ander huis staat: dezelfde fout als audit.py "huis klopt niet"."""
+    uit = {}
+    if f.get('tijd_onbekend'):
+        return uit
+    kort = {str(v.get('gebied_kort', '')).lower(): v.get('huis') for v in (f.get('planeten') or {}).values() if v.get('gebied_kort')}
+    for g, c in groepen.items():
+        for pad, t in _teksten(c, ('kern', 'mail')):
+            for z in _zinnen(t):
+                m = re.search(r'in (?:het huis van|the house of|je levensgebied van|your area of) ([^.,;·]+)', z, re.I)
+                if not m:
+                    continue
+                gebied = next((k for k in kort if k and m.group(1).lower().startswith(k)), None)
+                ps = [p for p in PLANETEN[:10] if re.search(rf'\b{nm(p)}\b', z[:m.start()])]
+                if not gebied or len(ps) < 2:
+                    continue
+                fout = [p for p in ps if str(f['planeten'][p].get('gebied_kort', '')).lower() != gebied]
+                if fout:
+                    uit.setdefault(g, []).append(f'{pad}: "{m.group(0)}" geldt niet voor {", ".join(nm(p) for p in fout)} '
+                                                 f'({", ".join(nm(p) + ": " + str(f["planeten"][p].get("gebied_kort")) for p in fout)}); noem het huis per planeet of laat het weg')
+    return uit
 
 
 def telling_tekst(f):
@@ -928,7 +1018,7 @@ def prompt_plaatsingen(f, kern=None):
         if len(val) == 2:
             break
     bv = bronverdeling(f).get('patroon') or []
-    kand = [x for x in bv if not set(PLANEET_RX.findall(x)) & gebruikt] + [vrij, drie]
+    kand = [x for x in bv if not set(PLANEET_RX.findall(x)) & gebruikt and not re.search(r'(Zuid|Noord)knoop|(South|North) Node', x)] + [vrij, drie]
     zes = next((x for x in kand if x not in val and x != vrij), kand[0])
     for x in [vrij, drie] + [n for n, _ in bronnen(f)]:   # aanvullen als de kern geen twee bruikbare valkuilen gaf
         if len(val) >= 2:
@@ -988,7 +1078,9 @@ BEKENDE_BEELDEN = ('steen voor steen', 'stap voor stap', 'vol vuur', 'brick by b
 def beeld_herhaling(groepen, grens=2, roepnaam=''):
     """Test 5: dezelfde beeldspraak (drie opeenvolgende woorden met minstens twee inhoudswoorden, geen planeet, teken, getalnaam of
     vaste titel) vaker dan `grens` keer in het boek. Geeft {woordgroep: aantal}; prompts, kalender, permissions, kern en mail tellen niet."""
-    astro = {x.lower() for k in PLANETEN + TEKENS_ALLE + ['Ascendant', 'Midhemel', 'Zuidknoop', 'Noordknoop'] for x in [k, nm(k)]} | \
+    from datalaag import GEBIED, GEBIED_KORT   # test 7: vaste namen van levensgebieden zijn geen beeld
+    vast_gebied = {w for d in (GEBIED, GEBIED_KORT) for t in d[LANG].values() for w in re.findall(r"[a-zà-ÿ']+", t.lower()) if len(w) > 3}
+    astro = vast_gebied | {x.lower() for k in PLANETEN + TEKENS_ALLE + ['Ascendant', 'Midhemel', 'Zuidknoop', 'Noordknoop'] for x in [k, nm(k)]} | \
         {'levenspad', 'persoonlijk', 'persoonlijke', 'jaar', 'maand', 'life', 'path', 'personal', 'year', 'month', 'planeten', 'planets', 'element', 'gebied', 'area', 'huis', 'house'}
     tel = Counter()
     geen = GEEN_BEELD | STOP | {roepnaam.lower()}
@@ -1266,7 +1358,7 @@ def feiten_tekst(f, intake=None):
                'ELEMENTEN IN GEWONE WOORDEN (vaste tekst die het bouwscript boven de elementkaarten zet): ' + f['el_lead_v7'],
                'MODALITEITEN (alleen als tempo noemen: beginnen, volhouden, meebewegen): ' + ', '.join(f'{k} {v}' for k, v in f['modaliteiten'].items()),
                'PLANETEN PER TEKEN (tien planeten): ' + ', '.join(f'{t} {n}' for t, n in Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10]).most_common()),
-               telling_tekst(f), bronverdeling_tekst(f),
+               telling_tekst(f), stellium_huizen(f), bronverdeling_tekst(f),
                ('HET MOMENT (bijzonderheden punt 5, gebruik precies dit aspectwoord; schrijf alleen de betekenis erbij): '
                 + ('{} · {}'.format(*het_moment(f)) if het_moment(f) else 'geen grote transit; noem de Persoonlijke Jaren')),
                ('GETALLEN: een meestergetal valt terug op de som van zijn cijfers (11 wordt 2, 22 wordt 4, 33 wordt 6); een getal komt '
@@ -1622,6 +1714,15 @@ def uitleg(melding):
     return next((u for rx, u in HERSTEL_UITLEG if re.search(rx, melding)), '')
 
 
+def lengteband(g, pad):
+    """Test 7: de richtlengte (LENGTE) van een veld, voor de patch-opdracht (een patch maakte een kaart 57 woorden)."""
+    for pat, lo, hi in LENGTE.get(g, []):
+        rx = '^' + re.escape(pat).replace(r'\[\]', r'\[\d+\]') + '$'
+        if re.match(rx, pad):
+            return lo, hi
+    return None
+
+
 def herstel_opdracht(meldingen, c, g, f=None):
     """(extra opdracht, paden) voor de afgekeurde velden van groep g; (None, []) als niets toe te wijzen is of als het
     patch-schema groter zou worden dan de bekende-goede maat (dan de hele groep opnieuw, met het gewone groepsschema)."""
@@ -1638,6 +1739,7 @@ def herstel_opdracht(meldingen, c, g, f=None):
     if not paden or not past_maat(patch_schema(g, paden)):
         return None, []
     regels = [f"- v{i} = {p}\n  melding: {' | '.join(per[p] + [m for q in per if q != p and q.startswith((p + '.', p + '[')) for m in per[q]])}\n"
+              + (f"  lengte: {band[0]} tot {band[1]} woorden (houd je hieraan, ook als je iets toevoegt)\n" if (band := lengteband(g, p)) else '')
               + ''.join(f"  regel: {h}\n" for h in dict.fromkeys(uitleg(m) for m in per[p]) if h)
               + (f"  transits van deze maand (elk een eigen zin met precies deze datum, dan een betekeniszin):\n{transit_lijst(f['maanden'][int(mm.group(1))])}\n"
                  if (mm := re.match(r'integratie\.maanden\[(\d+)\]', p)) and f and int(mm.group(1)) < len(f['maanden']) else '')
@@ -1998,7 +2100,7 @@ def _gebied_fout(permissions, f):
 
 
 # v7.1 dec (beoordeling eerste echte generatie): lengte per veld naar Elly's bandbreedte, gecontroleerd met 25% speling
-LENGTE = {'A': [('karakter[].tekst', 28, 40), ('valkuilen[].tekst', 20, 38), ('talenten[].tekst', 18, 26), ('introductie[]', 55, 65)],
+LENGTE = {'A': [('karakter[].tekst', 26, 36), ('valkuilen[].tekst', 22, 34), ('talenten[].tekst', 16, 24), ('introductie[]', 55, 65)],
           'B': [('knopen[]', 70, 95), ('chiron', 85, 105), ('tikkun[].tekst', 55, 80), ('overzicht.een_zin', 32, 45)],
           'C': [('num.lp[0]', 95, 115), ('num.pj[]', 35, 55), ('num.samengevat', 105, 125), ('flow.alinea', 75, 95)],
           'E': [('patroon', 110, 135), ('zin_mee', 35, 50), ('bijzonderheden.punten[].tekst', 30, 50)],
@@ -2255,6 +2357,15 @@ def vormcontrole(groepen, f, leesbaar=True):
         fouten.setdefault(g, []).extend(xs)
     for g, xs in feit_fouten(groepen, f).items():   # test 6: nabijheid, aspectwoord bij transits, reductie
         fouten.setdefault(g, []).extend(xs)
+    for g, xs in huis_groep_fouten(groepen, f).items():   # test 7: één huis voor een groep planeten in verschillende huizen
+        fouten.setdefault(g, []).extend(xs)
+    a7 = groepen.get('A') or {}
+    for sect in ('karakter', 'valkuilen'):   # test 7: de eerste zin leest het label niet voor (twee of meer plaatsingen uit het label)
+        for k, x in enumerate(a7.get(sect) or []):
+            lab = set(PLANEET_RX.findall(x.get('label', '')))
+            z1 = (_zinnen(x.get('tekst', '')) or [''])[0]
+            if len(lab & set(PLANEET_RX.findall(z1))) >= 2:
+                fouten.setdefault('A', []).append(f'{sect}[{k}].tekst: de eerste zin herhaalt de plaatsingen uit het label; begin bij de situatie, het label noemt de plaatsing al')
     if leesbaar and set(groepen) >= set(GROEPEN):   # 6: dezelfde beeldspraak hooguit twee keer in het boek
         for beeld, n in sorted(beeld_herhaling(groepen, roepnaam=R).items(), key=lambda x: -x[1])[:4]:
             waar = [(g, pad) for g, c in groepen.items() for pad, t in _teksten(c, ('kern', 'mail')) if beeld in ' '.join(re.findall(r"[a-zà-ÿ']+", t.lower()))]
@@ -2473,7 +2584,7 @@ if __name__ == '__main__':
     assert any('lucht heeft 1' in x for x in fout) and any('voorzichtige woorden' in x for x in fout), fout
     D = dict(integratie=dict(lagen='Sanne, x.', gaven=[dict(tekst='x', bron='b')] * 6, adem=dict(tekst='you x?' if LANG == 'en' else 'je x?', bron='b'), praktijken=[dict(titel='t', tekst='x', bron='b')] * 7,
                              prompts=[dict(onderwerp='o', tekst='Ik ben Sanne (14 maart 1985, 07:42, Haarlem). Mijn Zon staat in Vissen.')] + [dict(onderwerp='o', tekst='Ik ben Sanne, met Levenspad 4. x')] * 4
-                             + [dict(onderwerp='o', tekst='Ik ben Sanne, Ram-Ascendant, Zuidknoop in Maagd. Het reactiepatroon uit de dramadriehoek: naar Maker, Uitdager of Coach.')],
+                             + [dict(onderwerp='o', tekst='Ik ben Sanne, Ram-Ascendant, Zuidknoop in Maagd, Zon in Vissen. Het reactiepatroon uit de dramadriehoek: naar Maker, Uitdager of Coach.')],
                              maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Dat mag iets openen. Op 11 december komt Saturnus heel dicht bij je Jupiter. Dat zou rust geven.')] * 6))
     assert not vormcontrole({'D': D}, f, leesbaar=False), vormcontrole({'D': D}, f, leesbaar=False)
     assert 'yod' not in str(vormcontrole({'A': dict(A, introductie=['Sanne, je kaart heeft een yod: twee planeten wijzen samen naar een derde.', 'b'])}, f, leesbaar=False))
