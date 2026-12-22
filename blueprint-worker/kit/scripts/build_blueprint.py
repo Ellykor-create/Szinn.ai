@@ -33,17 +33,21 @@ X = dict(
     jaren='Your years: the {pj} of {j1}, the {pj2} of {j2}' if EN else 'Jouw jaren: de {pj} van {j1}, de {pj2} van {j2}',
     meester='· master number' if EN else '· meestergetal', of=' or ' if EN else ' of ', en=' and ' if EN else ' en ',
     grondtoon='keynote' if EN else 'grondtoon', geen='None' if EN else 'Geen', tijd_onbekend='Birth time unknown' if EN else 'Geboortetijd onbekend',
-    mandala_open='{plaats}, {datum}, {tijd}.' if EN else '{plaats}, {datum}, {tijd} uur.', mandala_open_onbekend='{plaats}, {datum}.',
+    mandala_open='{plaats}, {datum}, {tijd}.', mandala_open_onbekend='{plaats}, {datum}.',
     kal_een='{roepnaam}, during these six months you are in your Personal Year {pj}.' if EN else '{roepnaam}, in deze zes maanden loop je in je Persoonlijk Jaar {pj}.',
     ondertoon=('Beneath your Life Path {lp} sounds a {getal}: adding up all the digits of your birth date in one go ({som}) gives the master number {getal}, {naam}.'
                if EN else 'Onder je Levenspad {lp} klinkt een {getal}: wie alle cijfers van je geboortedatum in één keer optelt ({som}), vindt het meestergetal {getal}, {naam}.'),
     rx=', retrograde', zon_in='Sun in' if EN else 'Zon in', maan_in='Moon in' if EN else 'Maan in', asc_in='Ascendant in',
     regio='Dutch time' if EN else 'Nederlandse tijd', lokaal='local time' if EN else 'lokale tijd',
 )
-PJ_THEMA = ({1: 'new beginnings', 2: 'cooperation', 3: 'expression', 4: 'building', 5: 'movement', 6: 'care', 7: 'reflection', 8: 'harvest',
-             9: 'completion', 11: 'insight', 22: 'building', 33: 'service'} if EN else
-            {1: 'beginnen', 2: 'samenwerken', 3: 'expressie', 4: 'opbouw', 5: 'beweging', 6: 'zorg', 7: 'inkeer', 8: 'oogst', 9: 'afronden',
-             11: 'inzicht', 22: 'bouwen', 33: 'dienstbaarheid'})
+# Jaarzin in 13 (Elly 12, dec): lidwoord en "jaar"/"meesterjaar" horen bij de waarde. Bevestigd in de decembervoorbeelden:
+# NL 3, 4, 5, 6, 11 en EN 1, 2, 3, 9, 11; de overige jaren houden het oude themawoord in dit patroon.
+PJ_THEMA = ({1: 'a year of beginning', 2: 'a year of cooperation', 3: 'a year of expression', 4: 'a year of building', 5: 'a year of movement',
+             6: 'a year of care', 7: 'a year of reflection', 8: 'a year of harvest', 9: 'a year of completion', 11: 'a master year of intuition',
+             22: 'a master year of building', 33: 'a master year of service'} if EN else
+            {1: 'een jaar van beginnen', 2: 'een jaar van samenwerken', 3: 'een jaar van expressie', 4: 'een jaar van fundament leggen',
+             5: 'een jaar van beweging', 6: 'een jaar van zorg', 7: 'een jaar van inkeer', 8: 'een jaar van oogst', 9: 'een jaar van afronden',
+             11: 'een meesterjaar van intuïtie', 22: 'een meesterjaar van bouwen', 33: 'een meesterjaar van dienstbaarheid'})
 EL_NAAM = dict(zip(('vuur', 'lucht', 'aarde', 'water'), KOP['ip_elementen']))
 KLEUR = ['#B8862B', '#6E7B5A', '#8B5E3C', '#5B6E8A', '#7A4E6B', '#4E7A6E']
 V = '︎'
@@ -267,14 +271,18 @@ ncards = cards([f'<div class="lab">{KOP[w]}</div><div class="num">{NG[w]["getal"
                 + (f'{KOP["klinkers"]} · ' if w == 'zielenurge' else f'{KOP["medeklinkers"]} · ' if w == 'persoonlijkheid' else '')
                 + f'{NG[w]["stappen"]}</p><p>{KOP[w + "_zin"]} {e(N[w])}</p>' for w in ('uitdrukking', 'zielenurge', 'persoonlijkheid')], 3)
 KL = {k: KOP[k] for k in ('geboortedag', 'levenspad', 'uitdrukking', 'zielenurge', 'persoonlijkheid')}
-ret_kop = X['en'].join(str(v) for v in G['returning'].values()) or X['geen']
+def opsom(xs):   # Elly 12: "6, 7 en 8", "2, 3, 6 and 8"
+    xs = [str(x) for x in xs]
+    return ', '.join(xs[:-1]) + X['en'] + xs[-1] if len(xs) > 1 else ''.join(xs)
+# Elly 12: "19 · in je Levenspad", "13 en 16 · in je Uitdrukking en je Zielenurge" (EN "in your Life Path and your Expression")
+_je = 'your ' if EN else 'je '
+ret_kop = (opsom(G['returning'].values()) + ' · ' + ('in ' + _je + (X['en'] + _je).join(KL[k] for k in G['returning']))) if G['returning'] else X['geen']
 voor_stap = ' · '.join(f'{KL[k]} {v}' for k, v in G['samengesteld'].items())
-key = X['en'].join(map(str, G['keynote']))
-key_naam = X['en'].join(LP_NAAM[k].lower() for k in G['keynote'] if k in LP_NAAM)
+key = opsom(G['keynote'])
 gcards = cards([
     f'<div class="lab">{KOP["groei_returning"]}</div>{h3(ret_kop)}<p>{e(N["returning"])}</p><p class="small">{KOP["groei_voor_laatste"]} {voor_stap}.</p>',
-    f'<div class="lab">{KOP["groei_keynote"]}</div>{h3(f"{key} · {key_naam}")}<p>{e(N["keynote"])}</p>',
-    f'<div class="lab">{KOP["groei_untrained"]}</div>{h3(X["en"].join(map(str, G["missing"])) + " · " + e(N["untrained_kop"]) if G["missing"] else X["geen"])}<p>{e(N["untrained"])}</p>'], 3)
+    f'<div class="lab">{KOP["groei_keynote"]}</div>{h3(key)}<p>{e(N["keynote"])}</p>',
+    f'<div class="lab">{KOP["groei_untrained"]}</div>{h3(opsom(G["missing"]) + " · " + e(N["untrained_kop"]) if G["missing"] else X["geen"])}<p>{e(N["untrained"])}</p>'], 3)
 add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(datum=F['geboortedatum'], geboortenaam=e(F['geboortenaam'])),
         NUM_INTRO + NUMCARDS + NUM_MEESTER + kern + lp_controle + ondertoon
         + f'<h2>{KOP["naamgetallen_kop"]}</h2><p>{NAAM_REKEN.format(geboortenaam=e(F["geboortenaam"]), totaal=totaal)}</p>' + ncards

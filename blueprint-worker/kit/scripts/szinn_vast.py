@@ -42,7 +42,7 @@ KOP = {
     'levenspad': 'Levenspad', 'geboortedag': 'Geboortedag', 'persoonlijk_jaar': 'Persoonlijk Jaar',
     'uitdrukking': 'Uitdrukking', 'zielenurge': 'Zielenurge', 'persoonlijkheid': 'Persoonlijkheid',
     'klinkers': 'Klinkers', 'medeklinkers': 'Medeklinkers',
-    'uitdrukking_zin': 'Hoe je je talenten inzet:', 'zielenurge_zin': 'Wat je van binnen verlangt:', 'persoonlijkheid_zin': 'Hoe anderen je ervaren:',
+    'uitdrukking_zin': 'Hoe je je talenten inzet:', 'zielenurge_zin': 'Wat je vanbinnen verlangt:', 'persoonlijkheid_zin': 'Hoe je overkomt:',
     'groei_kop': 'Wat dit voor jou betekent', 'groei_returning': 'Returning numbers', 'groei_keynote': 'Jouw grondtoon',
     'groei_untrained': 'Untrained muscles', 'groei_voor_laatste': 'Vóór de laatste stap:', 'groei_gewoon': 'In gewone woorden:',
     'levenspad_kop': 'Levenspad {n} · {titel}', 'cyclus_lab': 'De cyclus van dit halfjaar',
@@ -137,7 +137,7 @@ VISIE_01 = """<h2>Visie</h2>
 <p>Richting, geen bestemming, maar een kompasrichting. Een gevoel van bewegen vanuit alignment in plaats van vanuit reactie. Wanneer je weet wie je bent en waar je staat, wordt de volgende stap vanzelf zichtbaar.</p>
 <p>Integratie, het sluitstuk en tegelijkertijd het moeilijkste. Kennis is niet genoeg. Integratie is het moment dat inzicht daadwerkelijk gedrag verandert. Dat je niet alleen begrijpt maar leeft. Niet alleen weet maar belichaamt.</p>
 <p>De naam SZINN draagt drie lagen die de kern van dit systeem vormen. Sin is de masculiene energie: richting, structuur, actie en kracht. Sinn is de feminiene energie: ontvangen, voelen, vertrouwen en loslaten. Zin is wat er ontstaat wanneer die twee in balans zijn en samen bewegen: spelen, creëren, de uitkomst. Sin, Sinn en Zin zijn onze symbolische taal voor doen, ontvangen en creëren. De werking van het autonome zenuwstelsel (het sympathische deel dat je in beweging zet, het parasympathische deel dat je laat herstellen) is daarbij een inspiratiebron, geen letterlijke medische indeling.</p>
-<p>Deze Blueprint is geen voorspelling en geen oordeel. Het is een mogelijke spiegel. Hij kan laten zien welke patronen zich herhalen, welke krachten er liggen om bewuster in te zetten, en welke richting zich aandient. Of je dat herkent, bepaal jij. Wat niet klopt, mag je laten liggen.</p>
+<p>Deze Blueprint is geen voorspelling en geen oordeel. Het is een mogelijke spiegel. Hij kan laten zien welke patronen zich herhalen, welke krachten er liggen om bewuster in te zetten, en welke richting zich aandient. Of je dat herkent, bepaal jij.</p>
 """
 KAARTJES_01 = cards(['<div class="lab">Herkenning</div>'+h3('Wie ben ik?')+'<p>Jouw kern, los van rollen en verwachtingen</p>','<div class="lab">Helderheid</div>'+h3('Wat wil ik?')+'<p>Jouw diepste verlangen, niet het aangeleerde</p>','<div class="lab">Richting</div>'+h3('Waar ga ik heen?')+'<p>De lijn die astrologie, numerologie en Kabbalah samen trekken</p>','<div class="lab">Integratie</div>'+h3('Hoe leef ik dit?')+'<p>Concreet, dagelijks, in jouw eigen tempo</p>','<div class="lab">Drie systemen</div>'+h3('Eén instrument')+'<p>Astrologie · Numerologie · Kabbalah/Tikkun</p>','<div class="lab">Jouw rol</div>'+h3('Enige expert')+'<p>Jij bent de enige expert op jouzelf. Dit is een uitnodiging, geen instructie.</p>'], 3) + '<p class="small">Dit document is vertrouwelijk en persoonlijk voor jou samengesteld. Het is geen astrologisch advies, geen psychologische diagnose en geen belofte. Het is een spiegel. Wat je erin ziet, bepaal je zelf.</p>'
 
@@ -151,7 +151,7 @@ TALENTEN_LEAD = '{roepnaam}, dit zijn de gaven die jij meeneemt, de dingen waar 
 INTRO_02 = """<p>Deze SZINN Alignment Blueprint is geen waarheid. Het is een spiegel, een reflectie. Wat resoneert, neem het mee. Wat niet klopt, laat het los. Beschouw niets hier als absolute waarheid. Ga zelf op onderzoek. Jij bent altijd de enige expert op jouzelf.</p>
 <p>De meeste mensen leren zichzelf kennen via hoe anderen hen zien. Via hun rol in een familie, een baan, een vriendschap. Via wat er van hen verwacht wordt. SZINN gaat ervan uit dat er een dieper zelf is, niet gevormd door omstandigheden maar simpelweg aanwezig. En dat dat diepere zelf een handtekening heeft, zichtbaar in de momenten en patronen van je leven, als je weet waar je moet kijken.</p>
 """
-NOTE_02 = """<div class="note"><p>Lees deze sectie niet als een oordeel. Lees haar als een uitnodiging om met iets meer nieuwsgierigheid dan gewoonlijk naar jezelf te kijken. Wat resoneert, neem het mee. Wat niet klopt, laat het los.</p></div>
+NOTE_02 = """<div class="note"><p>Lees deze sectie niet als een oordeel. Lees haar als een uitnodiging om met iets meer nieuwsgierigheid dan gewoonlijk naar jezelf te kijken.</p></div>
 """
 
 # ---------- [B] schrijfpagina's (10.5) ----------
@@ -213,7 +213,7 @@ NUM_TECH = 'Pythagorisch systeem · Berekend vanuit {datum} en de geboortenaam {
 # Sjabloonzinnen van de build (gelijk in alle v7.1-voorbeelden, getallen uit de datalaag):
 LP_CONTROLE = 'Tel je alle cijfers van {datum} achter elkaar op, dan kom je op {som}, en dus ook op {lp}: beide rekenwijzen geven hetzelfde Levenspad.'
 LP_CONTROLE_ANDERS = 'Tel je alle cijfers van {datum} achter elkaar op, dan kom je op {som} en uiteindelijk op {kort}. Wij rekenen dag, maand en jaar eerst apart uit, zodat een meestergetal zichtbaar blijft: zo kom je op {lp}.'
-NAAM_REKEN = 'We rekenen met je volledige geboortenaam: {geboortenaam}. Alle letters samen tellen op tot {totaal}.'
+NAAM_REKEN = 'We rekenen met je volledige geboortenaam, {geboortenaam}, en tellen elk naamdeel apart op.'
 NUM_INTRO = """<p>Numerologie is de studie van de symbolische en energetische betekenis van getallen. Het systeem dat wij gebruiken is vernoemd naar Pythagoras en sluit aan bij zijn idee dat getallen een eigen kwaliteit hebben: elk getal van 1 tot en met 9 draagt een eigen energie, een eigen karakter, een eigen beweging. Het voorspelt niet wat er gaat gebeuren; het maakt zichtbaar welke energieën en patronen actief zijn in jouw leven. Binnen deze symbolische taal geldt: getallen spiegelen, ze bewijzen niets.</p>
 """
 NUMCARDS = cards([
@@ -279,7 +279,7 @@ DEEL3_TEKST = 'Het sluitstuk en tegelijk het moeilijkste. Kennis is niet genoeg.
 # ---------- 09 Leven vanuit flow ----------
 FLOW_INTRO = """<p>Hoe kan je leven vanuit flow? We staan continu aan. We zoeken bevestiging, richting en rust in wat er om ons heen gebeurt, terwijl de enige echte beweging van binnen naar buiten gaat. In SZINN werken we met een bewustzijnsreis die verloopt van het leven overkomt mij, naar het leven is voor mij, naar het leven stroomt door mij, naar ik creëer mijn leven. Elke fase begint met eerlijkheid over waar je nu werkelijk staat.</p>
 <p>Creatie ontstaat in de beweging tussen twee energieën. De masculiene energie van richting, actie en focus, en de feminiene energie van ontvangen, vertrouwen en loslaten. Geen van beide is beter. Beide zijn nodig.</p>
-<p>In de SZINN-methode noemen we dit Sin, Sinn en Zin. Sin is de masculiene energie van richting, actie en focus. Sinn is de feminiene energie van ontvangen, vertrouwen en loslaten. Zin is wat er ontstaat wanneer die twee in balans zijn en in beweging komen: spelen, creëren, de uitkomst. Sin, Sinn en Zin zijn onze symbolische taal voor doen, ontvangen en creëren. De werking van het autonome zenuwstelsel is daarbij een inspiratiebron, geen letterlijke medische indeling.</p>
+<p>In de SZINN-methode noemen we dit Sin, Sinn en Zin. Sin is de masculiene energie van richting, actie en focus. Sinn is de feminiene energie van ontvangen, vertrouwen en loslaten. Zin is wat er ontstaat wanneer die twee in balans zijn en in beweging komen: spelen, creëren, de uitkomst.</p>
 <p>Je werkt altijd met alle drie tegelijk. Sin is de laag van doen: je wil, je focus, je kracht om iets neer te zetten. Sinn is de laag van ontvangen: voelen, rusten, vertrouwen en laten komen. Zin is de laag van creëren: wat er in je leven ontstaat wanneer doen en ontvangen samenwerken, en je vanuit balans in beweging komt.</p>
 """
 
@@ -321,8 +321,8 @@ INTEGRATIE_VAST_B = """<h2>Integratie in zes bewegingen</h2>
 PROMPT_INTRO = """<h2>Zes AI-prompts voor jouw kaart</h2>
 <p>Een prompt is een vraag of opdracht die je geeft aan een AI-hulp, een computerprogramma waarmee je in gewone taal kunt praten. Deze prompts zijn klaar voor gebruik in Claude of ChatGPT. Ze zijn gebouwd op jouw specifieke kaartgegevens. Gebruik ze voor reflectie, voor keuzes of voor journaling. Neem ze over in een AI-hulp zoals Claude of ChatGPT.</p>
 """
-# Vaste onderwerpen van prompt 01-03 en 06 (de onderwerpen van 04 en 05 zijn persoonlijk).
-PROMPT_ONDERWERP = {1: 'Wie ik ben', 2: 'Mijn spanning', 3: 'Mijn richting', 6: 'Uit de loop stappen'}
+# Vaste onderwerpen van prompt 01, 02 en 06 (Elly 12: de onderwerpen van 03, 04 en 05 zijn persoonlijk).
+PROMPT_ONDERWERP = {1: 'Wie ik ben', 2: 'Mijn richting', 6: 'Uit de loop stappen'}
 # Kalender (4.3). KALENDER_INTRO met {roepnaam}, {pj}, {pj_volgend}, {tijd} (bv. "Nederlandse tijd"); dit is de vorm bij
 # oplevering in oktober t/m december (twee Persoonlijke Jaren in de zes maanden).
 KALENDER_INTRO = '{roepnaam}, tot eind december loop je in je Persoonlijk Jaar {pj}, vanaf januari in je Persoonlijk Jaar {pj_volgend}. Elke maandkaart toont je maandgetal en de momenten waarop een trage planeet een punt uit je geboortekaart raakt. Soms komt een planeet er alleen heel dichtbij en keert dan om; dat staat er dan bij. Bij elk moment lees je wat het zou kunnen betekenen, en onderaan staan de nieuwe en de volle maan. Alle tijden zijn {tijd}.'
@@ -340,8 +340,8 @@ IP_PREFIX = 'Ik geef mezelf toestemming om'
 VERDIEPING_INTRO = """<p>Deze Blueprint is een begin. Wat je hebt gelezen is een momentopname van de energetische signatuur die je vanaf je eerste ademhaling met je meedraagt. Het is niet compleet en kan dat ook nooit zijn. Het leven blijft lagen toevoegen.</p>
 <p>Dit document is niet bedoeld om in één keer te begrijpen. Laat het op je inwerken. Kom er de komende maanden op terug. Wat nu abstract voelt, kan over drie maanden precies de zin zijn die je nodig hebt, {jaarzin}.</p>
 """
-JAARZIN = 'juist nu je van een jaar van {van} naar een jaar van {naar} gaat'   # oplevering oktober t/m december
-JAARZIN_EEN = 'juist nu je in een jaar van {thema} staat'                      # oplevering januari t/m september (v4-vorm, geen v7.1-voorbeeld)
+JAARZIN = 'juist nu je van {van} naar {naar} gaat'   # oplevering oktober t/m december
+JAARZIN_EEN = 'juist nu je in {thema} staat'                      # oplevering januari t/m september (v4-vorm, geen v7.1-voorbeeld)
 def jaarzin(thema, thema_volgend=None):
     return JAARZIN.format(van=thema, naar=thema_volgend) if thema_volgend else JAARZIN_EEN.format(thema=thema)
 def verdieping_intro(zin):

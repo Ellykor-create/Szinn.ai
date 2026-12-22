@@ -39,7 +39,7 @@ KOP = {
     'levenspad': 'Life Path', 'geboortedag': 'Birthday', 'persoonlijk_jaar': 'Personal Year',
     'uitdrukking': 'Expression', 'zielenurge': 'Soul Urge', 'persoonlijkheid': 'Personality',
     'klinkers': 'Vowels', 'medeklinkers': 'Consonants',
-    'uitdrukking_zin': 'How you use your talents:', 'zielenurge_zin': 'What you long for inside:', 'persoonlijkheid_zin': 'How others experience you:',
+    'uitdrukking_zin': 'How you use your talents:', 'zielenurge_zin': 'What you long for inside:', 'persoonlijkheid_zin': 'How you come across:',
     'groei_kop': 'What this means for you', 'groei_returning': 'Returning numbers', 'groei_keynote': 'Your keynote',
     'groei_untrained': 'Untrained muscles', 'groei_voor_laatste': 'Before the last step:', 'groei_gewoon': 'Put simply:',
     'levenspad_kop': 'Life Path {n} · {titel}', 'cyclus_lab': 'The cycle of these six months',
@@ -48,7 +48,7 @@ KOP = {
     'mandala_kicker': '07 — Sacred Geometry', 'mandala_titel': 'The <i>Mandala</i> of {naam}',
     'mandala2_titel': 'A <i>frequency</i> to recognise',
     'overzicht_kicker': '08 — Overview &amp; Summary', 'overzicht_titel': '{naam} in <i>one sentence</i>',
-    'overzicht_labels': ('Elements', 'Core identity', 'Emotional compass', 'Soul direction', 'Life theme', 'Name numbers', 'Tikkun', 'Remarkable', 'Birth time'),
+    'overzicht_labels': ('Elements', 'Core identity', 'Emotional compass', 'Soul direction', 'Life theme', 'Name numbers', 'Tikkun', 'Special', 'Birth time'),
     'deel3_kicker': 'Part III · Where am I going? How do I live this?', 'deel3_titel': 'Integration',
     'flow_kicker': '09 — Living from flow', 'flow_titel': 'Sin · Sinn · Zin',
     'flow_labels': ('Sin · masculine', 'Sinn · feminine', 'Zin · creation'), 'flow_vragen_kop': 'Five reflection questions about your flow',
@@ -67,7 +67,7 @@ KOP = {
     'ip_elementen': ('Fire', 'Air', 'Earth', 'Water'), 'ip_handtekening': 'Signature', 'ip_datum': 'Date',
     'ip_zin_lab': 'The sentence to take with you', 'integratie_quote': 'Integration',
     'verdieping_kicker': '13 — Deepening', 'verdieping_titel': 'Where do you go <i>from here</i>?',
-    'verdieping_vier_kop': 'How to go on from here', 'bijzonder_kop': 'Your deepening: the particulars of your chart',
+    'verdieping_vier_kop': 'How to go on from here', 'bijzonder_kop': 'Your deepening: the special features of your chart',
     'tot_slot': 'In closing', 'optie_lab': 'Option 0{n}',
     'bijlage_kicker': 'Appendix', 'bijlage_titel': 'Appendix · Deepening beneath all layers',
 }
@@ -75,7 +75,7 @@ KOP = {
 INHOUD = [('', 'Before you begin', 'kop'), ('', 'Reading guide', 'item'), ('01', 'Vision &amp; Mission', 'item'),
           ('', 'Part I · Recognition · Who am I?', 'deel'), ('', 'Character: who you are in balance', 'item'),
           ('', 'Pitfalls: out of balance', 'item'), ('', 'Talents: what you bring', 'item'),
-          ('', 'The elements: the recipe behind it', 'item'), ('02', 'Introduction', 'item'),
+          ('', 'The elements: the recipe', 'item'), ('02', 'Introduction', 'item'),
           ('', 'Part II · Clarity · What do I want? Where does it come from?', 'deel'), ('03', 'Astrology', 'item'),
           ('04', 'North &amp; South Node', 'item'), ('05', 'Numerology', 'item'), ('06', 'Kabbalah &amp; Tikkun', 'item'),
           ('07', 'Sacred Geometry · The Mandala', 'item'), ('08', 'Overview &amp; Summary', 'item'),
@@ -128,11 +128,11 @@ VISIE_01 = """<h2>Vision</h2>
 <p>Direction, not a destination, but a compass bearing. A sense of moving from alignment instead of from reaction. When you know who you are and where you stand, the next step becomes visible by itself.</p>
 <p>Integration, the closing piece and at the same time the hardest. Knowledge is not enough. Integration is the moment insight actually changes behaviour. That you not only understand but live. Not only know but embody.</p>
 <p>The name SZINN carries three layers that form the core of this system. Sin is the masculine energy: direction, structure, action and strength. Sinn is the feminine energy: receiving, feeling, trusting and letting go. Zin is what arises when the two are in balance and move together: play, creation, the outcome. Sin, Sinn and Zin are our symbolic language for doing, receiving and creating. The workings of the autonomic nervous system (the sympathetic part that sets you in motion, the parasympathetic part that lets you recover) are a source of inspiration here, not a literal medical classification.</p>
-<p>This Blueprint is not a prediction and not a judgement. It is a possible mirror. It can show which patterns repeat themselves, which strengths are there to be used more consciously, and which direction presents itself. Whether you recognise that is up to you. What does not fit, you may leave aside.</p>
+<p>This Blueprint is not a prediction and not a judgement. It is a possible mirror. It can show which patterns repeat themselves, which strengths are there to be used more consciously, and which direction presents itself. Whether you recognise that is up to you.</p>
 """
 KAARTJES_01 = cards(['<div class="lab">Recognition</div>'+h3('Who am I?')+'<p>Your core, apart from roles and expectations</p>','<div class="lab">Clarity</div>'+h3('What do I want?')+'<p>Your deepest desire, not the learned one</p>','<div class="lab">Direction</div>'+h3('Where am I going?')+'<p>The line that astrology, numerology and Kabbalah draw together</p>','<div class="lab">Integration</div>'+h3('How do I live this?')+'<p>Concrete, daily, at your own pace</p>','<div class="lab">Three systems</div>'+h3('One instrument')+'<p>Astrology · Numerology · Kabbalah/Tikkun</p>','<div class="lab">Your role</div>'+h3('The only expert')+'<p>You are the only expert on yourself. This is an invitation, not an instruction.</p>'], 3) + '<p class="small">This document is confidential and has been composed personally for you. It is not professional advice, not a psychological diagnosis and not a promise. It is a mirror. What you see in it is up to you.</p>'
 
-DEEL1_TEKST = 'The moment you see a pattern, not as something that happens to you but as something you are running. This part begins with who you are when you are simply yourself: in balance, out of balance, and what you bring. Then follow the four elements as the recipe behind it, and the personal introduction. Everything here is a mirror, not a judgement. What resonates, take with you. What does not fit, let go.'
+DEEL1_TEKST = 'The moment you see a pattern, not as something that happens to you but as something you are running. This part begins with who you are when you are simply yourself: in balance, out of balance, and what you bring. Then follow the four elements as the recipe behind it, and the personal introduction. Everything here is a mirror, not a judgement.'
 KARAKTER_LEAD = 'This reading works with three layers: who you are when you are in balance, what happens when you fall out of balance, and what you bring that the world needs. This is the first layer.'
 VALKUILEN_LEAD = 'Here it gets direct, but never hard. A pitfall is a talent that has been switched on for too long.'
 TALENTEN_LEAD = '{roepnaam}, these are the gifts you carry with you, the things another person genuinely benefits from.'
@@ -140,7 +140,7 @@ TALENTEN_LEAD = '{roepnaam}, these are the gifts you carry with you, the things 
 INTRO_02 = """<p>This SZINN Alignment Blueprint is not the truth. It is a mirror, a reflection. What resonates, take with you. What does not fit, let go. Consider nothing here as absolute truth. Investigate for yourself. You are always the only expert on yourself.</p>
 <p>Most people get to know themselves through how others see them. Through their role in a family, a job, a friendship. Through what is expected of them. SZINN assumes there is a deeper self, not shaped by circumstances but simply present. And that this deeper self has a signature, visible in the moments and patterns of your life, if you know where to look.</p>
 """
-NOTE_02 = """<div class="note"><p>Do not read this section as a judgement. Read it as an invitation to look at yourself with a little more curiosity than usual. What resonates, take with you. What does not fit, let go.</p></div>
+NOTE_02 = """<div class="note"><p>Do not read this section as a judgement. Read it as an invitation to look at yourself with a little more curiosity than usual.</p></div>
 """
 
 REFLECTIONS_VRAAG_DEEL1 = 'What do you recognise in yourself? Which sentence stayed with you, and what does not fit?'
@@ -172,12 +172,12 @@ HUIZEN = cards([
  '<div class="lab">House 11</div>'+h3('Community')+'<p>Friendships, networks and the future you build together.</p>',
  '<div class="lab">House 12</div>'+h3('The hidden life')+'<p>Spirituality, the unconscious, what you rarely show. The layer beneath all layers.</p>'], 3, cls='plain')
 ASPECT_INTRO = """<h2>How your planets talk to each other</h2>
-<p>Planets do not stand on their own. Some support each other, like two friends who finish each other's sentences. Others rub against each other, like two people who both want the steering wheel. Neither is good or wrong: support lets things flow, and rubbing helps you grow. In this book we describe, in everyday words, how those conversations may feel for you.</p>
+<p>Planets do not stand on their own. Some support each other, like two friends who finish each other's sentences. Others rub against each other, like two people who both want the steering wheel. Neither is good or wrong: support lets things flow, and friction makes you grow. In this book we simply describe how those conversations can feel in your life.</p>
 """
 TABEL_NOOT = """<p class="small"><b>How to read the table</b> · Position: the sign and the place within that sign, in degrees (°) and arc minutes ('). Each sign spans 30 degrees; an arc minute is one sixtieth of a degree. House: the area of life (see earlier: The twelve houses). Retrograde: seen from the Earth, the planet appeared to move backwards when you were born. AC stands for Ascendant, MC for Midheaven (Medium Coeli). The Ascendant and the Midheaven have no house number: they are themselves the beginning of house 1 and house 10. The mandala also shows DC (Descendant, exactly opposite the Ascendant), IC (Imum Coeli, exactly opposite the Midheaven) and Rx (retrograde).</p>"""
 TABEL_NOOT_ONBEKEND = """<p class="small"><b>How to read the table</b> · Position: the sign and the place within that sign, in degrees (°) and arc minutes ('). Each sign spans 30 degrees; an arc minute is one sixtieth of a degree. Retrograde: seen from the Earth, the planet appeared to move backwards when you were born. The mandala also shows Rx (retrograde).</p>"""   # vertaald
-GEBOORTETIJDNOOT_SLOT = 'If you know your exact time from your birth certificate, it is worth checking. Small differences of one arc minute with other programs arise because we truncate arc minutes.'
-GEBOORTETIJDNOOT_SLOT_ONBEKEND = 'If you know your exact time and place from your birth certificate, the chart can be completed. Small differences of one arc minute with other programs arise because we truncate arc minutes.'   # vertaald
+GEBOORTETIJDNOOT_SLOT = 'If you know your exact time from your birth certificate, it is worth checking. Differences of one arc minute from other programs are because we truncate arc minutes.'
+GEBOORTETIJDNOOT_SLOT_ONBEKEND = 'If you know your exact time and place from your birth certificate, the chart can be completed. Differences of one arc minute from other programs are because we truncate arc minutes.'   # vertaald
 
 KNOPEN_INTRO = """<p>The North and South Node are not planets. They are two mathematical points where the Moon's orbit crosses the ecliptic (the Sun's yearly path across the sky). They always stand exactly opposite each other, 180 degrees apart: always an axis, always a tension between two directions. The South Node shows where you come from, what you already know, what you do almost by reflex and what feels safe. The North Node shows where you are growing towards, what feels new, sometimes uncomfortable, and precisely there the growth of this life may lie.</p>
 <p>The intention is not to leave the South Node behind. See the South Node as the roots of a tree and the North Node as the direction the branches grow. Without roots a tree cannot grow; without growth the roots have no destination. The tension you feel when you move towards your North Node does not mean you are going the wrong way. Often it means you are meeting a new version of yourself.</p>
@@ -189,7 +189,7 @@ GETALLEN_QUOTE = 'Within this symbolic language: numbers mirror, they prove noth
 NUM_TECH = 'Pythagorean system · Calculated from {datum} and the birth name {geboortenaam} · Master numbers not reduced'
 LP_CONTROLE = 'Adding the digits of {datum} one by one gives {som}, which also reduces to {lp}, so your Life Path is the same either way.'
 LP_CONTROLE_ANDERS = 'Adding the digits of {datum} one by one gives {som}, which reduces to {kort}. We first reduce the day, month and year separately so that a master number stays visible: that gives {lp}.'
-NAAM_REKEN = 'Your full birth name is used here: {geboortenaam}. Together its letters add up to {totaal}.'
+NAAM_REKEN = 'We use your birth name as it was given to us, {geboortenaam}, and add up each part of the name separately.'
 NUM_INTRO = """<p>Numerology is the study of the symbolic and energetic meaning of numbers. The system we use is named after Pythagoras and follows his idea that numbers have a quality of their own: every number from 1 to 9 carries its own energy, its own character, its own movement. It does not predict what will happen; it makes visible which energies and patterns are active in your life. Within this symbolic language: numbers mirror, they prove nothing.</p>
 """
 NUMCARDS = cards([
@@ -248,7 +248,7 @@ DEEL3_TEKST = 'The closing piece and at the same time the hardest. Knowledge is 
 
 FLOW_INTRO = """<p>How can you live from flow? We are switched on all the time. We look for confirmation, direction and rest in what happens around us, while the only real movement goes from the inside out. In SZINN we work with a journey of consciousness that moves from life happens to me, to life is for me, to life flows through me, to I create my life. Every phase begins with honesty about where you really stand now.</p>
 <p>Creation arises in the movement between two energies. The masculine energy of direction, action and focus, and the feminine energy of receiving, trusting and letting go. Neither is better. Both are needed.</p>
-<p>In the SZINN method we call this Sin, Sinn and Zin. Sin is the masculine energy of direction, action and focus. Sinn is the feminine energy of receiving, trusting and letting go. Zin is what arises when the two are in balance and start to move: play, creation, the outcome. Sin, Sinn and Zin are our symbolic language for doing, receiving and creating. The workings of the autonomic nervous system are a source of inspiration here, not a literal medical classification.</p>
+<p>In the SZINN method we call this Sin, Sinn and Zin. Sin is the masculine energy of direction, action and focus. Sinn is the feminine energy of receiving, trusting and letting go. Zin is what arises when the two are in balance and start to move: play, creation, the outcome.</p>
 <p>You always work with all three at once. Sin is the layer of doing: your will, your focus, your strength to put something into the world. Sinn is the layer of receiving: feeling, resting, trusting and letting things come. Zin is the layer of creating: what arises in your life when doing and receiving work together, and you move from balance.</p>
 """
 
@@ -286,7 +286,7 @@ INTEGRATIE_VAST_B = """<h2>Integration in six movements</h2>
 PROMPT_INTRO = """<h2>Six AI prompts for your chart</h2>
 <p>A prompt is a question or instruction you give to an AI assistant, a computer program you can talk to in everyday language. These prompts are ready to use in Claude or ChatGPT. They are built on your specific chart data. Use them for reflection, for choices or for journalling. Copy them into an AI assistant such as Claude or ChatGPT.</p>
 """
-PROMPT_ONDERWERP = {1: 'Who I am', 2: 'My tension', 3: 'My direction', 6: 'Stepping out of the loop'}
+PROMPT_ONDERWERP = {1: 'Who I am', 3: 'My direction', 6: 'Stepping out of the loop'}
 KALENDER_INTRO = '{roepnaam}, you are in your Personal Year {pj} until the end of December, and in your Personal Year {pj_volgend} from January. On every card you find the number of that month, followed by the dates on which one of the slow planets reaches a point in your birth chart. Where a planet gets very close but turns back before the exact point, the card mentions it. Next to every date you find a possible meaning, and each card closes with that month\'s New and Full Moon. Times are given in {tijd}.'
 KALENDER_HERINNERING = """<p class="small">The calculated lunar phases and transits are astronomical data. The themes we connect to them are invitations to reflect, not predictions.</p>
 """
@@ -298,8 +298,8 @@ IP_PREFIX = 'I give myself permission to'
 VERDIEPING_INTRO = """<p>This Blueprint is a beginning. What you have read is a snapshot of the energetic signature you have carried with you since your first breath. It is not complete and never can be. Life keeps adding layers.</p>
 <p>This document is not meant to be understood in one go. Let it sink in. Come back to it in the coming months. What feels abstract now may, in three months, be exactly the sentence you need, {jaarzin}.</p>
 """
-JAARZIN = 'precisely now that you move from a year of {van} into a year of {naar}'
-JAARZIN_EEN = 'especially now that you are in a year of {thema}'   # v4-vorm, geen v7.1-voorbeeld
+JAARZIN = 'precisely now that you move from {van} into {naar}'
+JAARZIN_EEN = 'especially now that you are in {thema}'   # v4-vorm, geen v7.1-voorbeeld
 def jaarzin(thema, thema_volgend=None):
     return JAARZIN.format(van=thema, naar=thema_volgend) if thema_volgend else JAARZIN_EEN.format(thema=thema)
 def verdieping_intro(zin):
