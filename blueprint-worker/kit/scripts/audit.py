@@ -144,12 +144,14 @@ for mm in re.finditer(r'\b('+PT_RX+r')\b(?:[^.;:()·]{0,40}?\b(?:een|an?|in)\b)?
     if real>ORB_GRENS+0.05: ob.append(f'{x} {tp} {y}: orb {real:.1f}° (grens {ORB_GRENS:g}°) in "{mm.group(0)}"')
 # v7.1: aspecten staan in woorden ("Je Maan steunt ook je Mars", "Neptunus staat tegenover je Maan"). Het aspect moet in de kaart bestaan
 # (orb tot 6°, de grens van ALLE ASPECTEN in de feiten). Zinnen met een datum of over transits (kalender, lagen) gaan over lopende planeten.
-WOORD={'valt samen met':(0,),'steunt':(60,120),'schuurt met':(90,),'staat tegenover':(180,),'meets':(0,),'supports':(60,120),'rubs against':(90,),'is opposite':(180,)}
+WOORD={'valt samen met':(0,),'staat op':(0,),'steunt':(60,120),'werkt mee met':(60,120),'schuurt met':(90,180),'botst met':(90,180),'wringt met':(90,180),
+      'staat tegenover':(180,),'meets':(0,),'sits on':(0,),'supports':(60,120),'works with':(60,120),'rubs against':(90,180),'clashes with':(90,180),'is opposite':(180,)}
 WOORD_RX='|'.join(map(re.escape,WOORD)); MND_RX='|'.join(x.lower() for x in _MND[LANG])
+NM={**{p:p for p in pts},**{vertaal(p):p for p in pts}}; NM_RX='|'.join(map(re.escape,sorted(NM,key=len,reverse=True)))
 for z in zinsdelen(T_lopend):
     if re.search(r'\b('+MND_RX+r'|transit\w*|diezelfde dag|that same day|nu|now|dit jaar|this year|halfjaar|half year|komende maanden|coming months)\b',z,flags=re.I): continue
-    for mm in re.finditer(r'\b('+PT_RX+r')\b(?: (?!en\b|and\b)\w+)? ('+WOORD_RX+r')\b(?: (?:ook|bijna|also|nearly|almost))?(?: (?:je|jouw|your))?(?: (?:eigen|own|natale|natal))? ('+PT_RX+r')\b',z):
-        x,w,y=mm.groups()
+    for mm in re.finditer(r'\b('+NM_RX+r')\b(?: (?!en\b|and\b)\w+)? ('+WOORD_RX+r')\b(?: (?:ook|bijna|also|nearly|almost))?(?: (?:je|jouw|your))?(?: (?:eigen|own|natale|natal))? ('+NM_RX+r')\b',z):
+        x,w,y=mm.groups(); x,y=NM[x],NM[y]
         if x==y or vertaal(x)==vertaal(y): continue
         no+=1; real=abs((pts[x]-pts[y]+180)%360-180)
         if min(abs(real-h) for h in WOORD[w])>6.05: ob.append(f'{x} {w} {y}: zo\'n aspect staat niet in de kaart (hoek {real:.1f}°) in "{mm.group(0)}"')
@@ -428,6 +430,9 @@ ZWAK=r'almost|barely|hardly|little|scarcely' if EN else r'bijna|nauwelijks|weini
 NUL=[vertaal(e) for e,v in ch.get('elementen',{}).items() if v==0]
 KRUIS=any(re.search(r'groot kruis|grand cross',v) for v in (FACTS or {}).get('verdieping',[]))
 nf=0
+NABIJ=re.compile(r'vlak ?bij|dicht ?bij|naast elkaar|naast je|op je (?:ascendant|midhemel)|samen met je|close to|close together|right next to|next to your|side by side|on your (?:ascendant|midheaven)|together with your')
+NABIJ_ORB=8   # conjunctie-orb voor "vlak bij" (Elly: samen = conjunctie; 3.1 rekent conjuncties tot 6-8°)
+NM={**{p:p for p in pts},**{vertaal(p):p for p in pts}}; NM_RX='|'.join(map(re.escape,sorted(NM,key=len,reverse=True)))
 for z in (z for b in bron for z in zinsdelen(re.sub(r'["“][^"”]*["”]','',b))):
     zl=z.lower(); q=f'"{z[:110]}"'; nf+=1
     if re.search(r'verjaardag|birthday',zl) and re.search(r'persoonlijke? jaar|personal year',zl):   # v5.0 #4
@@ -443,14 +448,47 @@ for z in (z for b in bron for z in zinsdelen(re.sub(r'["“][^"”]*["”]','',b
         if re.search(rf'\b{w}\w*\b[^.;:,]{{0,40}}\b({ZWAK})\b|\b({ZWAK})\b[^.;:,]{{0,40}}\b{w}\b',zl): fail(f'{w} heeft 0 planeten: schrijf "ontbreekt", niet "bijna/nauwelijks/weinig" in {q}')
     if KRUIS and re.search(r't-kruis|t-square',zl): fail(f'de datalaag geeft een groot kruis, de tekst noemt het T-kruis in {q}')   # v5.0 #8
     if re.search(r'zware plane(et|ten)|heavy planets?',zl) and re.search(r'\b(Mars|Venus|Mercurius|Mercury|Zon|Sun|Maan|Moon)\b',z):   # v5.0 #9
-        print(f'   ! "zware planeet" in een zin met een persoonlijke planeet (zwaar = Jupiter t/m Pluto): {q}')
-    if re.search(r'vlak ?bij|dicht ?bij|naast elkaar|close to|close together|right next to|side by side',zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal|keert (dan )?om|turns? (back|around)|diezelfde dag|that same day|\b\d{1,2} ('+'|'.join(x.lower() for x in _MND[LANG])+r')\b',zl):   # kalender: lopende planeet die nadert en omkeert   # v5.0 #10 (alleen de geboortekaart)
-        ns=list(dict.fromkeys(m.group(1) for m in re.finditer(r'\b('+PT_RX+r')\b',z)))
-        af=[abs((pts[x]-pts[y]+180)%360-180) for x,y in itertools.combinations(ns,2)]
-        af and min(af)>8 and print(f'   ! "vlak bij" bij {min(af):.0f}° afstand (alleen binnen ongeveer 8°): {q}')
+        fail(f'"zware planeet" in een zin met een persoonlijke planeet (zwaar = Jupiter t/m Pluto): {q}')   # test 6: feitelijk onjuist = afkeuring
+    if NABIJ.search(zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal|keert (dan )?om|turns? (back|around)|diezelfde dag|that same day|\b('+'|'.join(x.lower() for x in _MND[LANG])+r')\b|in de komende|halfjaar|half year',zl):   # kalender/transits: lopende planeet   # v5.0 #10 (alleen de geboortekaart)
+        ns=list(dict.fromkeys(NM[m.group(1)] for m in re.finditer(r'\b('+NM_RX+r')\b',z)))
+        doel=re.search(r'(?:vlak ?bij|dicht ?bij|naast|op|samen met|close to|next to|on|together with) (?:je|jouw|your) ('+NM_RX+r')\b',z,flags=re.I)
+        if doel and NM.get(doel.group(1)) in ns:   # "A, B en C vlak bij je X": elk ander punt tegen X
+            X_=NM[doel.group(1)]; af=sorted(((abs((pts[x]-pts[X_]+180)%360-180),x,X_) for x in ns if x!=X_),reverse=True)
+        else:
+            af=sorted((abs((pts[x]-pts[y]+180)%360-180),x,y) for x,y in itertools.combinations(ns,2))
+        if af and af[0][0]>NABIJ_ORB:   # test 6: "Mars vlak bij je Ascendant" bij 12° is een feitfout
+            x=af[0][1]; wel=[vertaal(y) for y in pts if y!=x and abs((pts[x]-pts[y]+180)%360-180)<=NABIJ_ORB]
+            fail(f'"{NABIJ.search(zl).group(0)}" bij {af[0][0]:.0f}° afstand tussen {vertaal(af[0][1])} en {vertaal(af[0][2])} (alleen binnen {NABIJ_ORB}°; '
+                 f'vlak bij {vertaal(x)} staat {", ".join(wel) or "niets"}) in {q}')
     if re.search(r'\b(sextiel|driehoek|sextile|trine)\b',zl) and re.search(r'\b(scherp\w*|gespannen|spanning|botsing|botst|wrijving|sharp|tense|tension|clash\w*|friction)\b',zl):   # v5.0 #15
-        print(f'   ! sextiel/driehoek is harmonisch, niet scherp of gespannen: {q}')
+        fail(f'sextiel/driehoek is harmonisch, niet scherp of gespannen: {q}')   # test 6: feitelijk onjuist = afkeuring
+    # test 6: "X valt terug naar Y" moet kloppen met de reductie (11 -> 2, nooit 11 -> 1)
+    for mr in re.finditer(r'\b(\d{1,2})\b[^.;:]{0,80}?\b(?:valt terug naar|terugvalt naar|wordt dan|reduces to|falls back to)\s+(?:een\s+|a\s+)?(\d{1,2})\b',z):
+        x_,y_=int(mr.group(1)),int(mr.group(2)); keten=[x_]
+        while keten[-1]>9: keten.append(sum(map(int,str(keten[-1]))))
+        if y_ not in keten[1:]: fail(f'getal: {x_} valt terug naar {keten[-1]}, niet naar {y_} in {q}')
 print(f'   feitencontrole geschreven tekst (verjaardag/PJ, element, telling, ontbrekend element, groot kruis): {nf} zinnen')
+# test 6: een transit buiten de kalender ("Het moment", lagen) met een aspectwoord moet kloppen met transits.py van dit halfjaar:
+# "keert terug op zijn eigen plek" alleen bij een conjunctie, "tegenover" bij een oppositie, "steunt" bij sextiel/driehoek, "schuurt" bij vierkant/oppositie
+TWOORD=[(r'keert[^.]{0,30}terug|terugkeert|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on','conjunct'),
+        (r'tegenover|opposite|opposes','oppositie'),(r'steunt|werkt mee|supports|works with','sextiel driehoek'),(r'schuurt|botst|wringt|rubs|clash','vierkant oppositie')]
+nt=0
+if 'TR' in dir() and TR:
+    TPN={**{p:p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')},**{vertaal(p):p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')}}
+    for z in (z for b in bron for z in zinsdelen(b)):
+        if not re.search(r'\b(transit\w*|'+MND_RX+r'|dit halfjaar|this half year|terug op|keert)\b',z,flags=re.I): continue
+        for tp in re.findall(r'\b('+'|'.join(TPN)+r')\b',z):
+            tn=TPN[tp]; eigen=re.search(r'eigen plek|own place|eigen '+re.escape(tp)+r'|own '+re.escape(tp)+r'|its own',z,flags=re.I)
+            nat=[NM[m] for m in re.findall(r'\b(?:je|jouw|your)\s+(?:eigen\s+|own\s+)?('+NM_RX+r')\b',z)]
+            doel=tn if eigen else (nat[0] if nat else None)
+            echt={x[2] for x in TR if x[1]==tn and x[3]==doel}
+            if not doel or not echt: continue
+            for rx,soort in TWOORD:
+                if re.search(rx,z,flags=re.I):
+                    nt+=1
+                    if not echt & set(soort.split()): fail(f'transit {vertaal(tn)} → {vertaal(doel)}: de tekst zegt {soort.split()[0]}, transits.py geeft {", ".join(sorted(echt))} in "{z[:110]}"')
+                    break
+print(f'   aspectwoorden bij transits buiten de kalender gecontroleerd: {nt}')
 # naam zoals op de akte (v5.0 #14): overal met dezelfde hoofdletters
 nw=a.naam.split()
 for x in [a.naam]+[' '.join(nw[i:i+2]) for i in range(len(nw)-1) if nw[i][:1].isupper() and nw[i+1][:1].isupper()]:

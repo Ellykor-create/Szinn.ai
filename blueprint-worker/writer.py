@@ -646,6 +646,37 @@ def bronverdeling(f):
     return uit
 
 
+ASPECT_WOORD = {'nl': {'conjunct': 'valt samen met', 'sextiel': 'steunt', 'driehoek': 'steunt', 'vierkant': 'schuurt met', 'oppositie': 'staat tegenover'},
+                'en': {'conjunct': 'meets', 'sextiel': 'supports', 'driehoek': 'supports', 'vierkant': 'rubs against', 'oppositie': 'is opposite'}}
+
+
+def het_moment(f):
+    """Test 6: de belangrijkste transit van het halfjaar voor "Het moment", deterministisch zoals Elly kiest (een trage planeet
+    exact op een hoek of persoonlijk punt: Saturnus op de Ascendant gaat voor Pluto vierkant de eigen Pluto). Gewicht =
+    planeet x aspect x punt; alleen exacte transits. Geeft (datum, zin in gewone woorden) of None."""
+    pw = {'Pluto': 5, 'Neptunus': 4, 'Uranus': 3, 'Saturnus': 3, 'Chiron': 2, 'Jupiter': 1}
+    aw = {'conjunct': 3, 'oppositie': 2, 'vierkant': 2, 'driehoek': 1, 'sextiel': 1}
+    tw = {'Zon': 3, 'Maan': 3, 'Ascendant': 3, 'Midhemel': 3, 'Mercurius': 2, 'Venus': 2, 'Mars': 2, 'Noordknoop': 2}
+    best = None
+    for m in f.get('maanden') or []:
+        for t in m.get('transits') or []:
+            delen = t.split(' · ')
+            if len(delen) < 3 or delen[2].strip() != 'exact':
+                continue
+            w = delen[1].split()
+            if len(w) < 3 or w[0] not in pw or w[1] not in aw:
+                continue
+            score = pw[w[0]] * aw[w[1]] * tw.get(w[-1], 1)
+            if not best or score > best[0]:
+                best = (score, delen[0], w[0], w[1], w[-1])
+    if not best:
+        return None
+    _, datum, tp, asp, doel = best
+    eigen = doel == tp
+    doelw = ('its own place' if LANG == 'en' else 'zijn eigen plek') if eigen else (('your ' if LANG == 'en' else 'je ') + nm(doel))
+    return datum, f"{nm(tp)} {ASPECT_WOORD[LANG][asp]} {doelw}"
+
+
 def bronverdeling_tekst(f):
     bv, br = bronverdeling(f), dict(bronnen(f))
     if not bv:
@@ -759,6 +790,96 @@ def beeld_herhaling(groepen, grens=2):
                     continue
                 tel[' '.join(d)] += 1
     return {k: v for k, v in tel.items() if v > grens}
+
+
+NABIJ_RX = re.compile(r'vlak ?bij|dicht ?bij|naast elkaar|naast je|op je (?:ascendant|midhemel)|samen met je|close to|close together|right next to|next to your|side by side|on your (?:ascendant|midheaven)|together with your', re.I)
+NABIJ_ORB = 8   # = audit.py
+GEBOORTE_WOORD = {'valt samen met': (0,), 'staat op': (0,), 'steunt': (60, 120), 'werkt mee met': (60, 120), 'schuurt met': (90, 180), 'botst met': (90, 180),
+                  'wringt met': (90, 180), 'staat tegenover': (180,), 'meets': (0,), 'supports': (60, 120), 'works with': (60, 120), 'rubs against': (90, 180),
+                  'clashes with': (90, 180), 'is opposite': (180,)}   # = audit.py WOORD
+TRANSIT_WOORD = [(r'keert[^.]{0,30}terug|terugkeert|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on', ('conjunct',)),
+                 (r'tegenover|opposite|opposes', ('oppositie',)), (r'steunt|werkt mee|supports|works with', ('sextiel', 'driehoek')),
+                 (r'schuurt|botst|wringt|rubs|clash', ('vierkant', 'oppositie'))]
+
+
+def _lon(f, p):
+    """Lengte in graden uit de feiten (teken + graad), Nederlandse of Engelse tekennamen."""
+    d = f.get('asc') if p == 'Ascendant' else f.get('mc') if p == 'Midhemel' else f.get('zuidknoop') if p == 'Zuidknoop' else (f.get('planeten') or {}).get(p)
+    if not d or not d.get('graad'):
+        return None
+    t = {nm(x): i for i, x in enumerate(TEKENS_ALLE)} | {x: i for i, x in enumerate(TEKENS_ALLE)}
+    m = re.match(r"(\d+)°(\d+)", d['graad'])
+    return t.get(d.get('teken')) * 30 + int(m.group(1)) + int(m.group(2)) / 60 if m and d.get('teken') in t else None
+
+
+def feit_fouten(groepen, f):
+    """Test 6: nabijheid ("vlak bij") boven de conjunctie-orb, een aspectwoord dat niet bij de transit van dit halfjaar past, en
+    "X valt terug naar Y" tegen de reductie. Zelfde regels als audit.py, maar vóór het bouwen."""
+    punten = [p for p in PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop'] if _lon(f, p) is not None]
+    naam = {**{p: p for p in punten}, **{nm(p): p for p in punten}}
+    nrx = re.compile(r'\b(' + '|'.join(map(re.escape, sorted(naam, key=len, reverse=True))) + r')\b')
+    mnd = '|'.join(MAAND_RX.split('|'))
+    trans = {}
+    for m in f.get('maanden') or []:
+        for t in m.get('transits') or []:
+            d = t.split(' · ')[1].split() if ' · ' in t else []
+            if len(d) >= 3:
+                trans.setdefault((d[0], d[-1]), set()).add(d[1])
+    uit = {}
+    for g, c in groepen.items():
+        for pad, t in _teksten(c, ('kern', 'mail', 'label', 'bron', 'plaatsing', 'element')):
+            if pad.startswith('integratie.maanden'):
+                continue
+            for z in _zinnen(t):
+                zl = z.lower()
+                if NABIJ_RX.search(z) and not re.search(r'\b(' + mnd + r')\b|maan valt|volle maan|nieuwe maan|transit|diezelfde dag|halfjaar|half year|full moon|new moon', zl):
+                    ns = list(dict.fromkeys(naam[x] for x in nrx.findall(z)))
+                    doel = re.search(r'(?:vlak ?bij|dicht ?bij|naast|op|samen met|close to|next to|on|together with) (?:je|jouw|your) (' + '|'.join(map(re.escape, naam)) + r')\b', z, re.I)
+                    if doel and naam.get(doel.group(1)) in ns:   # "A, B en C vlak bij je X": elk ander punt tegen X
+                        X_ = naam[doel.group(1)]
+                        af = sorted(((abs((_lon(f, x) - _lon(f, X_) + 180) % 360 - 180), x, X_) for x in ns if x != X_), reverse=True)
+                    else:
+                        af = sorted((abs((_lon(f, x) - _lon(f, y) + 180) % 360 - 180), x, y) for i, x in enumerate(ns) for y in ns[i + 1:])
+                    if af and af[0][0] > NABIJ_ORB:
+                        x = af[0][1]
+                        wel = [nm(y) for y in punten if y != x and abs((_lon(f, x) - _lon(f, y) + 180) % 360 - 180) <= NABIJ_ORB]
+                        uit.setdefault(g, []).append(f'{pad}: "{NABIJ_RX.search(z).group(0)}" klopt niet: {nm(af[0][1])} en {nm(af[0][2])} staan {af[0][0]:.0f}° uit elkaar '
+                                                     f'(vlak bij alleen binnen {NABIJ_ORB}°); vlak bij {nm(x)} staat {", ".join(wel) or "geen ander punt"}')
+                if trans and re.search(r'\b(transit\w*|' + mnd + r'|halfjaar|half year|terug op|keert)\b', zl):
+                    for tp in re.findall(r'\b(Jupiter|Saturnus|Saturn|Uranus|Neptunus|Neptune|Pluto|Chiron)\b', z):
+                        tn = {'Saturn': 'Saturnus', 'Neptune': 'Neptunus'}.get(tp, tp)
+                        eigen = re.search(r'eigen plek|own place|its own|eigen ' + tp + '|own ' + tp, z, re.I)
+                        nat = [naam[m] for m in re.findall(r'\b(?:je|jouw|your)\s+(?:eigen\s+|own\s+)?(' + '|'.join(map(re.escape, naam)) + r')\b', z)]
+                        doel = tn if eigen else (nat[0] if nat else None)
+                        echt = trans.get((tn, doel), set())
+                        if not echt:
+                            continue
+                        for rx, soort in TRANSIT_WOORD:
+                            if re.search(rx, z, re.I):
+                                if not echt & set(soort):
+                                    uit.setdefault(g, []).append(f'{pad}: {nm(tn)} maakt in dit halfjaar een {"/".join(sorted(echt))} met {"zijn eigen plek" if eigen else "je " + nm(doel)}, '
+                                                                 f'geen {soort[0]}; gebruik het aspectwoord dat erbij hoort (zie KALENDER)')
+                                break
+                # geboorteaspect in woorden tegen de hoek (= audit.py WOORD): "steunt" bij sextiel/driehoek, "schuurt" bij vierkant/oppositie
+                if not re.search(r'\b(' + mnd + r'|transit\w*|diezelfde dag|that same day|nu|now|dit jaar|this year|halfjaar|half year)\b', zl):
+                    for mm in re.finditer(r'\b(' + '|'.join(map(re.escape, sorted(naam, key=len, reverse=True))) + r')\b(?: (?!en\b|and\b)\w+)? ('
+                                          + '|'.join(map(re.escape, GEBOORTE_WOORD)) + r')\b(?: (?:ook|bijna|also|nearly|almost))?(?: (?:je|jouw|your))?(?: (?:eigen|own))? ('
+                                          + '|'.join(map(re.escape, sorted(naam, key=len, reverse=True))) + r')\b', z):
+                        x, w, y = naam[mm.group(1)], mm.group(2), naam[mm.group(3)]
+                        if x == y:
+                            continue
+                        hoek = abs((_lon(f, x) - _lon(f, y) + 180) % 360 - 180)
+                        if min(abs(hoek - h) for h in GEBOORTE_WOORD[w]) > 6.05:
+                            echt = min(((abs(hoek - h), n) for n, h in (('valt samen met', 0), ('steunt', 60), ('schuurt met', 90), ('steunt', 120), ('staat tegenover', 180))))
+                            uit.setdefault(g, []).append(f'{pad}: "{mm.group(0)}" klopt niet: {nm(x)} en {nm(y)} staan {hoek:.0f}° uit elkaar'
+                                                         + (f' (dat is "{echt[1]}")' if echt[0] <= 6 else ' (geen aspect)'))
+            for mr in re.finditer(r'\b(\d{1,2})\b[^.;:]{0,80}?\b(?:valt terug naar|terugvalt naar|wordt dan|reduces to|falls back to)\s+(?:een\s+|a\s+)?(\d{1,2})\b', t):
+                x_, y_ = int(mr.group(1)), int(mr.group(2)); keten = [x_]
+                while keten[-1] > 9:
+                    keten.append(sum(map(int, str(keten[-1]))))
+                if y_ not in keten[1:]:
+                    uit.setdefault(g, []).append(f'{pad}: {x_} valt terug naar {keten[-1]}, niet naar {y_} (een meestergetal 11 wordt 2, 22 wordt 4, 33 wordt 6)')
+    return uit
 
 
 GENERATIE_RX = re.compile(r'\b(iedereen|generatie|leeftijdsgenoten|everyone|everybody|generation)\b', re.I)
@@ -894,7 +1015,13 @@ def feiten_tekst(f, intake=None):
                'ELEMENTEN IN GEWONE WOORDEN (vaste tekst die het bouwscript boven de elementkaarten zet): ' + f['el_lead_v7'],
                'MODALITEITEN (alleen als tempo noemen: beginnen, volhouden, meebewegen): ' + ', '.join(f'{k} {v}' for k, v in f['modaliteiten'].items()),
                'PLANETEN PER TEKEN (tien planeten): ' + ', '.join(f'{t} {n}' for t, n in Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10]).most_common()),
-               telling_tekst(f), bronverdeling_tekst(f)]
+               telling_tekst(f), bronverdeling_tekst(f),
+               ('HET MOMENT (bijzonderheden punt 5, gebruik precies dit aspectwoord; schrijf alleen de betekenis erbij): '
+                + ('{} · {}'.format(*het_moment(f)) if het_moment(f) else 'geen grote transit; noem de Persoonlijke Jaren')),
+               ('GETALLEN: een meestergetal valt terug op de som van zijn cijfers (11 wordt 2, 22 wordt 4, 33 wordt 6); een getal komt '
+                'alleen uit de rekenstappen hierboven, nooit uit een andere som. Zeg nooit dat 11 naar 1 terugvalt.' if LANG == 'nl' else
+                'NUMBERS: a master number reduces to the sum of its digits (11 becomes 2, 22 becomes 4, 33 becomes 6); a number only comes '
+                'from the steps above. Never say 11 falls back to 1.')]
     if not onb:
         regels.append('PLANETEN PER HUIS: ' + ', '.join(f'huis {k}: {v}' for k, v in sorted(f['huizen_telling'].items(), key=lambda kv: int(kv[0]))))
     regels += ['RETROGRADE: ' + (', '.join(f['retrograde']) or 'geen'),
@@ -1829,6 +1956,8 @@ def vormcontrole(groepen, f, leesbaar=True):
         fouten.setdefault(g, []).extend(xs)
     for g, xs in verwijs_fouten(groepen, f).items():
         fouten.setdefault(g, []).extend(xs)
+    for g, xs in feit_fouten(groepen, f).items():   # test 6: nabijheid, aspectwoord bij transits, reductie
+        fouten.setdefault(g, []).extend(xs)
     if leesbaar and set(groepen) >= set(GROEPEN):   # 6: dezelfde beeldspraak hooguit twee keer in het boek
         for beeld, n in sorted(beeld_herhaling(groepen).items(), key=lambda x: -x[1])[:4]:
             waar = [(g, pad) for g, c in groepen.items() for pad, t in _teksten(c, ('kern', 'mail')) if beeld in ' '.join(re.findall(r"[a-zà-ÿ']+", t.lower()))]
@@ -1943,6 +2072,25 @@ if __name__ == '__main__':
     assert deel in r3.split('. ')[1] and 'Venus' not in r3.split('. ')[1] and r3.endswith('Liefde zoek je eerst vanbinnen.'), r3
     assert retro_alinea(rt, ['Venus']) == rt and retro_alinea('Alle planeten liepen vooruit.', []) == 'Alle planeten liepen vooruit.'
     assert retro_alinea(rt, ['Uranus', 'Pluto']).split('. ')[1].startswith(('You share Uranus and Pluto', 'Uranus en Pluto deel je'))
+    # test 6: nabijheid, aspectwoord (geboorte en transit, alle vijf soorten) en reductie, tegen de berekening
+    l = lambda t, g_: dict(teken=t, graad=f"{g_}°00'")
+    f6 = dict(f, planeten={'Mars': l('Ram', 29), 'Venus': l('Ram', 22), 'Maan': l('Ram', 22), 'Zon': l('Kreeft', 22), 'Saturnus': l('Weegschaal', 22),
+                           'Jupiter': l('Leeuw', 22), 'Mercurius': l('Tweelingen', 22), 'Pluto': l('Waterman', 4)}, asc=l('Ram', 17), mc=l('Steenbok', 1),
+              zuidknoop=l('Schorpioen', 20),
+              maanden=[dict(transits=[f"1 januari · Pluto {a_} natale Pluto · exact · transit", f"3 april · Saturnus {a_} natale Ascendant · exact · transit"])
+                       for a_ in ('vierkant',)])
+    T = lambda t: feit_fouten({'B': {'x': t}}, f6).get('B', [])
+    nl_ = LANG == 'nl'
+    if nl_:
+        assert T('Mars staat aan het eind van Ram, vlak bij je Ascendant.') and not T('Venus staat vlak bij je Mars.')
+        assert T('Mercurius, Venus en Mars staan in Ram, vlak bij je Ascendant.') and not T('Venus en Maan staan samen, vlak bij je Mars.')
+        for w_, goed_hoek in (('valt samen met', 'Maan'), ('steunt', 'Mercurius'), ('schuurt met', 'Zon'), ('steunt', 'Jupiter'), ('staat tegenover', 'Saturnus')):
+            assert not T(f'Je Venus {w_} je {goed_hoek}.'), (w_, goed_hoek, T(f'Je Venus {w_} je {goed_hoek}.'))
+        for w_, fout_hoek in (('valt samen met', 'Zon'), ('steunt', 'Saturnus'), ('schuurt met', 'Jupiter'), ('staat tegenover', 'Maan')):
+            assert T(f'Je Venus {w_} je {fout_hoek}.'), (w_, fout_hoek)
+        assert T('Rond 1 januari keert Pluto exact terug op zijn eigen plek.') and not T('Rond 1 januari schuurt Pluto met zijn eigen plek.')
+        assert T('In april staat Saturnus tegenover je Ascendant.')
+        assert T('Het meestergetal 11 is sterk, voor het terugvalt naar 1.') and not T('Het meestergetal 11 valt terug naar 2.')
     # test 5: geen verwijswoord direct na een vaste zin (generatielaag, retrograde, yod)
     vg = dict(f, retrograde=['Venus', 'Pluto'], yod=dict(soort='yod', a='Neptunus', b='Pluto', apex='Chiron'))
     g5 = {'B': {'planeten': {'Uranus': FR['generatie'] + (' For you that colours your beliefs.' if LANG == 'en' else ' Bij jou kleurt dat je geloof.'),
