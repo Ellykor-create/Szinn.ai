@@ -845,13 +845,9 @@ elif _E:
 LAGER = {'max': 'xhigh', 'xhigh': 'high', 'high': 'medium', 'medium': 'low'}
 
 
-# Prompt-cache (zelfde opbouw als run 1 en 2, door de API geaccepteerd): breakpoint op de systeemprompt en op de FEITEN
-# vooraan het user-bericht; de opdracht komt erna. Elke aanroep heeft zijn eigen JSON-schema (één gedeeld schema gaf "compiled
-# grammar is too large"). Test 3 laat zien dat het schema in het gecachte voorvoegsel zit: de geschreven tokens stijgen precies
-# mee met de schemagrootte (K 20.239 < D < A < C < E < B 21.075) en alleen aanroepen met een gelijk schema lazen elkaars cache
-# (patch:B en patch:C in ronde 2, beide {v0, v1} als tekst: 19.896 gelezen). Delen tussen groepen kan dus alleen met hetzelfde
-# schema, en dat is te groot. Standaard-TTL 5 minuten: 1 uur kost 2x schrijven en wordt bijna nooit gelezen.
-CACHE = {'type': 'ephemeral'}
+# Geen prompt-cache. Het JSON-schema zit in het gecachte voorvoegsel (test 3: geschreven tokens stegen mee met de schemagrootte)
+# en elke aanroep heeft een eigen schema, dus er wordt vrijwel nooit gelezen. Run 3: 11 aanroepen schreven samen 224k tokens
+# (1,25x de invoerprijs) en lazen 0; zonder cache is dat ongeveer $0,11 per run goedkoper. De tokenlog per aanroep blijft.
 TOTAAL, _LOCK = Counter(), threading.Lock()
 # Grootste schema dat de API in run 2 accepteerde (groep B, NL en EN): geen schema mag groter of dieper zijn.
 MAX_SCHEMA = dict(eigenschappen=35, enums=1, anyOf=0, diepte=5, tekens=2009)
@@ -874,11 +870,10 @@ def past_maat(s):
     return all(m[k] <= v for k, v in MAX_SCHEMA.items())
 
 
-def _verzoek(sch, feiten, tekst, effort, cache=True):
-    cc = {'cache_control': CACHE} if cache else {}
+def _verzoek(sch, feiten, tekst, effort):
     return dict(model=MODEL, max_tokens=64000,
-                system=[{'type': 'text', 'text': SYSTEEM, **cc}],
-                messages=[{'role': 'user', 'content': [{'type': 'text', 'text': feiten, **cc}, {'type': 'text', 'text': tekst}]}],
+                system=[{'type': 'text', 'text': SYSTEEM}],
+                messages=[{'role': 'user', 'content': [{'type': 'text', 'text': feiten}, {'type': 'text', 'text': tekst}]}],
                 output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': sch}},
                 betas=['server-side-fallback-2026-07-01'], extra_body={'fallbacks': 'default'})
 
@@ -900,18 +895,14 @@ def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=pr
     sch = sch or api_schema(g, f)
     tekst = opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')
     import anthropic, time
-    t0, cache = time.time(), True
+    t0 = time.time()
     for poging in range(5):   # de SDK herhaalt geen fout die midden in een stream komt (api_error/overloaded) → zelf doen
         try:
-            with client.beta.messages.stream(**_verzoek(sch, feiten, tekst, effort, cache)) as stream:
+            with client.beta.messages.stream(**_verzoek(sch, feiten, tekst, effort)) as stream:
                 msg = stream.get_final_message()
             break
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as e:
             status = getattr(e, 'status_code', None)
-            if status == 400 and cache and 'cache' in str(e).lower():   # terugval: cache-instelling geweigerd → één keer zonder
-                log(f'schrijflaag {groep}: cache-instelling geweigerd ({str(e)[:200]}); opnieuw zonder cache_control')
-                cache = False
-                continue
             if poging >= 3 or (status is not None and 400 <= status < 500 and status not in (408, 409, 429)):
                 raise
             log(f'schrijflaag {groep}: API-fout ({e.__class__.__name__} {status}), poging {poging + 2} over {30 * (poging + 1)}s')

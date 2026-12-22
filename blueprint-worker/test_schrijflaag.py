@@ -116,7 +116,7 @@ print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in 'ABCDE'), 'teg
 # (a) wat gedeeld kan worden (model, systeem, FEITEN tot en met het tweede breakpoint) is byte-gelijk voor elke aanroep en ronde;
 # het schema verschilt per aanroep (de documentatie zegt niet of dat buiten het voorvoegsel valt: reken op een cache per schema)
 def voorvoegsel(kw):
-    assert kw['system'][-1].get('cache_control') == {'type': 'ephemeral'} and kw['messages'][0]['content'][0].get('cache_control') == {'type': 'ephemeral'}
+    assert 'cache_control' not in json.dumps(kw), 'cache staat uit (test 3: 224k geschreven, 0 gelezen)'
     return hashlib.sha256(json.dumps({'model': kw['model'], 'system': kw['system'], 'feiten': kw['messages'][0]['content'][0]},
                                      sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 HASHES = [voorvoegsel(a['kw']) for a in nep.aanroepen]
@@ -188,7 +188,7 @@ assert writer.herstel_opdracht(['integratie.maanden[1]: x', 'integratie.maanden[
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
 HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
 assert len(HASHES) == 9 and len(set(HASHES)) == 1, HASHES
-print('cache ok: systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen (kern, A-E, patches):', HASHES[0][:12], '· schema per aanroep')
+print('verzoek ok: geen cache_control, systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen:', HASHES[0][:12])
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 
 # (d) max_tokens = fout: gelogd met tokens, één keer lager, daarna Afgekapt
@@ -204,12 +204,6 @@ assert any('afgekapt op max_tokens bij effort medium' in x and 'opnieuw met effo
 assert any('(low, ' in x and 'max_tokens' in x for x in log), log
 print('max_tokens ok: gelogd, één keer lager, daarna fout')
 
-# (f) 400 op de cache-instelling: één keer opnieuw zonder cache_control, met logregel
-log.clear()
-nep3 = Nep(antwoord, duur=0); nep3.fout400 = 1
-writer._schrijf_een(nep3, 'K', F, writer.feiten_tekst(F), None, 'medium', log=log.append)
-assert len(nep3.aanroepen) == 1 and 'cache_control' not in json.dumps(nep3.aanroepen[0]['kw']['system']), nep3.aanroepen
-assert any('cache-instelling geweigerd' in x for x in log), log
-print('terugval ok: 400 op cache → één keer zonder cache_control')
+
 print(writer.tokenregel())
 print('test_schrijflaag ok', writer.LANG)

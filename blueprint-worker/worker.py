@@ -199,7 +199,8 @@ def corpus_zonder(order_id, geboortenaam):
 
 
 def audit(job_dir, bestanden, f, order_id, heeft_intake):
-    """audit.py drie keer per editie op dezelfde versie (v7.1 §15). Geeft (ok, fouten, uitvoer per editie)."""
+    """audit.py drie keer per editie op dezelfde versie (v7.1 §15; masterprompt sectie 9 "drievoudige controle", audit.py telt
+    de OK-runs per versie in het controlelog en eist er 3). Geeft (ok, fouten, uitvoer per editie)."""
     andere = corpus_zonder(order_id, f['geboortenaam'])
     edities = [bestanden[s] + '_print.html' for s, *_ in EDITIES if s in bestanden]
     fouten, uitvoer, ok = [], [], True
