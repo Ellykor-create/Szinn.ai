@@ -50,6 +50,7 @@
     .rd-btn:hover { background: rgba(166, 124, 58, .1); }
     .rd-btn:active { transform: translateY(1px); }
     .rd-btn:disabled { opacity: .4; cursor: default; background: none; transform: none; }
+    .rd-book:focus { outline: none; } /* alleen landingsplek voor de focus na het cadeau (tabindex=-1) */
     .rd-btn:focus-visible, .rd-nav:focus-visible, .rd-back:focus-visible, .rd-scrub:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .rd-zoom { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: #fff; height: 40px; }
     .rd-zoom .rd-btn { height: 38px; border-radius: 7px; }
@@ -162,6 +163,10 @@
       background: linear-gradient(115deg, #c99448, #fae2ad 48%, #deaf65); color: #281b0c; box-shadow: inset 0 0 0 1px #ffebbd, 0 6px 25px #0005; font: 600 14.5px Jost, sans-serif; letter-spacing: .02em; }
     .cd .cd-go:hover { filter: brightness(1.12); }
     @media (max-width: 550px) { .cd .cd-sound { right: 10px; min-width: 34px; height: 34px; } .cd .cd-stage { width: min(72vw, 38svh); } .cd p { font-size: 14px; } .cd-logo { font-size: 16px; } }
+    /* Smal scherm: de ring is breder dan het scherm en zijn draaiende vlak maakte het venster ~460px breed.
+       Knip horizontaal af op de schermrand (stage 72vw + 2 x 14vw); calc() kent overflow-clip-margin nog niet.
+       Zonder overflow-clip-margin (oudere Safari) blijft het zoals het was. */
+    @supports (overflow-clip-margin: 1px) { @media (max-width: 550px) { .cd .cd-stage { overflow-x: clip; overflow-clip-margin: 14vw; } } }
     @media (max-height: 790px) { .cd .cd-stage { width: min(68vw, 34svh); margin: 29px 0; } }
     @media (prefers-reduced-motion: reduce) {
       .cd *, .cd *::before, .cd *::after { animation: none !important; transition: none !important; }
@@ -272,7 +277,7 @@
       <p id="vErrP">Deze Blueprint is nog niet beschikbaar of het adres is onjuist.</p>
       <a href="/app#bp" class="rd-btn" id="vErrBtn">Terug naar dashboard</a>
     </div>
-    <div class="rd-book" id="book" hidden></div>
+    <div class="rd-book" id="book" tabindex="-1" hidden></div>
     <button class="rd-nav prev" id="prev" type="button" aria-label="Vorige" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="rd-nav next" id="next" type="button" aria-label="Volgende" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </main>
@@ -502,7 +507,7 @@
       if (!ceremony) return;
       ceremony = false;
       try { localStorage.setItem('szinn_bp_opened_' + orderId, '1'); } catch (e) {}
-      stopMusic(); gift.close();
+      stopMusic(); gift.close(); $('book').focus({ preventScroll: true }); // anders valt de focus terug op <body>
       $('zoomGrp').hidden = false; $('foot').hidden = false; $('prev').hidden = false; $('next').hidden = false;
       go(1);
       setTimeout(showHint, 1400);
