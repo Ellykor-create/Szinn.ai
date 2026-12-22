@@ -140,6 +140,59 @@ def api_schema(groep, facts=None):
     return s
 
 
+HEDGE_RX = (re.compile(r'\b(can|could|may|might|perhaps|possibly|invites?)\b', re.I) if LANG == 'en' else
+            re.compile(r'\b(kan|kun|kunt|kunnen|mag|mogen|misschien|mogelijk|wellicht|zou|zouden|nodigt)\b', re.I))   # = audit.py HEDGE
+ZELFDE_DAG = re.compile(r'^(diezelfde dag|dezelfde dag|op diezelfde dag|that same day|on that same day|the same day)\b', re.I)
+MAAND_RX = '|'.join(['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december',
+                     'january', 'february', 'march', 'may', 'june', 'july', 'august', 'october'])
+DATUM_RX = re.compile(r'\b(\d{1,2}) (' + MAAND_RX + r')\b|\b(' + MAAND_RX + r') (\d{1,2})\b', re.I)
+
+
+def _zinnen(t):
+    return [z for z in re.split(r'(?<=[.!?])\s+', str(t).strip()) if z]
+
+
+def betekenis_fout(tekst):
+    """Zelfde regel als audit.py (v5.0 #16): een zin met een datum en een transit (geen nieuwe/volle maan) heeft zelf een voorzichtig
+    woord, of de zin erna (zonder datum) heeft het. Geeft de transitzinnen zonder betekeniszin."""
+    zs, uit = _zinnen(tekst), []
+    for i, z in enumerate(zs):
+        if not DATUM_RX.search(z) or re.search(r'\b(nieuwe maan|volle maan|new moon|full moon)\b', z, re.I):
+            continue
+        if not re.search(r'\b(' + '|'.join(map(re.escape, {nm(p) for p in ('Jupiter', 'Saturnus', 'Uranus', 'Neptunus', 'Pluto', 'Chiron')})) + r')\b', z):
+            continue
+        na = zs[i + 1] if i + 1 < len(zs) else ''
+        if not HEDGE_RX.search(z) and not (na and not DATUM_RX.search(na) and HEDGE_RX.search(na)):
+            uit.append(z)
+    return uit
+
+
+def _datum(t):
+    return t.split(' · ')[0].strip().lower()
+
+
+def kalender_fouten(maand, feiten_maand):
+    """Eén maandkaart van F tegen de feiten: aantal items, datum per item (of "Diezelfde dag" bij dezelfde datum) en een
+    betekeniszin per item. Geeft een lijst meldingen; leeg = goed."""
+    tr, it, uit = feiten_maand['transits'], maand.get('transits') or [], []
+    if len(it) != len(tr):
+        uit.append(f'{len(it)} items voor {len(tr)} transits')
+    for j, t in enumerate(tr):
+        if j >= len(it):
+            uit.append(f'het item voor {t.split(" · ")[0]} ({t.split(" · ")[1]}) ontbreekt')
+            continue
+        zelfde = j > 0 and _datum(tr[j - 1]) == _datum(t)
+        if _datum(t) not in it[j].lower() and not (zelfde and ZELFDE_DAG.search(it[j].strip())):
+            uit.append(f'item {j + 1} hoort bij {t.split(" · ")[0]} ({t.split(" · ")[1]}), maar noemt die datum niet')
+        elif not HEDGE_RX.search(it[j]):
+            uit.append(f'item {j + 1} ({t.split(" · ")[0]}) heeft geen betekeniszin met {"can/could/may/might/invites" if LANG == "en" else "kan/kun/mag/zou/nodigt"}')
+    return uit
+
+
+def transit_lijst(feiten_maand):
+    return '\n'.join(f'  {j + 1}. {t}' for j, t in enumerate(feiten_maand['transits'])) or '  (geen transits)'
+
+
 def kalender_naar_d(res, f, log=print):
     """Antwoord van F -> integratie.maanden in de vorm die bouwscript en audit kennen (één tekst per maand, zelfde opmaak)."""
     uit = []
@@ -635,6 +688,9 @@ def _vaste_vormen(groepen, f):
         hoofd = re.findall(r'[A-ZÀ-Ý][\wà-ÿ]+', verplicht.split(' (')[0])[:1]
         if hoofd and hoofd[0] not in pr[i].get('tekst', ''):
             fouten.setdefault('D', []).append(f'integratie.prompts[{i}].tekst: noem de plaatsing "{verplicht}" (zie PLAATSING PER PROMPT)')
+    for k, m in enumerate((((groepen.get('D') or {}).get('integratie') or {}).get('maanden')) or []):
+        for z in betekenis_fout(m.get('transits', '')):
+            fouten.setdefault('D', []).append(f'integratie.maanden[{k}].transits: transit zonder korte betekenis-zin erbij in "{z[:110]}"')
     b = groepen.get('B') or {}
     if GENERATIE_RX.search(b.get('retrograde') or ''):
         fouten.setdefault('B', []).append('retrograde: zeg niet zelf dat het voor iedereen of je generatie gold; die vaste zin zet het bouwscript erachter')
@@ -1014,7 +1070,22 @@ def pas_patch(c, patch, paden, s):
     return nieuw
 
 
-def herstel_opdracht(meldingen, c, g):
+HERSTEL_UITLEG = [   # (melding, regel in gewone woorden met een voorbeeld dat wél voldoet)
+    (r'zonder korte betekenis-zin|zonder betekeniszin',
+     'direct na de zin met de datum volgt een korte betekeniszin met kan, kun, mag, zou of nodigt (EN can, could, may, might, invites). '
+     'De transitzin is meestal goed: schrijf vooral de betekeniszin erachter. Voorbeeld: "Op 21 april steunt Jupiter je Ascendant, voor de derde keer. '
+     'Je zelfvertrouwen kan dan wat langer blijven hangen."'),
+    (r'ontbreekt of de datum klopt niet|items voor|ontbreekt$',
+     'elke transit uit de lijst hieronder krijgt een eigen zin met precies die datum, in dezelfde volgorde; voeg nooit twee transits samen.'),
+    (r'richtlengte', 'houd je aan de lengte; schrap herhaling, niet de feiten (geen transit weglaten).'),
+]
+
+
+def uitleg(melding):
+    return next((u for rx, u in HERSTEL_UITLEG if re.search(rx, melding)), '')
+
+
+def herstel_opdracht(meldingen, c, g, f=None):
     """(extra opdracht, paden) voor de afgekeurde velden van groep g; (None, []) als niets toe te wijzen is of als het
     patch-schema groter zou worden dan de bekende-goede maat (dan de hele groep opnieuw, met het gewone groepsschema)."""
     per, los = {}, []
@@ -1030,7 +1101,12 @@ def herstel_opdracht(meldingen, c, g):
     if not paden or not past_maat(patch_schema(g, paden)):
         return None, []
     regels = [f"- v{i} = {p}\n  melding: {' | '.join(per[p] + [m for q in per if q != p and q.startswith((p + '.', p + '[')) for m in per[q]])}\n"
-              f"  huidige waarde: {json.dumps(_haal(c, p), ensure_ascii=False)}" for i, p in enumerate(paden)]
+              + ''.join(f"  regel: {h}\n" for h in dict.fromkeys(uitleg(m) for m in per[p]) if h)
+              + (f"  transits van deze maand (elk een eigen zin met precies deze datum, dan een betekeniszin):\n{transit_lijst(f['maanden'][int(mm.group(1))])}\n"
+                 if (mm := re.match(r'integratie\.maanden\[(\d+)\]', p)) and f and int(mm.group(1)) < len(f['maanden']) else '')
+              + f"  huidige waarde: {json.dumps(_haal(c, p), ensure_ascii=False)}" for i, p in enumerate(paden)]
+    if f and any(p.startswith('integratie.maanden') for p in paden):   # de kalenderregels staan in de opdracht van F, niet van D
+        regels.append('REGELS VOOR DE KALENDER (uit de opdracht van de kalender):\n' + opdracht('F', f).split('\n', 1)[1])
     tekst = ('HERSTEL. De controle keurde alleen de velden hieronder af; de rest van deze groep blijft staan. '
              'Lever per veld de volledige nieuwe waarde onder de sleutel v0, v1, ... (zie het schema), met dezelfde vorm als de huidige waarde. '
              'Herschrijf de betreffende zinnen vanuit de feiten (niet alleen een woord vervangen), houd je aan de regels van de opdracht '
@@ -1038,6 +1114,68 @@ def herstel_opdracht(meldingen, c, g):
     if los:
         tekst += '\nAlgemene melding over deze groep (houd er in de velden hierboven rekening mee):\n- ' + '\n- '.join(los)
     return tekst, paden
+
+
+ALLES_OPGEGEVEN = False
+POGINGEN = {}   # (groep, pad, melding zonder citaat) -> eerdere waarden van dat veld; leeg bij een nieuwe run (ronde 1)
+
+
+def _sleutel(g, pad, melding):
+    return (g, pad, re.sub(r'"[^"]*"', '""', melding))
+
+
+def herstel_met_geheugen(meldingen, c, g, f, log=print):
+    """herstel_opdracht plus geheugen (test 4: vier keer dezelfde patch op dezelfde melding). Komt een melding op hetzelfde veld
+    voor de tweede keer terug, dan één keer escaleren: effort high en de mislukte poging(en) erbij. De derde keer geeft de schrijflaag
+    het op voor die melding (logregel; de melding blijft open in het rapport). Geeft (extra, paden, effort); (None, None, None) als
+    er voor deze groep niets meer te herschrijven valt."""
+    nieuw, escalatie, opgegeven = [], {}, []
+    for m in meldingen:
+        ps = [p for p in paden_voor(m, c) if _in_schema(g, p)] or ['']
+        n = max(len(POGINGEN.get(_sleutel(g, p, m), [])) for p in ps)
+        if n >= 2:
+            opgegeven.append(m)
+            continue
+        nieuw.append(m)
+        if n == 1:
+            for p in ps:
+                escalatie[p] = POGINGEN[_sleutel(g, p, m)]
+    for m in opgegeven:
+        log(f'schrijflaag {g}: geeft het op na twee herschrijvingen (blijft open): {m[:160]}')
+    if not nieuw:
+        return None, None, None
+    extra, paden = herstel_opdracht(nieuw, c, g, f)
+    for m in nieuw:
+        for p in [p for p in paden_voor(m, c) if _in_schema(g, p)] or ['']:
+            POGINGEN.setdefault(_sleutel(g, p, m), []).append(json.dumps(_haal(c, p), ensure_ascii=False)[:1500] if p else '')
+    eff = EFFORT['patch']
+    if escalatie:
+        eff = 'high'
+        log(f'schrijflaag {g}: dezelfde melding opnieuw op {", ".join(p or "de groep" for p in escalatie)}; één keer met effort high en de vorige poging erbij')
+        if extra:
+            extra += '\nLET OP: deze melding kwam terug na een eerdere herschrijving. De vorige poging, die opnieuw werd afgekeurd:\n' + \
+                '\n'.join(f'- {p}: {w[-1]}' for p, w in escalatie.items() if p) + '\nPak nu de regel zelf aan in plaats van anders te formuleren.'
+    return extra, paden, eff
+
+
+def kalender_herstel(client, res, f, feiten, kern, log=print):
+    """Ontbreekt in een maandkaart van F een item (of mist een datum of betekeniszin), dan gaat precies die maand één keer
+    terug naar F, met de transits uit de feiten erbij. Datums staan niet in het schema; ze worden hier afgedwongen."""
+    ms = res.get('maanden') or []
+    fout = {i: kalender_fouten(m, f['maanden'][i]) for i, m in enumerate(ms) if i < len(f['maanden'])}
+    fout = {i: x for i, x in fout.items() if x}
+    if not fout:
+        return res
+    paden = [f'maanden[{i}]' for i in fout]
+    extra = ('HERSTEL. Kalender: lever alleen deze maanden opnieuw (sleutels v0, v1, ...), elk met PRECIES één item per transit, in deze volgorde:\n'
+             + '\n'.join(f'- v{k} = maand {i + 1} ({f["maanden"][i]["naam"]}): {"; ".join(fout[i])}\n{transit_lijst(f["maanden"][i])}' for k, i in enumerate(fout)))
+    log(f'kalender: maand {", ".join(str(i + 1) for i in fout)} terug naar F ({"; ".join(sum(fout.values(), []))[:200]})')
+    try:
+        p, _ = _schrijf_een(client, 'patch:F', f, feiten, kern, EFFORT['F'], extra, log, patch_schema('F', paden))
+        res = pas_patch(res, p, paden, schema('F'))
+    except (ValueError, RuntimeError) as e:   # nooit vallen: de vormcontrole meldt wat er nog mist
+        log(f'kalender: herstel van F geweigerd ({e})')
+    return res
 
 
 def skelet(a):
@@ -1056,6 +1194,8 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         client = anthropic.Anthropic(api_key=os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('CLAUDE_API_KEY'))
     feiten = feiten_tekst(f)
     vorige, correcties, out = vorige or {}, correcties or {}, {}
+    if not vorige:
+        POGINGEN.clear()
     a = vorige.get('A') or {}
     if a.get('kern'):
         kern = dict(a['kern'], profiel=profiel(a), skelet=a['kern'].get('skelet') or skelet(a))
@@ -1067,33 +1207,37 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         extra, paden = None, []
         if not HEEL_OPNIEUW and g in vorige:
             try:   # een onverwachte melding of een onverwacht pad mag de run nooit laten vallen: dan de hele groep opnieuw
-                extra, paden = herstel_opdracht(correcties.get(g, []), vorige[g], g)
+                extra, paden, effort_g = herstel_met_geheugen(correcties.get(g, []), vorige[g], g, f, log)
+                if extra is None and paden is None:   # alles opgegeven: deze groep niet meer herschrijven
+                    continue
             except Exception as e:  # noqa: BLE001
                 log(f'schrijflaag {g}: herstel niet per veld ({e.__class__.__name__}: {e}); hele groep opnieuw')
                 extra, paden = None, []
         if g in vorige and not extra and not HEEL_OPNIEUW:
             log(f'schrijflaag {g}: geen veld te vinden bij de meldingen; hele groep opnieuw')
         if extra:
-            taken[g] = ('patch', extra, paden)
+            taken[g] = ('patch', extra, paden, effort_g)
         elif g in vorige:
             taken[g] = ('volledig', 'De controle vond deze problemen in de vorige versie van deze groep:\n- ' + '\n- '.join(correcties.get(g, []))
                         + '\nVorige versie:\n' + json.dumps(vorige[g], ensure_ascii=False)
-                        + '\nSchrijf de volledige JSON van deze groep opnieuw met alle correcties en laat de rest zo goed mogelijk staan.', None)
+                        + '\nSchrijf de volledige JSON van deze groep opnieuw met alle correcties en laat de rest zo goed mogelijk staan.', None, EFFORT[g])
         else:
-            taken[g] = ('volledig', None, None)
+            taken[g] = ('volledig', None, None, EFFORT[g])
+    global ALLES_OPGEGEVEN
+    ALLES_OPGEGEVEN = bool(vorige) and not taken   # herschrijfronde waarin elke melding al twee keer terugkwam
     if taken.get('D', ('',))[0] == 'volledig':   # D zonder maanden: de kalender schrijft F, tegelijk
-        taken['F'] = ('volledig', taken['D'][1], None)
+        taken['F'] = ('volledig', taken['D'][1], None, EFFORT['F'])
     with ThreadPoolExecutor(max(1, len(taken))) as ex:
         futs = {g: ex.submit(_schrijf_een, client, ('patch:' + g) if soort == 'patch' else g, f, feiten, kern,
-                             EFFORT['patch' if soort == 'patch' else g], extra, log, patch_schema(g, paden) if soort == 'patch' else None)
-                for g, (soort, extra, paden) in taken.items()}
+                             eff, extra, log, patch_schema(g, paden) if soort == 'patch' else None)
+                for g, (soort, extra, paden, eff) in taken.items()}
         for g, fu in futs.items():
-            soort, _, paden = taken[g]
+            soort, _, paden, _ = taken[g]
             res, _ = fu.result()
             if g == 'F':
                 continue
             if g == 'D' and soort == 'volledig':
-                res['integratie']['maanden'] = kalender_naar_d(futs['F'].result()[0], f, log)
+                res['integratie']['maanden'] = kalender_naar_d(kalender_herstel(client, futs['F'].result()[0], f, feiten, kern, log), f, log)
             if soort == 'patch':
                 try:
                     out[g] = pas_patch(vorige[g], res, paden, schema(g))
@@ -1323,6 +1467,8 @@ def vormcontrole(groepen, f, leesbaar=True):
                     n = _woorden(str(t))
                     mi = re.match(r'integratie\.maanden\[(\d+)\]', pad)
                     lo_, hi_ = LENGTE_STIL if mi and int(mi.group(1)) < len(f['maanden']) and not f['maanden'][int(mi.group(1))]['transits'] else (lo, hi)
+                    if mi and int(mi.group(1)) < len(f['maanden']) and f['maanden'][int(mi.group(1))]['transits']:   # test 4: 7 transits = 250 woorden
+                        hi_ = max(hi_, 40 + 30 * len(f['maanden'][int(mi.group(1))]['transits']))
                     if not lo_ * 0.75 <= n <= hi_ * 1.25:
                         p.append(f'{pad}: {n} woorden; richtlengte {lo_} tot {hi_}')
         for pad, t in _teksten(c, ('kern',)):   # ook labels en bronnen: geen techniek, geen verboden claims (v7.1 §6.5)
@@ -1696,7 +1842,7 @@ if __name__ == '__main__':
     D = dict(integratie=dict(lagen='Sanne, x.', gaven=[dict(tekst='x', bron='b')] * 6, adem=dict(tekst='you x?' if LANG == 'en' else 'je x?', bron='b'), praktijken=[dict(titel='t', tekst='x', bron='b')] * 7,
                              prompts=[dict(onderwerp='o', tekst='Ik ben Sanne (14 maart 1985, 07:42, Haarlem). Mijn Zon staat in Vissen.')] + [dict(onderwerp='o', tekst='Ik ben Sanne, met Levenspad 4. x')] * 4
                              + [dict(onderwerp='o', tekst='Ik ben Sanne, Ram-Ascendant, Zuidknoop in Maagd. Het reactiepatroon uit de dramadriehoek: naar Maker, Uitdager of Coach.')],
-                             maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Op 11 december komt Saturnus heel dicht bij je Jupiter.')] * 6))
+                             maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Dit kan iets openen. Op 11 december komt Saturnus heel dicht bij je Jupiter. Dat zou rust geven.')] * 6))
     assert not vormcontrole({'D': D}, f, leesbaar=False), vormcontrole({'D': D}, f, leesbaar=False)
     assert 'yod' not in str(vormcontrole({'A': dict(A, introductie=['Sanne, je kaart heeft een yod: twee planeten wijzen samen naar een derde.', 'b'])}, f, leesbaar=False))
     # 6, 7, 9b, 10, 11, 12, 13: nieuwe vormcontroles op een minimale groep

@@ -356,14 +356,19 @@ def genereer(job):
     log(oid, f"datalaag klaar (LP {f['levenspad']}, PJ {f['pj']}, tijdnoot {f['tijdnoot_nodig']})")
 
     groepen = writer.schrijf(f, intake, log=lambda m: log(oid, m))
-    laatste = []
+    laatste, uitvoer, ok = [], '', False
     for ronde in range(1, MAX_RONDES + 1):
         writer.zonder_aanhalingstekens(groepen)
         vorm = writer.vormcontrole(groepen, f, leesbaar=ronde <= 2)
         if vorm:
             laatste = sum(vorm.values(), [])
             log(oid, f'ronde {ronde}: vormcontrole {vorm}')
-            groepen.update(writer.schrijf(f, intake, list(vorm), groepen, vorm, log=lambda m: log(oid, m)))
+            if ronde == MAX_RONDES:
+                break
+            nieuw = writer.schrijf(f, intake, list(vorm), groepen, vorm, log=lambda m: log(oid, m))
+            if writer.ALLES_OPGEGEVEN:   # schrijflaag gaf het op voor alle meldingen: verder herschrijven is zinloos
+                break
+            groepen.update(nieuw)
             continue
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
@@ -376,17 +381,24 @@ def genereer(job):
         log(oid, f"ronde {ronde}: audit {'OK (3×)' if ok else laatste}")
         if ok:
             break
+        if ronde == MAX_RONDES:   # na de laatste audit niet meer herschrijven: opgeleverd wordt wat geaudit is
+            break
         per = {}
         for fout in laatste:
             for g in groepen_voor(fout, groepen):
                 per.setdefault(g, []).append(fout + naam_hint(fout, groepen[g]))
-        groepen.update(writer.schrijf(f, intake, list(per), groepen, per, log=lambda m: log(oid, m)))
-    else:   # nooit tegenhouden: laatste versie opleveren, open punten staan in het auditrapport voor Elly
+        nieuw = writer.schrijf(f, intake, list(per), groepen, per, log=lambda m: log(oid, m))
+        if writer.ALLES_OPGEGEVEN:   # dezelfde meldingen kwamen te vaak terug: stoppen, opleveren met open punten
+            log(oid, f'ronde {ronde}: schrijflaag geeft het op voor alle open meldingen; stoppen')
+            break
+        groepen.update(nieuw)
+    if not ok:   # nooit tegenhouden: laatste versie opleveren, open punten staan in het auditrapport voor Elly en gaan naar Netlify
         content = samenvoegen(groepen)
         json.dump(content, open(os.path.join(job_dir, 'content.json'), 'w'), ensure_ascii=False, indent=1)
-        bestanden = bouwen(job_dir)
-        uitvoer = f'! Na {MAX_RONDES} rondes toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste)
-        log(oid, f'na {MAX_RONDES} rondes toch opgeleverd: {laatste}')
+        bestanden = bouwen(job_dir)   # alle edities en drukbestanden van precies deze content
+        uitvoer = (f'! Na {ronde} ronde(s) toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste)
+                   + (f'\n\nLaatste audit:\n{uitvoer}' if uitvoer else ''))
+        log(oid, f'na {ronde} ronde(s) toch opgeleverd: {laatste}')
 
     log(oid, writer.tokenregel())   # tokens van de hele run (per aanroep staan ze hierboven)
     f['kern'] = groepen['A'].get('kern')   # v7.1 §5.1: kern- en groeizin in het auditrapport
@@ -406,7 +418,8 @@ def genereer(job):
     json.dump({'dir': os.path.relpath(job_dir, DATA), 'bestanden': {s: os.path.relpath(b, DATA) for s, b in bestanden.items()}, 'lang': writer.LANG},
               open(os.path.join(DATA, 'orders', oid, 'current.json'), 'w'))
     return dict(ok=True, lang=writer.LANG, texts=dashboard_teksten(content, f['levenspad']), mail=content['mail'],
-                files=['digitaal', 'a5digitaal', 'a4boek', 'a5boek', 'binnenwerk', 'omslag', 'audit'], rondes=ronde, pages=paginas.get('a5boek'))
+                files=['digitaal', 'a5digitaal', 'a4boek', 'a5boek', 'binnenwerk', 'omslag', 'audit'], rondes=ronde, pages=paginas.get('a5boek'),
+                audit_open=[] if ok else laatste[:20])
 
 
 def huidig(oid):

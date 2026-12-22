@@ -57,7 +57,13 @@ class Nep:
         return Ctx()
 
 
+def f_maand(m, x='x'):   # een goede maandkaart voor F: één item per transit met de datum en een betekeniszin
+    return {'titel': x, 'vraagt': x, 'transits': [f"Op {t.split(' · ')[0]} {x}. {'This may be' if writer.LANG == 'en' else 'Dit kan'} {x} zijn." for t in m['transits']], 'maan': x}
+
+
 def antwoord(rec):
+    if rec['soort'] == 'F' and not rec['patch']:
+        return {'maanden': [f_maand(m) for m in F['maanden']]}, 'end_turn'
     return dummy(rec['kw']['output_config']['format']['schema'], 'NIEUW' if rec['patch'] else 'x'), 'end_turn'
 
 
@@ -92,7 +98,8 @@ assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
 # 8: kalender uit F, één item per transit, samengevoegd tot de vertrouwde tekst per maand
 assert 'maanden' not in writer.api_schema('D')['properties']['integratie']['properties'] and 'maanden' in writer.schema('D')['properties']['integratie']['properties']
-assert all(m['transits'] == 'x x x' for m in uit['D']['integratie']['maanden']), uit['D']['integratie']['maanden'][0]
+assert [len(writer._zinnen(m['transits'])) for m in uit['D']['integratie']['maanden']] == [2 * len(m['transits']) + 1 for m in F['maanden']], uit['D']['integratie']['maanden']
+assert not [a for a in nep.aanroepen if a['soort'] == 'F' and a['patch']], 'goede kalender ging toch terug naar F'
 km = writer.kalender_naar_d({'maanden': [{'titel': 't', 'vraagt': 'v', 'transits': ['Op 5 april a. Dit kan b.', 'Op 9 april c. Dit mag d.'], 'maan': 'Op 17 april valt de nieuwe maan.'}]}, F, log.append)
 assert km[0]['transits'] == 'Op 5 april a. Dit kan b. Op 9 april c. Dit mag d. Op 17 april valt de nieuwe maan.', km
 # 9: per prompt een plaatsing, deterministisch
@@ -111,6 +118,50 @@ if writer.LANG == 'nl':
     assert 'untrained_kop' not in vv('C', {'num': {'untrained_kop': 'uiten, zorg, inkeer en kracht'}}) or len(mis) != 4
     assert 'disclaimer' in vv('C', {'num': {'pj': ['Sanne, 2026 is een jaar 9. Dit is een thema om mee te leven, geen voorspelling.', 'x']}})
 print('test 3 punten 5-10 ok')
+
+# ---- test 4 ----
+# (c) betekeniszin: de vier afgekeurde zinnen uit de log van run 4 worden afgekeurd, een goede zin niet
+if writer.LANG == 'nl':
+    slecht = ['Op 21 april steunt Jupiter je Ascendant opnieuw, de derde keer na september 2026 en 5 april.',
+              'Op 21 april steunt Jupiter opnieuw je Ascendant, na september 2026 en 5 april.',
+              'Op 21 april steunt Jupiter voor de derde keer je Ascendant, na september 2026 en 5 april.',
+              'Op 21 april steunt Jupiter je Ascendant opnieuw, dezelfde maand als op 5 april en eerder al in september 2026.']
+    for z in slecht:
+        assert writer.betekenis_fout(z + ' Diezelfde dag steunt Chiron ook je Maan. Dat kan zacht zijn.') == [z], (z, writer.betekenis_fout(z))
+    assert not writer.betekenis_fout(slecht[0] + ' Je zelfvertrouwen kan dan wat langer blijven hangen.')
+    assert not writer.betekenis_fout('Op 7 april is het nieuwe maan in Ram, bij je Ascendant.')
+    vd = writer._vaste_vormen({'D': {'integratie': {'maanden': [{'transits': slecht[0]}]}}}, F)['D']
+    assert any('betekenis-zin' in x and 'maanden[0].transits' in x for x in vd), vd
+    assert 'betekeniszin met kan' in writer.uitleg('kalender: transit Jupiter → Ascendant 21 april zonder korte betekenis-zin erbij in "x"')
+# (3) ontbrekend of samengevoegd item: precies die maand terug naar F, met de transits uit de feiten
+i4 = next(i for i, m in enumerate(F['maanden']) if len(m['transits']) >= 2)
+km = [f_maand(m) for m in F['maanden']]
+km[i4]['transits'] = km[i4]['transits'][:1] + km[i4]['transits'][2:]   # één transit samengesmolten/weg
+assert writer.kalender_fouten(km[i4], F['maanden'][i4]) and not writer.kalender_fouten(f_maand(F['maanden'][i4]), F['maanden'][i4])
+nep6 = Nep(lambda rec: ({'v0': f_maand(F['maanden'][i4], 'NIEUW')}, 'end_turn') if rec['patch'] else ({}, 'end_turn'), duur=0)
+log.clear()
+hersteld = writer.kalender_herstel(nep6, {'maanden': km}, F, writer.feiten_tekst(F), None, log.append)
+assert len(nep6.aanroepen) == 1 and nep6.aanroepen[0]['soort'] == 'F' and nep6.aanroepen[0]['patch'], nep6.aanroepen
+assert F['maanden'][i4]['transits'][1].split(' · ')[0] in nep6.aanroepen[0]['tekst'] and 'v0 = maand' in nep6.aanroepen[0]['tekst']
+assert hersteld['maanden'][i4]['transits'][0].endswith('NIEUW zijn.') and hersteld['maanden'][0 if i4 else 1] == km[0 if i4 else 1]
+assert any('terug naar F' in x for x in log), log
+# (1/2) lus: dezelfde melding op hetzelfde veld → tweede keer high + vorige poging, derde keer opgeven
+writer.POGINGEN.clear()
+melding = 'kalender: transit Jupiter → Ascendant 21 april zonder korte betekenis-zin erbij in "Op 21 april steunt Jupiter je Ascendant opnieuw."'
+D4 = json.loads(json.dumps(uit['D'])); D4['integratie']['maanden'][1]['transits'] = 'Op 21 april steunt Jupiter je Ascendant opnieuw. Meer.'
+nep7 = Nep(antwoord, duur=0); log.clear()
+for ronde in range(3):
+    if ronde == 1:   # de AI formuleerde de zin anders, de melding (zonder citaat) is dezelfde
+        D4['integratie']['maanden'][1]['transits'] = 'Op 21 april steunt Jupiter opnieuw je Ascendant. Meer.'
+        melding = melding.replace('je Ascendant opnieuw', 'opnieuw je Ascendant')
+    u7 = writer.schrijf(F, groepen=['D'], vorige={**uit, 'D': D4}, correcties={'D': [melding]}, log=log.append, client=nep7)
+eff7 = [a['kw']['output_config']['effort'] for a in nep7.aanroepen]
+assert eff7 == [writer.EFFORT['patch'], 'high'], eff7
+assert 'regel: direct na de zin met de datum' in nep7.aanroepen[0]['tekst'] and 'transits van deze maand' in nep7.aanroepen[0]['tekst']
+assert 'De vorige poging' in nep7.aanroepen[1]['tekst'] and u7 == {}, (u7, log)
+assert any('geeft het op' in x for x in log) and any('effort high' in x for x in log), log
+writer.POGINGEN.clear()
+print('test 4 ok: betekeniszin als in de audit, ontbrekend item → F, lus → escalatie → stop')
 print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in 'ABCDE'), 'tegelijk')
 
 # (a) wat gedeeld kan worden (model, systeem, FEITEN tot en met het tweede breakpoint) is byte-gelijk voor elke aanroep en ronde;
