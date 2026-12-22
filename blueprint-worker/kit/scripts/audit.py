@@ -232,7 +232,8 @@ if kaarten:
             if not hit: fail(f'kalender: {naam} op {nl_d(d)}, transits.py zegt {" / ".join(nl_d(x[0]) for x in kand)} in {q}')
             from datetime import date as _d
             x=hit[0] if hit else min(kand,key=lambda x:abs((_d(*x[0])-_d(*d)).days))   # bij een verkeerde datum: exact/huis tegen de dichtstbijzijnde
-            if re.search(r'exact',zl) and not re.search(r'\b(bijna|nearly|almost)\b',zl) and not x[4]:
+            # test 7: "zonder exact te worden", "niet exact", "keert om" zijn juist de bijna-exact-formulering, geen "exact"
+            if re.search(r'\bexact',zl) and not re.search(r'\b(bijna|nearly|almost)\b|\b(zonder|niet|nooit|never|not|without)\s+(\w+\s+)?exact|keert (\w+ ){0,2}om\b|turns? (\w+ )?(back|around)',zl) and not x[4]:
                 fail(f'kalender: {naam} {nl_d(d)} heet "exact", maar transits.py zegt bijna exact in {q}')
             if hu and hu!=x[5]: fail(f'kalender: {naam} {nl_d(d)} vanuit huis {hu}, transits.py zegt huis {x[5]} in {q}')
             if hu: huizen.setdefault((x[1],x[2],x[3]),set()).add(hu)
@@ -413,7 +414,9 @@ for blok in bron:
         hits=[m for m in re.finditer(PRON,z,flags=re.I) if not meervoud(z,m) and not (EN and GROEP[m.group(1).lower()] in ander_groep)]
         ander=bool(re.search(TWEEDE,z) or re.search(ANDER,z,flags=re.I))
         zelf=re.search(r'\bzijzelf\b',z,flags=re.I) and not re.search(TWEEDE,z)   # "zijzelf" gaat altijd over de klant
-        if hits and (zelf or (not ander and not vorige_ander)): derde.append(z)
+        # test 7: "het stelt haar alleen uit" (haar = de wond) is geen derde persoon: alleen met een onderwerp zij/ze/she/he of de naam
+        onderwerp=re.search(r'\b(zij|ze|she|he)\b',z,flags=re.I) or (a.voornaam and re.search(r'\b'+re.escape(a.voornaam)+r'\b',z))
+        if hits and (zelf or (onderwerp and not ander and not vorige_ander)): derde.append(z)
         vorige_ander=bool(hits) and ander
 for z in dict.fromkeys(derde): fail(f'derde persoon over de klant: "{z[:120]}"')
 print(f'   derde persoon over de klant: {len(derde)} zin(nen) in {len(bron)} geschreven tekstblokken')
@@ -449,7 +452,7 @@ for z in (z for b in bron for z in zinsdelen(re.sub(r'["“][^"”]*["”]','',b
     if KRUIS and re.search(r't-kruis|t-square',zl): fail(f'de datalaag geeft een groot kruis, de tekst noemt het T-kruis in {q}')   # v5.0 #8
     if re.search(r'zware plane(et|ten)|heavy planets?',zl) and re.search(r'\b(Mars|Venus|Mercurius|Mercury|Zon|Sun|Maan|Moon)\b',z):   # v5.0 #9
         fail(f'"zware planeet" in een zin met een persoonlijke planeet (zwaar = Jupiter t/m Pluto): {q}')   # test 6: feitelijk onjuist = afkeuring
-    if NABIJ.search(zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal|keert (dan )?om|turns? (back|around)|diezelfde dag|that same day|\b('+'|'.join(x.lower() for x in _MND[LANG])+r')\b|in de komende|halfjaar|half year',zl):   # kalender/transits: lopende planeet   # v5.0 #10 (alleen de geboortekaart)
+    if NABIJ.search(zl) and not re.search(r'\b(niet|geen|not|no longer)\s+(\w+\s+)?('+NABIJ.pattern+')',zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal|keert (dan )?om|turns? (back|around)|diezelfde dag|that same day|\b('+'|'.join(x.lower() for x in _MND[LANG])+r')\b|in de komende|halfjaar|half year',zl):   # kalender/transits: lopende planeet   # v5.0 #10 (alleen de geboortekaart)
         ns=list(dict.fromkeys(NM[m.group(1)] for m in re.finditer(r'\b('+NM_RX+r')\b',z)))
         doel=re.search(r'(?:vlak ?bij|dicht ?bij|naast|op|samen met|close to|next to|on|together with) (?:je|jouw|your) ('+NM_RX+r')\b',z,flags=re.I)
         if doel and NM.get(doel.group(1)) in ns:   # "A, B en C vlak bij je X": elk ander punt tegen X
@@ -470,13 +473,16 @@ for z in (z for b in bron for z in zinsdelen(re.sub(r'["“][^"”]*["”]','',b
 print(f'   feitencontrole geschreven tekst (verjaardag/PJ, element, telling, ontbrekend element, groot kruis): {nf} zinnen')
 # test 6: een transit buiten de kalender ("Het moment", lagen) met een aspectwoord moet kloppen met transits.py van dit halfjaar:
 # "keert terug op zijn eigen plek" alleen bij een conjunctie, "tegenover" bij een oppositie, "steunt" bij sextiel/driehoek, "schuurt" bij vierkant/oppositie
-TWOORD=[(r'keert[^.]{0,30}terug|terugkeert|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on','conjunct'),
+_c=json.load(open(a.schrijftekst)) if a.schrijftekst else {}
+KAL_ZIN={plain(z).strip() for m in ((_c.get('integratie') or {}).get('maanden') or []) for z in zinsdelen(plain(str(m.get('transits',''))))}
+TWOORD=[(r'(?<!niet )(?<!verder niet )keert (?:\w+ ){0,3}terug op|terugkeert op|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on','conjunct'),
         (r'tegenover|opposite|opposes','oppositie'),(r'steunt|werkt mee|supports|works with','sextiel driehoek'),(r'schuurt|botst|wringt|rubs|clash','vierkant oppositie')]
 nt=0
 if 'TR' in dir() and TR:
     TPN={**{p:p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')},**{vertaal(p):p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')}}
     for z in (z for b in bron for z in zinsdelen(b)):
         if not re.search(r'\b(transit\w*|'+MND_RX+r'|dit halfjaar|this half year|terug op|keert)\b',z,flags=re.I): continue
+        if plain(z).strip() in KAL_ZIN: continue   # test 7: kalenderzin: die controleert 1f al tegen transits.py
         for tp in re.findall(r'\b('+'|'.join(TPN)+r')\b',z):
             tn=TPN[tp]; eigen=re.search(r'eigen plek|own place|eigen '+re.escape(tp)+r'|own '+re.escape(tp)+r'|its own',z,flags=re.I)
             nat=[NM[m] for m in re.findall(r'\b(?:je|jouw|your)\s+(?:eigen\s+|own\s+)?('+NM_RX+r')\b',z)]
