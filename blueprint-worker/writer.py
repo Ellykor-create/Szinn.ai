@@ -184,37 +184,192 @@ def _datum(t):
     return t.split(' · ')[0].strip().lower()
 
 
-def kalender_fouten(maand, feiten_maand):
-    """Eén maandkaart van F tegen de feiten: aantal items, datum per item (of "Diezelfde dag" bij dezelfde datum) en een
-    betekeniszin per item. Geeft een lijst meldingen; leeg = goed."""
-    tr, it, uit = feiten_maand['transits'], maand.get('transits') or [], []
-    if len(it) != len(tr):
-        uit.append(f'{len(it)} items voor {len(tr)} transits')
-    for j, t in enumerate(tr):
-        if j >= len(it):
-            uit.append(f'het item voor {t.split(" · ")[0]} ({t.split(" · ")[1]}) ontbreekt')
-            continue
-        zelfde = j > 0 and _datum(tr[j - 1]) == _datum(t)
-        if _datum(t) not in it[j].lower() and not (zelfde and ZELFDE_DAG.search(it[j].strip())):
-            uit.append(f'item {j + 1} hoort bij {t.split(" · ")[0]} ({t.split(" · ")[1]}), maar noemt die datum niet')
-        elif not HEDGE_RX.search(it[j]):
-            uit.append(f'item {j + 1} ({t.split(" · ")[0]}) heeft geen betekeniszin met {"can/could/may/might/invites" if LANG == "en" else "kan/kun/mag/zou/nodigt"}')
+def transit_lijst(feiten_maand):
+    return '\n'.join(f'  {j + 1}. {t}' for j, t in enumerate(feiten_maand['transits'])) or '  (geen transits)'
+
+
+# ---------- kalender: feiten vast, de AI schrijft alleen de betekenis (test 7) ----------
+# Elly's zinsbouw (A4-voorbeelden): "Op 8 november schuurt Saturnus met je Pluto, het tweede moment van drie (april, november,
+# januari)." · "Op 9 december steunt Chiron je Maan, de vierde keer van vijf (...)." · "Op 14 december valt Pluto samen met je
+# Venus, als laatste van drie momenten (...)." · "Rond 11 december komt Saturnus heel dichtbij een steuntje voor je Jupiter, en
+# keert dan om; precies was dat in april 2026." · "De nieuwe maan van 9 november in Schorpioen staat bij wat je waardevol vindt: ..."
+# Zij schrijft geen "exact" in de transitzin; wij dus ook niet.
+_VERB = {'nl': {'conjunct': ('valt', 'samen met je'), 'sextiel': ('steunt', 'je'), 'driehoek': ('steunt', 'je'), 'vierkant': ('schuurt', 'met je'),
+                'oppositie': ('staat', 'tegenover je')},
+         'en': {'conjunct': ('meets', 'your'), 'sextiel': ('supports', 'your'), 'driehoek': ('supports', 'your'), 'vierkant': ('rubs against', 'your'),
+                'oppositie': ('is opposite', 'your')}}
+_ORD = {'nl': ['', 'eerste', 'tweede', 'derde', 'vierde', 'vijfde', 'zesde', 'zevende', 'achtste'],
+        'en': ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth']}
+_TAL = {'nl': ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht'], 'en': ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']}
+
+
+def _lijst(momenten, jaar):
+    """['oktober 2026', 'februari 2027', 'juni 2027'] in februari 2027 -> 'oktober 2026, februari en juni' (Elly: jaartal alleen
+    als het een ander jaar is dan de maand); twee keer dezelfde maand -> 'twee keer in april'."""
+    from collections import OrderedDict
+    groep = OrderedDict()
+    for m in momenten:
+        mn, _, j = m.rpartition(' ')
+        groep.setdefault(j, []).append(nm(mn))
+    delen = []
+    en = LANG == 'en'
+    for j, ms in groep.items():
+        tel = OrderedDict()
+        for x in ms:
+            tel[x] = tel.get(x, 0) + 1
+        namen = [(f"{'twice in' if en else 'twee keer in'} {x}" if n == 2 else x) for x, n in tel.items()]
+        s = ', '.join(namen[:-1]) + (' and ' if en else ' en ') + namen[-1] if len(namen) > 1 else namen[0]
+        delen.append(s if str(j) == str(jaar) else f'{s} {j}')
+    return ', '.join(delen)
+
+
+def transit_feit(t, r, vorige_datum, i, jaar):
+    """De vaste feitzin van één transit uit facts (datum · planeet aspect natale punt · exact/bijna exact), met de reeks.
+    i = volgnummer in de hele kalender: de reeksformulering rouleert deterministisch tussen Elly's varianten."""
+    en, L = LANG == 'en', LANG
+    delen = t.split(' · ')
+    datum = delen[0].strip()
+    w = delen[1].split()
+    tp, asp = w[0], w[1]
+    punt = ' '.join(w[3:] if len(w) > 3 and w[2] in ('natale', 'natal') else w[2:])   # "North Node" is twee woorden
+    if punt == tp:   # Pluto vierkant natale Pluto: "je eigen Pluto"
+        punt = ('own ' if LANG == 'en' else 'eigen ') + punt
+    asp = {'square': 'vierkant', 'trine': 'driehoek', 'sextile': 'sextiel', 'opposition': 'oppositie', 'conjunction': 'conjunct'}.get(asp, asp)
+    if (r or {}).get('k') is None and re.search(r'bijna|nearly', t):   # bijna exact: komt heel dicht bij en keert om
+        verb, rest = _VERB[L][asp]
+        mom = _lijst((r or {}).get('momenten') or [], jaar)
+        if en:
+            return (f'Around {datum} {nm(tp)} nearly {verb} {rest} {nm(punt)}: it comes very close and then turns back'
+                    + (f'; it gets there exactly in {mom}.' if mom else '.'))
+        bijna = {'valt': 'valt ' + nm(tp) + ' bijna samen met je', 'staat': 'staat ' + nm(tp) + ' bijna tegenover je'}.get(verb, f'{verb} {nm(tp)} bijna{" met" if verb == "schuurt" else ""} je')
+        return f'Rond {datum} {bijna} {nm(punt)}: hij komt heel dicht bij en keert dan om' + (f'; precies gebeurt dat in {mom}.' if mom else '.')
+    verb, rest = _VERB[L][asp]
+    zelfde = vorige_datum == datum
+    if en:
+        kop = f'That same day {nm(tp)} also {verb} {rest} {nm(punt)}' if zelfde else f'On {datum} {nm(tp)} {verb} {rest} {nm(punt)}'
+    else:
+        kop = (f'Diezelfde dag {verb} {nm(tp)} ook {rest} {nm(punt)}' if zelfde else f'Op {datum} {verb} {nm(tp)} {rest} {nm(punt)}')
+    k, n, mom = (r or {}).get('k'), (r or {}).get('n'), (r or {}).get('momenten') or []
+    if not k or not n:
+        return kop + '.'
+    lijst = _lijst(mom, jaar)
+    if n == 1:
+        staart = ([', once in these years', ', the only time in these years'] if en else [', eenmalig in deze jaren', ', het enige moment in deze jaren'])[i % 2]
+    elif k == n:
+        staart = (f', for the {_ORD[L][k]} and last time ({lijst})' if en else
+                  [f', als laatste van {_TAL[L][n]} momenten ({lijst})', f', de {_ORD[L][k]} en laatste keer ({lijst})'][i % 2])
+    else:
+        staart = ([f', the {_ORD[L][k]} moment of {_TAL[L][n]} ({lijst})', f', the {_ORD[L][k]} time of {_TAL[L][n]} ({lijst})'] if en else
+                  [f', het {_ORD[L][k]} moment van {_TAL[L][n]} ({lijst})', f', de {_ORD[L][k]} keer van {_TAL[L][n]} ({lijst})'])[i % 2]
+    return kop + staart + '.'
+
+
+def maan_feit(mf, f):
+    """'7 april · Nieuwe maan · 16°57' Ram · huis 12 · conjunct Ascendant 0.1°' -> 'De nieuwe maan van 7 april in Ram, vrijwel op je
+    Ascendant, valt in je levensgebied van ...' (zonder punt: de AI zet er na een dubbele punt de duiding achter)."""
+    from datalaag import GEBIED
+    en = LANG == 'en'
+    d = [x.strip() for x in mf.split(' · ')]
+    datum, soort = d[0], d[1].lower()
+    teken = d[2].split()[-1] if len(d) > 2 else ''
+    huis = next((int(x.split()[1]) for x in d if x.startswith(('huis ', 'house '))), None)
+    op = next((x.split()[1] for x in d if x.startswith('conjunct ')), None)
+    soort = nm(soort) if en else soort
+    if en:
+        s = f'The {soort} of {datum} in {nm(teken)}' + (f', close to your {nm(op)}' if op else '')
+        return s + ((',' if op else '') + f' falls in your area of {GEBIED["en"][huis]}' if huis else '')
+    s = f'De {soort} van {datum} in {teken}' + (f', vrijwel op je {op}' if op else '')
+    return s + ((',' if op else '') + f' valt in je levensgebied van {GEBIED["nl"][huis]}' if huis else '')
+
+
+def kalender_feiten(f):
+    """Per maand: (feitzinnen per transit, maanzinnen per lunatie), deterministisch uit facts."""
+    uit, i = [], 0
+    for m in f.get('maanden') or []:
+        feit, vorige = [], None
+        for t, r in zip(m['transits'], m.get('reeksen') or [None] * len(m['transits'])):
+            feit.append(transit_feit(t, r, vorige, i, m.get('jaar')))
+            vorige, i = t.split(' · ')[0].strip(), i + 1
+        uit.append((feit, [maan_feit(x, f) for x in m.get('maanfasen') or []]))
     return uit
 
 
-def transit_lijst(feiten_maand):
-    return '\n'.join(f'  {j + 1}. {t}' for j, t in enumerate(feiten_maand['transits'])) or '  (geen transits)'
+def _eerste(t):
+    return (t[:1].upper() + t[1:]) if t else t
+
+
+def kalender_tekst(maand, feiten_maand, feit, maan):
+    """Eén maandkaart als lopende tekst: per transit de vaste feitzin en de betekeniszin van de AI, dan per lunatie de vaste zin
+    met na een dubbele punt de duiding. Zonder transits eerst de vaste openingszin (Elly: een rustige maand)."""
+    delen = []
+    bet = maand.get('betekenis') or []
+    for j, z in enumerate(feit):
+        delen.append(z)
+        if j < len(bet) and bet[j].strip():
+            delen.append(_eerste(bet[j].strip()).rstrip('.') + '.')
+    if not feit:
+        delen.append(maand.get('stil', '').strip() or ('A month without big movements in your chart.' if LANG == 'en' else 'Een maand zonder grote bewegingen op je kaart.'))
+    mb = maand.get('maan') or []
+    for j, z in enumerate(maan):
+        b = mb[j].strip().rstrip('.') if j < len(mb) else ''
+        delen.append(z + (': ' + b[:1].lower() + b[1:] + '.' if b else '.'))
+    return ' '.join(x for x in delen if x)
 
 
 def kalender_naar_d(res, f, log=print):
     """Antwoord van F -> integratie.maanden in de vorm die bouwscript en audit kennen (één tekst per maand, zelfde opmaak)."""
     uit = []
+    feiten = kalender_feiten(f)
     for i, x in enumerate(res.get('maanden') or []):
-        n = len(f['maanden'][i]['transits']) if i < len(f['maanden']) else 0
-        if len(x['transits']) != n:
-            log(f'kalender maand {i + 1}: {len(x["transits"])} transitzinnen voor {n} transits')
-        uit.append(dict(titel=x['titel'], vraagt=x['vraagt'], transits=' '.join(t.strip() for t in x['transits'] + [x['maan']] if t.strip())))
+        if i >= len(feiten):
+            break
+        feit, maan = feiten[i]
+        if len(x.get('betekenis') or []) != len(feit):
+            log(f'kalender maand {i + 1}: {len(x.get("betekenis") or [])} betekeniszinnen voor {len(feit)} transits')
+        uit.append(dict(titel=x['titel'], vraagt=x['vraagt'], transits=kalender_tekst(x, f['maanden'][i], feit, maan)))
     return uit
+
+
+def kalender_fouten(maand, feiten_maand):
+    """Eén maandkaart van F tegen de feiten: één betekeniszin per transit, elk met een voorzichtig woord; één duiding per lunatie."""
+    tr, it, uit = feiten_maand['transits'], maand.get('betekenis') or [], []
+    if len(it) != len(tr):
+        uit.append(f'{len(it)} betekeniszinnen voor {len(tr)} transits')
+    for j, t in enumerate(tr[:len(it)]):
+        if not HEDGE_RX.search(it[j]):
+            uit.append(f'betekeniszin {j + 1} ({t.split(" · ")[0]}) heeft geen {"can/could/may/might/invites" if LANG == "en" else "kan/kun/mag/zou/nodigt"}')
+        if re.search(r'\b(\d{1,2}) (' + MAAND_RX + r')\b|\bexact\b', it[j], re.I):
+            uit.append(f'betekeniszin {j + 1} ({t.split(" · ")[0]}) herhaalt de datum of zegt "exact"; alleen de betekenis')
+    if len(maand.get('maan') or []) != len(feiten_maand.get('maanfasen') or []):
+        uit.append(f'{len(maand.get("maan") or [])} maanduidingen voor {len(feiten_maand.get("maanfasen") or [])} lunaties')
+    return uit
+
+
+def kalender_pad(melding, f, F_raw):
+    """Welke betekeniszin van F hoort bij een kalendermelding (audit of vormcontrole): via het geciteerde stuk of de datum in de
+    melding. Geeft 'maanden[k].betekenis[j]', 'maanden[k]' of None."""
+    feiten = kalender_feiten(f)
+    cit = re.findall(r'"([^"]{8,})', melding)
+    k_ = re.match(r'integratie\.maanden\[(\d+)\]', melding)
+    for k, (feit, _) in enumerate(feiten):
+        if k_ and int(k_.group(1)) != k:
+            continue
+        for j, z in enumerate(feit):
+            bet = ((F_raw.get('maanden') or [{}] * 6)[k].get('betekenis') or [''] * (j + 1))
+            b = bet[j] if j < len(bet) else ''
+            for c in cit:
+                c = c.rstrip('…').strip()[:50]
+                if c and (z.startswith(c) or c in z or (b and c in b)):
+                    return f'maanden[{k}].betekenis[{j}]'
+    if k_:
+        return f'maanden[{k_.group(1)}]'
+    dm = DATUM_RX.search(melding)
+    if dm:
+        for k, m in enumerate(f.get('maanden') or []):
+            for j, t in enumerate(m['transits']):
+                if t.split(' · ')[0].strip().lower() == dm.group(0).lower():
+                    return f'maanden[{k}].betekenis[{j}]'
+    return None
 
 
 def schema(groep, facts=None):
@@ -241,7 +396,7 @@ def schema(groep, facts=None):
                                   prompts=arr(obj(onderwerp=S, tekst=S)),
                                   maanden=arr(obj(titel=S, vraagt=S, transits=S))))
     if groep == 'F':   # kalender (12 Integratie), eigen aanroep: één item per transit, zodat er geen wegvalt of samensmelt
-        return obj(maanden=arr(obj(titel=S, vraagt=S, transits=arr(S), maan=S)))
+        return obj(maanden=arr(obj(titel=S, vraagt=S, betekenis=arr(S), maan=arr(S), stil=S)))
     return obj(schaduw=arr(obj(titel=S, eruitzien=S, themas=S, kracht=S, anker=S)), patroon=S,   # E: schaduw t/m achterkant
                permissions=arr(obj(element=EL_ENUM, tekst=S, uitleg=S)), zin_mee=S, integratie_quote=S,
                bijzonderheden=obj(intro=S, punten=arr(obj(kop=S, tekst=S))), tot_slot=arr(S), inspiratie=arr(S),
@@ -309,9 +464,11 @@ OPDRACHT = {
 - integratie.praktijken: PRECIES 7 dagelijkse praktijken. titel = 2 tot 5 woorden; tekst = 1 à 2 zinnen, 10 tot 22 woorden; bron = plaatsing of getal in gewone woorden. Minstens één voor het zwakste element, één voor de Noordknoop en één voor een ontbrekend getal (untrained muscle).
 - integratie.prompts: PRECIES 6; 1 t/m 3 astrologie ({prompts_astro}), 4 t/m 6 schaduwwerk. onderwerp = 2 tot 4 woorden in de ik-vorm ("Wie ik ben", "Mijn richting", "Uit de loop stappen" zijn vast; bedenk voor het vrije onderwerp en voor 4 en 5 een eigen kop). tekst = 35 tot 60 woorden in de ik-vorm. Prompt 1 begint precies met "{ik_ben} ({geboortedatum}, {geboortetijd}, {geboorteplaats})."; de andere beginnen met "{ik_ben}". Noem alleen de voornaam, geen andere persoonsgegevens. Elke prompt noemt minstens één plaatsing of getal uit de FEITEN, zoals Elly ("Ik ben Harm, met mijn Zuidknoop in Vissen"; "Mars samen met Uranus in Waterman"), en vraagt de AI om vragen te stellen, één tegelijk, zonder advies. Prompt 4 en 5 (schaduwwerk) beschrijven een valkuil uit het PROFIEL hieronder in de ik-vorm, nooit het tegenovergestelde gedrag. Prompt 6 noemt letterlijk het "reactiepatroon uit de {drama}" en "welke verschuiving dan bij me past: naar {shift1}, {shift2} of {shift3}". Ook in de prompts geen graden, huisnummers of aspectnamen: schrijf "schuurt met", "steunt".
 - de zes maandkaarten van de kalender schrijf je niet: dat doet een aparte aanroep tegelijk met jou.""",
-'F': """GROEP F · Kalender (12 Integratie): de zes maandkaarten. Alleen dit veld; de rest van het hoofdstuk schrijft een andere groep.
-- Valt een transit op dezelfde dag als de vorige, begin dan met "Diezelfde dag" (EN "That same day"), nooit twee keer "Op [datum]" achter elkaar. Wissel de betekeniszin af: kan, mag, zou, misschien, mogelijk, nodigt; hooguit drie betekeniszinnen in de hele kalender beginnen met "Dit kan".
-- maanden: PRECIES 6, in de volgorde van de KALENDER. titel = 1 tot 4 woorden bij het maandgetal ("Samen", "Een eigen stap"). vraagt = één of twee zinnen, 12 tot 22 woorden, over wat het persoonlijke maandgetal vraagt, binnen het Persoonlijk Jaar. transits = een lijst met PRECIES één item per transit uit de lijst van die maand, in dezelfde volgorde (lege lijst als er geen transit is; nooit twee transits in één item, ook niet op dezelfde dag of met dezelfde planeet). Elk item = twee zinnen: de transitzin en de betekeniszin. maan = de nieuwe en de volle maan van die maand (en in een maand zonder transits eerst de openingszin hieronder). De hele maandkaart telt als één alinea: hooguit één voorzichtig woord. Per transit: "Op [datum zonder jaartal] [transitplaneet] [aspectwoord] je [punt]" (nooit "natale" of "natal": schrijf "je Venus"), met de reeks uit de KALENDER in gewone woorden ("voor de tweede van drie keer: in juli, nu, en voor het laatst in april"; staat er "eenmalig" of "één keer", zeg dat; bij "bijna exact" noem je toch het aspectwoord en schrijf je dat de planeet er {dicht} bij komt en omkeert (bijvoorbeeld "steunt je Jupiter bijna: hij komt {dicht} bij en keert dan om"), nooit "exact" en nooit een telling), en direct daarna één korte betekeniszin die niets veronderstelt. Die betekeniszin bevat één van deze woorden: kan, kun, mag, zou, nodigt (Engels: can, could, may, might, perhaps, invites). Nooit "wellicht". Wissel af: "nodigt je uit" en "mag" samen hooguit drie keer in de hele kalender, en geen twee betekeniszinnen beginnen hetzelfde. Houd de reeks kort (één bijzin, geen opsomming van alle data als dat niet hoeft). Schrijf nooit hoe er geteld wordt ("telt niet als een apart moment", "telt niet mee", "in de telling"): dat is interne taal. "Dit jaar" alleen als alle genoemde momenten van die reeks in hetzelfde kalenderjaar vallen als de maand; anders maand mét jaartal. De betekeniszin zegt in gewone woorden waar het over gaat, vanuit wat die planeet en dat punt betekenen ("Je mag nu afronden wat je over je eigen kracht hebt geleerd.", "Dit nodigt je uit om je gevoel hardop te zeggen."). Kopieer deze voorbeeldzinnen niet: elke betekeniszin is anders en gaat over deze planeet en dit punt, want hele zinnen die in elke Blueprint terugkomen worden afgekeurd als overname. Nooit een vage zin als "Dit thema krijgt nu ruimte": de lezer weet niet welk thema. Aspectwoorden: {aspect}. Daarna de nieuwe en de volle maan, elk in een halve zin met teken en levensgebied (of "vlak bij je [punt]"). Datums precies zoals in de lijst. De eerste maand begint pas op de leverdatum (zie KALENDER): schrijf daar over "de rest van [maand]" (EN "the rest of [month]"), nooit alsof de hele maand leeg was. Is er in een maand geen transit, schrijf dan kort (25 tot 70 woorden): in de eerste maand "In de rest van [maand] staan er geen grote bewegingen op je kaart." (EN "For the rest of [month] there are no major movements in your chart."), in een latere maand "Een maand zonder grote bewegingen op je kaart."; dan alleen de lunaties, zonder opvulling. Schrijf "volle maan" en "nieuwe maan" met kleine letter (EN "full moon", "new moon"). Lengte met transits 70 tot 190 woorden.""",
+'F': """GROEP F · Kalender (12 Integratie): de zes maandkaarten. De feiten (datum, planeten, aspect, reeks, maanfasen) zet het bouwscript er zelf in, in Elly's zinsbouw ("Op 8 november schuurt Saturnus met je Pluto, het tweede moment van drie (...)."). Jij schrijft alleen de duiding.
+- maanden: PRECIES 6, in de volgorde van de KALENDER. titel = 1 tot 4 woorden bij het maandgetal ("Samen", "Een eigen stap"). vraagt = één of twee zinnen, 12 tot 22 woorden, over wat het persoonlijke maandgetal vraagt, binnen het Persoonlijk Jaar.
+- betekenis: PRECIES één zin per transit van die maand, in dezelfde volgorde (lege lijst als er geen transit is), 8 tot 20 woorden: wat deze planeet op dit punt kan betekenen, in gewone woorden ("Een moment om te merken wat je stevig vasthoudt, en wat los mag.", "Je behoefte aan vrijheid kan op een zachte manier ruimte krijgen."). Elke zin bevat één van: kan, kun, mag, zou, misschien, mogelijk, nodigt (EN can, could, may, might, perhaps, invites). Geen datum, geen planeetnaam als onderwerp, nooit "exact", "natale" of een telling. Wissel de aanloop af ("Een moment om ...", "Je ... kan ...", "Dit nodigt je uit ..."); hooguit drie zinnen in de hele kalender beginnen met "Dit kan". Een tweede transit van dezelfde planeet op hetzelfde punt (reeks) krijgt een andere zin dan de eerste.
+- maan: PRECIES één korte duiding per maanfase van die maand (nieuwe en volle maan, in de volgorde van de KALENDER), 6 tot 16 woorden, kleine letter aan het begin: het bouwscript zet er "De nieuwe maan van 7 april in Ram valt in je levensgebied van ...:" voor ("een moment voor een frisse start in wat er echt toe doet").
+- stil: alleen in een maand zonder transits één zin, 10 tot 20 woorden, die zegt dat het een rustige maand is ("In de rest van december staan er geen grote bewegingen op je kaart."; de eerste maand telt pas vanaf de leverdatum); anders een lege string.""",
 'E': """GROEP E · Schaduwkanten + ankers, Inner Permissions, quotepagina Integratie, 13 Verdieping, inspiratiebronnen, Tot slot, achterkant
 - schaduw: PRECIES 3 schaduwkaarten die aansluiten op de valkuilen. titel = herkenbaar gedrag, 2 tot 4 woorden, geen oordeel ("Alles nu willen"); eruitzien = 1 zin, 12 tot 22 woorden (het vaste label "{label_eruit}" zet het bouwscript ervoor: schrijf het label zelf niet); themas = alleen gegevens uit de feiten in gewone woorden, 4 tot 14 woorden, geen nieuwe duiding ("Ascendant, Venus en Mars in Ram."); kracht = één woord met punt en dan één zin, samen 8 tot 18 woorden ("Moed en daadkracht. Jij komt in beweging waar anderen blijven hangen."); anker = één kleine, uitvoerbare oefening, 6 tot 16 woorden, zonder belofte dat het een patroon oplost.
 - patroon: "Welk patroon herken jij?": één alinea van 110 tot 135 woorden die begint met "{patroon_open}", hooguit drie kaartthema's koppelt aan een rol (Redder, Slachtoffer, Aanklager) en de bijbehorende verschuiving ("lijkt dat op de Redder; als Coach ..."), nooit een ander in een rol zet, en eindigt met een open vraag over eigen gedrag met de roepnaam.
@@ -854,7 +1011,7 @@ NABIJ_ORB = 8   # = audit.py
 GEBOORTE_WOORD = {'valt samen met': (0,), 'staat op': (0,), 'steunt': (60, 120), 'werkt mee met': (60, 120), 'schuurt met': (90, 180), 'botst met': (90, 180),
                   'wringt met': (90, 180), 'staat tegenover': (180,), 'meets': (0,), 'supports': (60, 120), 'works with': (60, 120), 'rubs against': (90, 180),
                   'clashes with': (90, 180), 'is opposite': (180,)}   # = audit.py WOORD
-TRANSIT_WOORD = [(r'keert[^.]{0,30}terug|terugkeert|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on', ('conjunct',)),
+TRANSIT_WOORD = [(r'(?<!niet )(?<!verder niet )keert (?:\w+ ){0,3}terug op|terugkeert op|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on', ('conjunct',)),
                  (r'tegenover|opposite|opposes', ('oppositie',)), (r'steunt|werkt mee|supports|works with', ('sextiel', 'driehoek')),
                  (r'schuurt|botst|wringt|rubs|clash', ('vierkant', 'oppositie'))]
 
@@ -889,7 +1046,7 @@ def feit_fouten(groepen, f):
                 continue
             for z in _zinnen(t):
                 zl = z.lower()
-                if NABIJ_RX.search(z) and not re.search(r'\b(' + mnd + r')\b|maan valt|volle maan|nieuwe maan|transit|diezelfde dag|halfjaar|half year|full moon|new moon', zl):
+                if NABIJ_RX.search(z) and not re.search(r'\b(niet|geen|not)\s+(\w+\s+)?(' + NABIJ_RX.pattern + ')', zl) and not re.search(r'\b(' + mnd + r')\b|maan valt|volle maan|nieuwe maan|transit|diezelfde dag|halfjaar|half year|full moon|new moon', zl):
                     ns = list(dict.fromkeys(naam[x] for x in nrx.findall(z)))
                     doel = re.search(r'(?:vlak ?bij|dicht ?bij|naast|op|samen met|close to|next to|on|together with) (?:je|jouw|your) (' + '|'.join(map(re.escape, naam)) + r')\b', z, re.I)
                     if doel and naam.get(doel.group(1)) in ns:   # "A, B en C vlak bij je X": elk ander punt tegen X
@@ -902,7 +1059,7 @@ def feit_fouten(groepen, f):
                         wel = [nm(y) for y in punten if y != x and abs((_lon(f, x) - _lon(f, y) + 180) % 360 - 180) <= NABIJ_ORB]
                         uit.setdefault(g, []).append(f'{pad}: "{NABIJ_RX.search(z).group(0)}" klopt niet: {nm(af[0][1])} en {nm(af[0][2])} staan {af[0][0]:.0f}° uit elkaar '
                                                      f'(vlak bij alleen binnen {NABIJ_ORB}°); vlak bij {nm(x)} staat {", ".join(wel) or "geen ander punt"}')
-                if trans and re.search(r'\b(transit\w*|' + mnd + r'|halfjaar|half year|terug op|keert)\b', zl):
+                if trans and re.search(r'\b(transit\w*|' + mnd + r'|halfjaar|half year|terug op|keert)\b', zl):   # kalenderpaden zijn hierboven al overgeslagen
                     for tp in re.findall(r'\b(Jupiter|Saturnus|Saturn|Uranus|Neptunus|Neptune|Pluto|Chiron)\b', z):
                         tn = {'Saturn': 'Saturnus', 'Neptune': 'Neptunus'}.get(tp, tp)
                         eigen = re.search(r'eigen plek|own place|its own|eigen ' + tp + '|own ' + tp, z, re.I)
@@ -1516,11 +1673,17 @@ def herstel_met_geheugen(meldingen, c, g, f, log=print):
         if n >= 2:
             opgegeven.append(m)
             continue
+        if n == 1 and all(p and POGINGEN[_sleutel(g, p, m)][-1] != json.dumps(_haal(c, p), ensure_ascii=False)[:1500] for p in ps):
+            # test 7: de patch veranderde het veld en dezelfde melding komt terug: vermoedelijk vals alarm. Niet escaleren (in run 7
+            # kostte dat 360 s en vijf herschreven maanden); de melding blijft open in het rapport en in audit_open.
+            log(f'schrijflaag {g}: vermoedelijk vals alarm (veld aangepast, melding komt terug), niet opnieuw: {m[:160]}')
+            opgegeven.append(None)
+            continue
         nieuw.append(m)
         if n == 1:
             for p in ps:
                 escalatie[p] = POGINGEN[_sleutel(g, p, m)]
-    for m in opgegeven:
+    for m in [x for x in opgegeven if x]:
         log(f'schrijflaag {g}: geeft het op na twee herschrijvingen (blijft open): {m[:160]}')
     if not nieuw:
         return None, None, None
@@ -1573,9 +1736,24 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         import anthropic
         client = anthropic.Anthropic(api_key=os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('CLAUDE_API_KEY'))
     feiten = feiten_tekst(f)
-    vorige, correcties, out = vorige or {}, correcties or {}, {}
+    vorige, correcties, out = vorige or {}, dict(correcties or {}), {}
     if not vorige:
         POGINGEN.clear()
+    groepen = list(groepen)
+    if vorige.get('F'):   # test 7: kalendermeldingen (audit of vormcontrole over integratie.maanden) gaan naar F, op de betekeniszin
+        blijft = []
+        for m in correcties.get('D', []):
+            if re.match(r'(integratie\.maanden|kalender|calendar)', m) or 'maanden[' in m:
+                pad = kalender_pad(m, f, vorige['F']) or 'maanden'
+                correcties.setdefault('F', []).append(f'{pad}: {m}')
+            else:
+                blijft.append(m)
+        if correcties.get('F'):
+            correcties['D'] = blijft
+            if not blijft and 'D' in groepen:
+                groepen.remove('D')
+            if 'F' not in groepen:
+                groepen.append('F')
     a = vorige.get('A') or {}
     if a.get('kern'):
         kern = dict(a['kern'], profiel=profiel(a), skelet=a['kern'].get('skelet') or skelet(a))
@@ -1605,7 +1783,7 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
             taken[g] = ('volledig', None, None, EFFORT[g])
     global ALLES_OPGEGEVEN
     ALLES_OPGEGEVEN = bool(vorige) and not taken   # herschrijfronde waarin elke melding al twee keer terugkwam
-    if taken.get('D', ('',))[0] == 'volledig':   # D zonder maanden: de kalender schrijft F, tegelijk
+    if taken.get('D', ('',))[0] == 'volledig' and 'F' not in taken:   # D zonder maanden: de kalender schrijft F, tegelijk
         taken['F'] = ('volledig', taken['D'][1], None, EFFORT['F'])
     for g0, (d1, d2) in DELEN.items():   # A en B in twee aanroepen, tegelijk; samengevoegd tot de vorm van de groep
         if taken.get(g0, ('',))[0] == 'volledig':
@@ -1618,7 +1796,16 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         for g, fu in futs.items():
             soort, _, paden, _ = taken[g]
             res, _ = fu.result()
-            if g in ('F', 'A2', 'B2'):
+            if g == 'F':   # F blijft F-content; D.maanden wordt hieronder uit F gebouwd
+                if soort == 'patch':
+                    try:
+                        out['F'] = pas_patch(vorige['F'], res, paden, schema('F'))
+                    except ValueError as e:
+                        log(f'schrijflaag F: patch geweigerd ({e})')
+                else:
+                    out['F'] = kalender_herstel(client, res, f, feiten, kern, log)
+                continue
+            if g in ('A2', 'B2'):
                 continue
             if g in ('A1', 'B1'):   # A = A1 + A2, B = B1 + B2, in de volgorde van schema()
                 res = {k: {**res, **futs[g[0] + '2'].result()[0]}[k] for k in schema(g[0])['properties']}
@@ -1626,7 +1813,7 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
                 g = g[0]
                 taken[g] = (soort, None, None, None)
             if g == 'D' and soort == 'volledig':
-                res['integratie']['maanden'] = kalender_naar_d(kalender_herstel(client, futs['F'].result()[0], f, feiten, kern, log), f, log)
+                res['integratie']['maanden'] = []   # wordt hieronder uit F gevuld
             if soort == 'patch':
                 try:
                     out[g] = pas_patch(vorige[g], res, paden, schema(g))
@@ -1636,6 +1823,10 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
                 out[g] = res
             else:
                 raise RuntimeError(f'schrijflaag {g}: antwoord past niet in het schema')
+    if 'F' in out or ('D' in out and vorige.get('F')):   # de kalendertekst altijd uit F + de vaste feitzinnen
+        d_ = out.get('D') or json.loads(json.dumps(vorige['D']))
+        d_['integratie']['maanden'] = kalender_naar_d(out.get('F') or vorige['F'], f, log)
+        out['D'] = d_
     if 'A' in out:   # kern- en groeizin komen uit K (of de vorige ronde); A houdt ze letterlijk aan
         out['A']['kern'] = {'kernzin': kern['kernzin'], 'groeizin': kern['groeizin'],
                             'skelet': skelet(out['A']) if 'A' in vorige else kern['skelet']}   # herschreven titel = nieuw kernstuk
@@ -1812,7 +2003,7 @@ LENGTE = {'A': [('karakter[].tekst', 28, 40), ('valkuilen[].tekst', 20, 38), ('t
           'C': [('num.lp[0]', 95, 115), ('num.pj[]', 35, 55), ('num.samengevat', 105, 125), ('flow.alinea', 75, 95)],
           'E': [('patroon', 110, 135), ('zin_mee', 35, 50), ('bijzonderheden.punten[].tekst', 30, 50)],
           'D': [('integratie.maanden[].transits', 70, 190), ('integratie.adem.tekst', 12, 28)]}
-LENGTE_STIL = (25, 70)   # kalendermaand zonder transits: kort, geen opvulling (beoordeling run 2)
+LENGTE_STIL = (15, 90)   # kalendermaand zonder transits: kort, geen opvulling (beoordeling run 2)
 TEKENS_ALLE = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
 # 7: een plaatsing of getal uit de FEITEN in een AI-prompt ("Zuidknoop in Vissen", "Ram-Zon", "Levenspad 1", "Zielenurge 11")
 _PUNT = '|'.join(sorted({nm(x) for x in PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop']} | set(PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop']), key=len, reverse=True))
@@ -1837,6 +2028,13 @@ def vormcontrole(groepen, f, leesbaar=True):
     alinea en de roepnaamtelling over (die mogen de oplevering niet blokkeren)."""
     R = f['roepnaam']
     fouten = {}
+    F_raw = groepen.get('F')
+    groepen = {g: c for g, c in groepen.items() if g != 'F'}
+    for k, m in enumerate((F_raw or {}).get('maanden') or []):   # test 7: kalender al in ronde 1 tegen de feiten, op de betekeniszin
+        if k < len(f.get('maanden') or []):
+            for x in kalender_fouten(m, f['maanden'][k]):
+                j = re.search(r'betekeniszin (\d+)', x)
+                fouten.setdefault('F', []).append(f'maanden[{k}]' + (f'.betekenis[{int(j.group(1)) - 1}]' if j else '') + f': {x}')
     el_aantal = {k['element']: k['aantal'] for k in f['el_kaarten']}
     for g, c in groepen.items():
         p = [f'{pad}: {len(_pad(c, pad))} in plaats van precies {n}' for pad, n in AANTAL[g] if len(_pad(c, pad)) != n]

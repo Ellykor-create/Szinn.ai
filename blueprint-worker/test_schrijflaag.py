@@ -58,8 +58,9 @@ class Nep:
         return Ctx()
 
 
-def f_maand(m, x='x'):   # een goede maandkaart voor F: één item per transit met de datum en een betekeniszin
-    return {'titel': x, 'vraagt': x, 'transits': [f"Op {t.split(' · ')[0]} {x}. {'This may be' if writer.LANG == 'en' else 'Dit kan'} {x} zijn." for t in m['transits']], 'maan': x}
+def f_maand(m, x='x'):   # een goede maandkaart voor F (test 7): per transit alleen de betekeniszin, per maanfase de duiding
+    return {'titel': x, 'vraagt': x, 'betekenis': [f"{'This may be' if writer.LANG == 'en' else 'Het kan'} {x} {i}" for i, _ in enumerate(m['transits'])],
+            'maan': [f'{x} maan' for _ in m.get('maanfasen') or []], 'stil': '' if m['transits'] else 'Een rustige maand.'}
 
 
 def antwoord(rec):
@@ -99,10 +100,14 @@ assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
 # 8: kalender uit F, één item per transit, samengevoegd tot de vertrouwde tekst per maand
 assert 'maanden' not in writer.api_schema('D')['properties']['integratie']['properties'] and 'maanden' in writer.schema('D')['properties']['integratie']['properties']
-assert [len(writer._zinnen(m['transits'])) for m in uit['D']['integratie']['maanden']] == [2 * len(m['transits']) + 1 for m in F['maanden']], uit['D']['integratie']['maanden']
-assert not [a for a in nep.aanroepen if a['soort'] == 'F' and a['patch']], 'goede kalender ging toch terug naar F'
-km = writer.kalender_naar_d({'maanden': [{'titel': 't', 'vraagt': 'v', 'transits': ['Op 5 april a. Dit kan b.', 'Op 9 april c. Dit mag d.'], 'maan': 'Op 17 april valt de nieuwe maan.'}]}, F, log.append)
-assert km[0]['transits'] == 'Op 5 april a. Dit kan b. Op 9 april c. Dit mag d. Op 17 april valt de nieuwe maan.', km
+# test 7: de feiten van elke transit komen vast uit facts, F levert alleen de betekenis; alle transits aanwezig, geen "exact"
+for k, (m, mf) in enumerate(zip(uit['D']['integratie']['maanden'], F['maanden'])):
+    for t in mf['transits']:
+        assert t.split(' · ')[0] in m['transits'], (k, t, m['transits'])
+    assert m['transits'].count('kan x') + m['transits'].count('may be x') == len(mf['transits']), m['transits']
+    assert not re.search(r'\bexact\b|natal', m['transits']), m['transits']
+    assert not writer.betekenis_fout(m['transits']), writer.betekenis_fout(m['transits'])
+assert 'F' in uit and not [a for a in nep.aanroepen if a['soort'] == 'F' and a['patch']], 'goede kalender ging toch terug naar F'
 # 9: per prompt een plaatsing, deterministisch
 pp = writer.prompt_plaatsingen(F, {'skelet': {'valkuilen': [{'label': 'Mars in Ram · haast'}, {'label': 'Saturnus in Schorpioen'}]}})
 assert len(pp) == 6 and pp[3] == 'Mars in Ram' and pp[4] == 'Saturnus in Schorpioen' and 'yod' in ' '.join(pp), pp
@@ -142,30 +147,37 @@ if writer.LANG == 'nl':
 # (3) ontbrekend of samengevoegd item: precies die maand terug naar F, met de transits uit de feiten
 i4 = next(i for i, m in enumerate(F['maanden']) if len(m['transits']) >= 2)
 km = [f_maand(m) for m in F['maanden']]
-km[i4]['transits'] = km[i4]['transits'][:1] + km[i4]['transits'][2:]   # één transit samengesmolten/weg
+km[i4]['betekenis'] = km[i4]['betekenis'][:1] + km[i4]['betekenis'][2:]   # één betekeniszin te weinig
 assert writer.kalender_fouten(km[i4], F['maanden'][i4]) and not writer.kalender_fouten(f_maand(F['maanden'][i4]), F['maanden'][i4])
 nep6 = Nep(lambda rec: ({'v0': f_maand(F['maanden'][i4], 'NIEUW')}, 'end_turn') if rec['patch'] else ({}, 'end_turn'), duur=0)
 log.clear()
 hersteld = writer.kalender_herstel(nep6, {'maanden': km}, F, writer.feiten_tekst(F), None, log.append)
 assert len(nep6.aanroepen) == 1 and nep6.aanroepen[0]['soort'] == 'F' and nep6.aanroepen[0]['patch'], nep6.aanroepen
 assert F['maanden'][i4]['transits'][1].split(' · ')[0] in nep6.aanroepen[0]['tekst'] and 'v0 = maand' in nep6.aanroepen[0]['tekst']
-assert hersteld['maanden'][i4]['transits'][0].endswith('NIEUW zijn.') and hersteld['maanden'][0 if i4 else 1] == km[0 if i4 else 1]
+assert hersteld['maanden'][i4]['betekenis'][0].endswith('NIEUW 0') and hersteld['maanden'][0 if i4 else 1] == km[0 if i4 else 1]
 assert any('terug naar F' in x for x in log), log
-# (1/2) lus: dezelfde melding op hetzelfde veld → tweede keer high + vorige poging, derde keer opgeven
+# (1/2) lus: dezelfde melding op hetzelfde veld zonder dat de patch iets veranderde → tweede keer high + vorige poging, derde keer opgeven
 writer.POGINGEN.clear()
-melding = 'kalender: transit Jupiter → Ascendant 21 april zonder korte betekenis-zin erbij in "Op 21 april steunt Jupiter je Ascendant opnieuw."'
-D4 = json.loads(json.dumps(uit['D'])); D4['integratie']['maanden'][1]['transits'] = 'Op 21 april steunt Jupiter je Ascendant opnieuw. Meer.'
-nep7 = Nep(antwoord, duur=0); log.clear()
+mi = next(i for i, m in enumerate(F['maanden']) if m['transits'])
+dat = F['maanden'][mi]['transits'][0].split(' · ')[0]
+melding = f'kalender: transit x {dat} zonder korte betekenis-zin erbij in "{writer.kalender_feiten(F)[mi][0][0][:60]}"'
+nep7 = Nep(lambda rec: ({'v0': uit['F']['maanden'][mi]['betekenis'][0]}, 'end_turn'), duur=0); log.clear()   # de AI verandert niets
 for ronde in range(3):
-    if ronde == 1:   # de AI formuleerde de zin anders, de melding (zonder citaat) is dezelfde
-        D4['integratie']['maanden'][1]['transits'] = 'Op 21 april steunt Jupiter opnieuw je Ascendant. Meer.'
-        melding = melding.replace('je Ascendant opnieuw', 'opnieuw je Ascendant')
-    u7 = writer.schrijf(F, groepen=['D'], vorige={**uit, 'D': D4}, correcties={'D': [melding]}, log=log.append, client=nep7)
+    u7 = writer.schrijf(F, groepen=['D'], vorige=dict(uit), correcties={'D': [melding]}, log=log.append, client=nep7)
 eff7 = [a['kw']['output_config']['effort'] for a in nep7.aanroepen]
-assert eff7 == [writer.EFFORT['patch'], 'high'], eff7
-assert 'regel: direct na de zin met de datum' in nep7.aanroepen[0]['tekst'] and 'transits van deze maand' in nep7.aanroepen[0]['tekst']
-assert 'De vorige poging' in nep7.aanroepen[1]['tekst'] and u7 == {}, (u7, log)
+assert eff7 == [writer.EFFORT['patch'], 'high'] and all(a['soort'] == 'F' and a['patch'] for a in nep7.aanroepen), eff7
+assert f'maanden[{mi}].betekenis[0]' in nep7.aanroepen[0]['tekst'] and 'regel: direct na de zin met de datum' in nep7.aanroepen[0]['tekst']
+assert 'De vorige poging' in nep7.aanroepen[1]['tekst'] and writer.ALLES_OPGEGEVEN, (u7, log)
 assert any('geeft het op' in x for x in log) and any('effort high' in x for x in log), log
+# test 7: de patch veranderde de zin wél en de melding komt terug → vermoedelijk vals alarm: niet escaleren, opgeven en loggen
+writer.POGINGEN.clear(); teller = iter(range(100))
+nep8 = Nep(lambda rec: ({'v0': f'Het kan iets anders zijn {next(teller)}'}, 'end_turn'), duur=0); log.clear()
+v8 = dict(uit)
+for ronde in range(2):
+    u8 = writer.schrijf(F, groepen=['D'], vorige=v8, correcties={'D': [melding]}, log=log.append, client=nep8)
+    v8 = {**v8, **u8}
+assert [a['kw']['output_config']['effort'] for a in nep8.aanroepen] == [writer.EFFORT['patch']], [a['kw']['output_config']['effort'] for a in nep8.aanroepen]
+assert any('vermoedelijk vals alarm' in x for x in log) and writer.ALLES_OPGEGEVEN, log
 writer.POGINGEN.clear()
 print('test 4 ok: betekeniszin als in de audit, ontbrekend item → F, lus → escalatie → stop')
 
@@ -202,6 +214,14 @@ for lab, fk in kaarten.items():
     if lab == 'stellium':
         assert any(('planeten in' in n or 'planets in' in n) for n, _ in writer.bronnen(fk)), writer.bronnen(fk)
     assert 'BRONVERDELING PER SECTIE' in writer.feiten_tekst(fk)
+# test 7: kalender uit vaste feitzinnen op drie kaarten: elke transit aanwezig met datum en aspectwoord, geen "exact", lopende tekst
+for lab, fk in kaarten.items():
+    kd = writer.kalender_naar_d({'maanden': [f_maand(m) for m in fk['maanden']]}, fk)
+    for m, mf in zip(kd, fk['maanden']):
+        for t in mf['transits']:
+            assert t.split(' · ')[0] in m['transits'] or (writer.LANG == 'nl' and 'Diezelfde dag' in m['transits']), (lab, t)
+        assert not re.search(r'\bexact\b|natal', m['transits']) and not writer.betekenis_fout(m['transits']), (lab, m['transits'])
+        assert m['transits'].count('Op ' if writer.LANG == 'nl' else 'On ') <= len(mf['transits'])
 # 4c: hooguit twee items per sectie met dezelfde bron
 # 8: hooguit twee karaktertrekken uit één teken (stellium + Ascendant = één bron)
 kar = [dict(titel='t', label=l, tekst='x') for l in (f"{writer.nm('Mercurius')} in {writer.nm('Ram')}", f"{writer.nm('Venus')} in {writer.nm('Ram')}", 'Ascendant', f"{writer.nm('Zon')} in {writer.nm('Vissen')}")]
@@ -270,10 +290,10 @@ assert any(m.startswith('karakter[1].titel moet letterlijk') for m in writer.vor
 VORIGE = json.loads(json.dumps(uit))
 nep.aanroepen.clear()
 corr = {'A': ['karakter[1].tekst: zin van 31 woorden ("x…"); knip op', 'het woord "wellicht" gebruikt; schrijf "misschien"'],
-        'D': ['integratie.maanden[1]: de transit van 5 april ontbreekt of de datum klopt niet']}
+        'D': ['integratie.lagen: zin van 31 woorden; knip op', 'integratie.maanden[1]: 40 woorden; richtlengte 70 tot 190']}
 VORIGE['A']['voor'] = 'Dit is wellicht zo.'
 uit2 = writer.schrijf(F, groepen=list(corr), vorige=VORIGE, correcties=corr, log=log.append, client=nep)
-assert sorted(a['soort'] for a in nep.aanroepen) == ['A', 'D'] and all(a['patch'] for a in nep.aanroepen), [a['soort'] for a in nep.aanroepen]
+assert sorted(a['soort'] for a in nep.aanroepen) == ['A', 'D', 'F'] and all(a['patch'] for a in nep.aanroepen), [a['soort'] for a in nep.aanroepen]   # kalender naar F
 assert max(a['start'] for a in nep.aanroepen) < min(a['eind'] for a in nep.aanroepen), 'patches liepen niet tegelijk'
 ta = next(a['tekst'] for a in nep.aanroepen if a['soort'] == 'A')
 assert re.findall(r'^- v\d = (\S+)', ta, re.M) == ['karakter[1].tekst', 'voor'], re.findall(r'^- v\d = (\S+)', ta, re.M)
@@ -281,7 +301,7 @@ sa = next(a['kw']['output_config']['format']['schema'] for a in nep.aanroepen if
 assert list(sa['properties']) == ['v0', 'v1'] and sa['properties']['v0'] == {'type': 'string'}, sa   # alleen de gevraagde paden
 assert 'valkuilen' not in ta.split('HERSTEL.')[1], 'niet-afgekeurde velden gingen mee'
 assert uit2['A']['karakter'][1]['tekst'] == 'NIEUW' and uit2['A']['voor'] == 'NIEUW' and uit2['A']['karakter'][0] == VORIGE['A']['karakter'][0]
-assert uit2['D']['integratie']['maanden'][1] == dict(VORIGE['D']['integratie']['maanden'][1], transits='NIEUW')   # alleen de transits
+assert uit2['D']['integratie']['lagen'] == 'NIEUW' and uit2['F']['maanden'][1]['titel'] == 'NIEUW' and uit2['D']['integratie']['maanden'][1]['titel'] == 'NIEUW'
 assert uit2['D']['integratie']['maanden'][0] == VORIGE['D']['integratie']['maanden'][0] and uit2['D']['integratie']['gaven'] == VORIGE['D']['integratie']['gaven']
 assert all(a['kw']['output_config']['effort'] == writer.EFFORT['patch'] for a in nep.aanroepen)
 c = VORIGE['D']; m1 = {'titel': 'y', 'vraagt': 'y', 'transits': 'y'}
@@ -327,7 +347,7 @@ assert writer.herstel_opdracht(veel, VORIGE['B'], 'B') == (None, [])
 assert writer.herstel_opdracht(['integratie.maanden[1]: x', 'integratie.maanden[1].titel: y'], VORIGE['D'], 'D')[1] == ['integratie.maanden[1]']
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
 HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
-assert len(HASHES) == 11 and len(set(HASHES)) == 1, HASHES
+assert len(HASHES) == 12 and len(set(HASHES)) == 1, HASHES
 print('verzoek ok: geen cache_control, systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen:', HASHES[0][:12])
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 
