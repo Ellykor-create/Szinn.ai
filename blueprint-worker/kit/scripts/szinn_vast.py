@@ -261,6 +261,54 @@ MANDALA_ONDERSCHRIFT_ONBEKEND = ("Ram links, tekens tegen de klok in · Flower o
 # Inleiding van 07 na de persoonlijke openingszin (plaats, datum, moment van de dag); {nk}/{zk} = tekens van de knopen.
 MANDALA_LEAD = 'Elke planeet staat op deze cirkel op de plek van dat moment. Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in {nk} en amethist naar je Zuidknoop in {zk}.'
 MANDALA_LEAD_ONBEKEND = 'Je geboortetijd is niet bekend; daarom staat Ram links en zijn er geen huizen getekend. Elke planeet staat op deze cirkel op de plek van 12:00 uur; de Maan heeft geen verbindingslijnen, omdat de plek van de Maan van je geboortetijd afhangt. Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in {nk} en amethist naar je Zuidknoop in {zk}.'
+
+# Persoonlijk Jaar (05, eerste alinea): slotzin letterlijk in alle drie de NL-decembervoorbeelden; het bouwscript zet hem erachter.
+PJ_SLOT = 'Zie het als uitnodiging, niet als opdracht.'
+
+# Hemel op het geboortemoment (Elly 12, decembervoorbeelden): na "plaats, datum, tijd" het dagdeel en seizoen, dan zon en maan.
+# Alle waarden berekend in datalaag.hemel(); zonder geboortetijd blijft het bij MANDALA_LEAD_ONBEKEND.
+_RICHTING = ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten']
+_TAL = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien', 'vijftien']
+
+
+def _dagen(d):
+    """0,4 -> "minder dan een dag", 3,9 -> "bijna vier dagen", 2,3 -> "ruim twee dagen"."""
+    if d < 1:
+        return 'minder dan een dag'
+    k, r = int(d), d - int(d)
+    if r > 0.75:
+        return f'bijna {_TAL[k + 1]} dagen'
+    return f"ruim {_TAL[k]} {'dag' if k == 1 else 'dagen'}"
+
+
+def hemelzin(h):
+    """Dict uit datalaag.hemel() -> (dagdeel en seizoen, zinnen over zon en maan)."""
+    dagdeel = ['nacht', 'ochtend', 'middag', 'avond'][h['uur'] // 6]
+    seizoen = [('het vroege voorjaar', 'het late voorjaar'), ('de vroege zomer', 'de late zomer'),
+               ('de vroege herfst', 'de late herfst'), ('de vroege winter', 'de late winter')][h['seizoen']][h['laat']]
+    r = lambda az: _RICHTING[int((az + 22.5) % 360 // 45)]
+    za = h['zon_hoogte']
+    if za >= 0:
+        zon = f"Het was licht: de zon stond {'net boven de horizon' if za < 6 else 'laag' if za < 20 else 'hoog'} in het {r(h['zon_az'])}."
+    elif za > -6:
+        zon = 'Het schemerde: de zon stond net onder de horizon.'
+    else:
+        zon = f"Het was donker: de zon stond {'diep ' if za < -12 else ''}onder de horizon."
+    e = h['elong'] % 360
+    fasen = [(0, 'nieuwe maan'), (90, 'het eerste kwartier'), (180, 'volle maan'), (270, 'het laatste kwartier'), (360, 'nieuwe maan')]
+    q, naam = fasen[int(e // 90)]   # de laatst gepasseerde fase ("bijna vier dagen na volle maan"), ...
+    if (q + 90 - e) / 12.19 < 1.5:   # ... tenzij de volgende binnen anderhalve dag valt ("minder dan een dag voor nieuwe maan")
+        q, naam = fasen[int(e // 90) + 1]
+    d = (e - q) / 12.19   # de maan loopt ongeveer 12,19° per dag op de zon in
+    ma = h['maan_hoogte']
+    waar = 'onder de horizon' if ma < 0 else f"{'laag ' if ma < 15 else 'hoog ' if ma > 45 else ''}in het {r(h['maan_az'])}"
+    if naam == 'nieuwe maan' and abs(d) < 1.5:
+        maan = f"De maan stond vlak bij de zon, {_dagen(abs(d))} {'na' if d > 0 else 'voor'} nieuwe maan en onzichtbaar aan de hemel."
+    elif naam == 'volle maan' and abs(d) < 1:
+        maan = f'De maan was vol en stond {waar}.'
+    else:
+        maan = f"De maan, {'wassend' if e < 180 else 'afnemend'} en {_dagen(abs(d))} {'na' if d > 0 else 'voor'} {naam}, stond {waar}."
+    return f'een {dagdeel} in {seizoen}', f'{zon} {maan}'
 MANDALA_P2 = """
 <div class="note"><p>Dit patroon is als een QR-code van jouw ziel. Het is niet bedoeld om met het hoofd te begrijpen, maar om met het lichaam te voelen. Adem er rustig bij, in het ritme van de ademreeks hieronder. Kijk wat er beweegt.</p></div>
 <p>Sacred geometry is niet iets wat je begrijpt. Het is iets wat je herkent. Jouw mandala is geen afbeelding om te ontcijferen, maar een frequentie om te herkennen. Kijk ernaar zoals je naar de zon kijkt: niet om te analyseren, maar om te ontvangen. Dit is symboliek uit een eeuwenoude traditie, geen wetenschappelijk vastgestelde eigenschap van materie.</p>

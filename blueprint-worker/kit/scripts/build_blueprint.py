@@ -130,6 +130,7 @@ def schrijfpaginas(kicker, vraag, id=None):
 
 
 LIJNPAGINA = f'<section class="refl bk rl">{lijnen(LIJNEN["vol"])}</section>'
+OPVULPAGINA = LIJNPAGINA.replace('refl bk rl"', 'refl bk rl opvul"')   # aanvulling tot ÷ 4: zonder paginavoet
 
 # ---------- 1 · voorkant (§10.3) ----------
 from PIL import Image  # noqa: E402  (pixelcontrole §10.3)
@@ -283,12 +284,18 @@ gcards = cards([
     f'<div class="lab">{KOP["groei_returning"]}</div>{h3(ret_kop)}<p>{e(N["returning"])}</p><p class="small">{KOP["groei_voor_laatste"]} {voor_stap}.</p>',
     f'<div class="lab">{KOP["groei_keynote"]}</div>{h3(key)}<p>{e(N["keynote"])}</p>',
     f'<div class="lab">{KOP["groei_untrained"]}</div>{h3(opsom(G["missing"]) + " · " + e(N["untrained_kop"]) if G["missing"] else X["geen"])}<p>{e(N["untrained"])}</p>'], 3)
+pj_alineas = [str(x).strip() for x in N['pj']]
+if PJ_SLOT and pj_alineas and not pj_alineas[0].endswith(PJ_SLOT):   # vaste slotzin (Elly 12); een eigen uitnodigingszin van de AI vervalt
+    zs = re.split(r'(?<=[.!?])\s+', pj_alineas[0])
+    if len(zs) > 1 and re.search(r'uitnodiging', zs[-1], re.I):
+        zs = zs[:-1]
+    pj_alineas[0] = ' '.join(zs + [PJ_SLOT])
 add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(datum=F['geboortedatum'], geboortenaam=e(F['geboortenaam'])),
         NUM_INTRO + NUMCARDS + NUM_MEESTER + kern + lp_controle + ondertoon
         + f'<h2>{KOP["naamgetallen_kop"]}</h2><p>{NAAM_REKEN.format(geboortenaam=e(F["geboortenaam"]), totaal=totaal)}</p>' + ncards
         + GROEI_INTRO + f'<h2>{KOP["groei_kop"]}</h2>' + gcards + f'<p>{e(N["samengevat"])}</p>'
         + f'<h2>{KOP["levenspad_kop"].format(n=F["levenspad"], titel=F.get("lp_titel") or LP_NAAM[F["levenspad"]])}</h2>' + ps(N['lp'])
-        + f'<h2>{X["jaren"].format(pj=F["pj"], j1=F["pj_jaar"], pj2=F["pj2"], j2=F["pj2_jaar"])}</h2>' + ps(N['pj'])
+        + f'<h2>{X["jaren"].format(pj=F["pj"], j1=F["pj_jaar"], pj2=F["pj2"], j2=F["pj2_jaar"])}</h2>' + ps(pj_alineas)
         + f'<div class="note t"><div class="lab">{KOP["cyclus_lab"]}</div><h3>{e(N["cyclus_titel"])}</h3><p>{e(N["cyclus"])}</p></div>', id='s05'))
 
 # 06 Kabbalah & Tikkun
@@ -316,10 +323,13 @@ ond = MANDALA_ONDERSCHRIFT_ONBEKEND if ONB else MANDALA_ONDERSCHRIFT
 ond2 = re.sub(r'\b(rood|red)\b', r'<span class="rood">\1</span>', ond[1])
 ond2 = re.sub(r'\b(blauw|blue)\b', r'<span class="blauw">\1</span>', ond2)
 opening = (X['mandala_open_onbekend'] if ONB else X['mandala_open']).format(plaats=e(F['geboorteplaats']), datum=F['geboortedatum'], tijd=F['geboortetijd'])
+if F.get('hemel'):   # Elly 12: de hemel op dat moment (dagdeel, zon, maan), berekend in datalaag.hemel()
+    _dd, _hz = hemelzin(F['hemel'])
+    opening = opening[:-1] + f', {_dd}. {_hz}'
 add(sec(KOP['mandala_kicker'], KOP['mandala_titel'].format(naam=NAAM),
         opening + ' ' + (MANDALA_LEAD_ONBEKEND if ONB else MANDALA_LEAD).format(nk=NK['teken'], zk=ZK['teken']),
         f'<div class="mand">{svg}</div><div class="legend">{legend}</div><p class="mo">{ond[0]}<br>{ond2}</p>', id='s07'))
-add(sec(KOP['mandala_kicker'], KOP['mandala2_titel'], None, MANDALA_P2))
+add(sec(KOP['mandala_kicker'], KOP['mandala2_titel'], None, MANDALA_P2, cls='mp2'))
 
 # 08 Overzicht & Samenvatting
 O = C['overzicht']
@@ -354,8 +364,10 @@ add(sec(KOP['ritme_kicker'], KOP['ritme_titel'], RITME_LEAD, RITME_INTRO + RITME
 
 # 12 Integratie
 I = C['integratie']
-gaven = cards([f'<div class="lab">{KOP["gave_lab"].format(n=i + 1)}</div>{h3(naam)}<p>{bron(x["tekst"], x["bron"])}</p>'
-               for i, (naam, x) in enumerate(zip(KOP['gaven'], I['gaven']))], 2, cls='plain')
+gaaf = [f'<div class="lab">{KOP["gave_lab"].format(n=i + 1)}</div>{h3(naam)}<p>{bron(x["tekst"], x["bron"])}</p>'
+        for i, (naam, x) in enumerate(zip(KOP['gaven'], I['gaven']))]
+# kop nooit los onderaan een pagina: kop + eerste rij samen (twee grids lezen als één)
+gaven = f'<div class="avoid"><h2>{KOP["gaven_kop"]}</h2>' + cards(gaaf[:2], 2, cls='plain') + '</div>' + cards(gaaf[2:], 2, cls='plain')
 practs = ''.join(f'<div class="avoid" data-n="praktijk"><div class="lab">{KOP["praktijk_lab"].format(n=i + 1)}</div>{h3(e(x["titel"]))}<p>{bron(x["tekst"], x["bron"])}</p></div>'
                  for i, x in enumerate(I['praktijken']))
 prom = ''.join(f'<div class="prompt"><span class="lab">{KOP["prompt_lab"].format(n=i + 1, soort=KOP["prompt_astro"] if i < 3 else KOP["prompt_schaduw"], onderwerp=PROMPT_ONDERWERP.get(i + 1) or e(x["onderwerp"]))}</span>{e(x["tekst"])}</div>'
@@ -372,7 +384,7 @@ kal_intro = ((k1 + '.') if TWEE_JAREN else X['kal_een']).format(roepnaam=R, pj=M
     k_rest.format(tijd=X['regio'] if AMS else X['lokaal'])
 add(sec(KOP['integratie_kicker'], KOP['integratie_titel'], None,
         f'<div class="note t"><div class="lab">{KOP["vier_lagen_lab"]}</div><p>{e(I["lagen"])}</p></div>' + INTEGRATIE_VAST_A
-        + f'<div id="gav"></div>' + ZES_GAVEN + f'<h2>{KOP["gaven_kop"]}</h2>' + gaven
+        + f'<div id="gav"></div>' + ZES_GAVEN + gaven
         + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(I["adem"]["tekst"], I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
         + f'<h2 id="dp">{KOP["praktijken_kop"]}</h2>' + practs + '<div id="ai"></div>' + PROMPT_INTRO + prom
         + f'<div class="kal" id="kal"><h2>{KOP["kalender_kop"].format(van=mnd(M0), tot=mnd(M5))}</h2><p>{kal_intro}</p><div class="kh">{KALENDER_HERINNERING}</div>{maanden}</div>',
@@ -458,7 +470,7 @@ if __name__ == '__main__':
     if BOEK:   # §10.6: render, tel, vul aan met lijnpagina's, render opnieuw
         extra = (-n) % 4
         if extra:
-            html_print = html_print.replace('<!--EXTRA_REFL-->', LIJNPAGINA * extra)
+            html_print = html_print.replace('<!--EXTRA_REFL-->', OPVULPAGINA * extra)
             doc = render(html_print); n = len(doc.pages)
         if n % 4:
             sys.exit(f'boek: {n} pagina\'s, niet deelbaar door 4')

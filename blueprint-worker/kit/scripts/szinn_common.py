@@ -71,10 +71,10 @@ MATEN = {
                 NOTET=9.8, NOTEI=13, PROMPT=9.4, H3N=14, HPERM=13.5, BIB=8.4),
     True: dict(W=148, H=210, MT=16, MB=17, MI=17, MO=12, BODY=9.5, H1=22, H2=15, H3=12.5, H3P=12.5, LAB=6.9, FOOT=6.6, CARD=8.8, SMALL=8.2,
                LEAD=11.8, TAB=8.6, TH=6.9, CALN=24, CALT=11.5, CALX=8.3, TOC=8.6, TOCP=11.5, TOCS=8.7, FL=15.5, FB=20, FK=6.8, FH1=30, FP=12.5,
-               FQ=15.5, MAND=78, NUM=26, COLS=1, HYPH='auto', CVK=139.4, CVN=144, CVR=171, CVL=176.1, CVM=179.4, CVD=197.7, CVNAAM=30, CVKL=7.2,
+               FQ=15.5, MAND=78, NUM=26, COLS='auto', HYPH='auto', CVK=139.4, CVN=144, CVR=171, CVL=176.1, CVM=179.4, CVD=197.7, CVNAAM=30, CVKL=7.2,
                CVMETA=6.8, CVX=15.5, CVW=117, BRIEFX=15, BRT=19, BRP=9.6, BRA=11, BRQ=11.5, BRN=12.5, BRS=10, BRLOGO=8.5, BACKIN=9, BACKLOGO=15,
                BACKI=14.5, BACKV=11.4, BACKR=14, BACKF=6.8, COLLOGO=16, COLQ=11, COLT=6.6, LIJN=8.4, CALW=0,
-               NOTET=9.0, NOTEI=12.2, PROMPT=8.7, H3N=13, HPERM=12.5, BIB=8.8),
+               NOTET=9.0, NOTEI=12.2, PROMPT=8.7, H3N=13, HPERM=12.5, BIB=8.4),
 }
 
 _CSS = Template(r"""
@@ -93,6 +93,7 @@ _CSS = Template(r"""
 @page brief{margin:0;background:#FBF7F0;@bottom-center{content:none}}
 @page back{margin:0;@bottom-center{content:none}}
 @page colofon{@bottom-center{content:none}}
+@page opvul{@bottom-center{content:none}}
 *{box-sizing:border-box}
 html{font-family:Inter,'DejaVu Sans',sans-serif}
 body{font-family:Inter,'DejaVu Sans',sans-serif;font-size:${BODY}pt;line-height:1.55;color:var(--ink);margin:0;hyphens:${HYPH}}
@@ -107,13 +108,15 @@ p{margin:0 0 8pt}
 .sub{margin-bottom:4pt}
 .lead{font-family:'Cormorant Garamond';font-style:italic;font-size:${LEAD}pt;line-height:1.55;color:var(--muted);margin-bottom:12pt}
 .sec{break-before:page}
-.grid{margin:8pt -10pt 2pt 0}
+.grid{margin:8pt -10pt 2pt 0;orphans:1;widows:1}
 .grid>*{display:inline-block;vertical-align:top;margin:0 10pt 10pt 0}
 .grid.c2>*,.travel .grid.c3>*{width:calc(50% - 10pt)}
 .grid.c3>*{width:calc(33.333% - 10pt)}
 .grid.eq{display:flex;flex-wrap:wrap;margin-right:0;gap:10pt}
 .grid.eq>*{display:block;margin:0}
 .grid.eq.c2>*{width:calc(50% - 5pt)}
+.travel .grid.eq{display:block;margin-right:-10pt}
+.travel .grid.eq>*{display:inline-block;margin:0 10pt 10pt 0;width:calc(50% - 10pt)}
 .grid.cols{display:flex;margin-right:0;gap:0 16pt}
 .grid.cols>*{display:block;margin:0;width:calc(50% - 8pt)}
 .travel .grid.cols{display:block}
@@ -141,6 +144,7 @@ th{font-family:Inter;font-size:${TH}pt;letter-spacing:.18em;text-transform:upper
 thead{display:table-header-group}
 tr{break-inside:avoid}
 table.ptab td:nth-child(1),table.ptab td:nth-child(2){white-space:nowrap;hyphens:manual}
+.travel table.ptab td:nth-child(2){white-space:normal}
 .ptabw{break-inside:avoid}
 table.ptab td{padding:5pt 6pt}
 .ptabw p.small{margin-top:3pt;break-inside:avoid}
@@ -161,7 +165,6 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .copy{display:none}
 .kh{border-left:1.8pt solid var(--gold);padding:2pt 0 0 10pt;margin:6pt 0 12pt}
 .kh p{margin:0}
-.kal{break-before:page}
 .kal h2{margin-top:0}
 .mk{display:flex;border:.6pt solid var(--line);border-top:3pt solid var(--gold);background:#fff;margin:0 0 12pt;font-size:${CALX}pt;break-inside:avoid !important}
 .mk .ml{width:${CALW}mm;flex:none;padding:10pt 10pt 10pt 11pt}
@@ -214,6 +217,7 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .brief .bk-bot hr{width:18mm;border:0;border-top:.3mm solid #9A7B2E;margin:0 auto 4mm}
 .brief .bk-bot p.bs{font-style:italic;font-size:${BRS}pt;line-height:1.35;margin:0 0 5mm}
 .refl{break-before:page}
+.opvul{page:opvul}
 .lijnen div{height:${LIJN}mm;border-bottom:.8pt solid #A8884A}
 .refl .rv{font-size:9pt;color:var(--muted);margin:0 0 2mm}
 .colofonpag{page:colofon;break-before:page;height:calc(${H}mm - ${MT}mm - ${MB}mm);position:relative}
@@ -258,8 +262,13 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .src b{font-weight:500}
 .bib p{font-size:${BIB}pt}
 .bib{columns:${COLS};column-gap:5mm}
+.travel .bib p{margin-bottom:3pt}
+.travel .bib+.note{margin:5pt 0 0;padding:7pt 12pt 5pt}
+.travel .bib+.note p{margin-bottom:3pt;line-height:1.3;font-size:11.5pt}
 p.inl{break-after:avoid}
 .avoid{break-inside:avoid}
+.travel .mp2 .pull{margin:6pt 0}
+.travel .mp2 .note{margin:4pt 0;padding:9pt 12pt}
 .gold{color:var(--gold)}
 """)
 

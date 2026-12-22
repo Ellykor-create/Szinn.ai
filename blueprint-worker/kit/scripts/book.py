@@ -22,7 +22,7 @@ W, HH = (148, 210) if A5 else (210, 297)
 cover = re.search(r'<section class="cover".*?</section>', H, re.S).group(0)
 back = re.search(r'<section class="back">.*?</section>', H, re.S).group(0)
 naam = re.search(r'<div class="cn">(.*?)</div>', cover, re.S).group(1).replace('<br>', ' ')
-lijnpagina = re.findall(r'<section class="refl bk rl">.*?</section>', H, re.S)[-1]
+lijnpagina = re.findall(r'<section class="refl bk rl">.*?</section>', H, re.S)[-1].replace('refl bk rl"', 'refl bk rl opvul"', 1)   # aanvulling: zonder paginavoet
 style = re.search(r'<style>(.*?)</style>', H, re.S).group(1)
 
 # ---- binnenwerk ----

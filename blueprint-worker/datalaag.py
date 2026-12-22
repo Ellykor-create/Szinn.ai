@@ -395,6 +395,7 @@ def v7(f, order, chart, tz, onbekend):
         if w['soort'] == 'huis':
             w['gebied_van'], w['gebied_naar'] = G[w['van']], G[w['naar']]
     f['geboortetijdnoot_v7'] = tijdnoot_v7(f, order)
+    f['hemel'] = None if onbekend else hemel(chart, order['tijd'])
 
 
 TAL = {'nl': ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien',
@@ -466,6 +467,21 @@ def tijdnoot_v7(f, order):
                   'Ken je je exacte tijd uit de geboorteakte, dan is het de moeite waard die na te gaan. Kleine verschillen van één boogminuut '
                   "met andere programma's ontstaan doordat wij boogminuten afkappen.")
     return ' '.join(zinnen)
+
+
+def hemel(chart, tijd):
+    """De hemel op het geboortemoment voor de mandalazin (Elly 12): hoogte en richting van zon en maan boven de horizon,
+    de afstand maan-zon (maanfase) en dagdeel/seizoen. ponytail: seizoenen naar het noordelijk halfrond."""
+    jd, inv = chart['jd_ut'], chart['invoer']
+    geo = (inv['lon'], inv['lat'], 0)
+    uit = dict(uur=int(tijd.split(':')[0]))
+    for k, p in (('zon', swe.SUN), ('maan', swe.MOON)):
+        x = swe.calc_ut(jd, p, swe.FLG_EQUATORIAL)[0]
+        az, alt = swe.azalt(jd, swe.EQU2HOR, geo, 0, 10, (x[0], x[1], x[2]))[:2]
+        uit[f'{k}_hoogte'], uit[f'{k}_az'] = round(alt, 1), round((az + 180) % 360, 1)   # swisseph: azimut vanaf het zuiden
+    zon, maan = chart['pos']['Zon']['lon'], chart['pos']['Maan']['lon']
+    uit.update(elong=round((maan - zon) % 360, 2), seizoen=int(zon // 90), laat=int(zon % 90 >= 45))
+    return uit
 
 
 def chart_teken(chart, k):
@@ -573,4 +589,11 @@ if __name__ == '__main__':
     tn = dict(zekerheid='exact', marge_asc_min=15, wissels=[dict(wat='Maan', soort='teken', van='Schorpioen', naar='Weegschaal', minuten=2, richting='eerder')])
     noot = tijdnoot_v7(dict(tijdnoot=tn, tijdnoot_nodig=True, geboortetijd='08:00', ut_tijd='07:00', asc=dict(teken='Leeuw')), {})
     assert 'Twee minuten eerder staat je Maan in Weegschaal in plaats van Schorpioen.' in noot or LANG == 'en', noot
+    # mandalazin (Elly 12): vb "21:50, maan minder dan een dag voor nieuwe maan" en "00:45, afnemend, bijna vier dagen na volle maan"
+    from szinn_vast import hemelzin
+    h = dict(uur=21, zon_hoogte=-40, zon_az=340, maan_hoogte=-35, maan_az=320, elong=355.5, seizoen=3, laat=0)
+    assert 'minder dan een dag voor nieuwe maan' in hemelzin(h)[1] or LANG == 'en', hemelzin(h)
+    h = dict(uur=0, zon_hoogte=-50, zon_az=0, maan_hoogte=50, maan_az=130, elong=180 + 3.9 * 12.19, seizoen=2, laat=1)
+    assert 'afnemend en bijna vier dagen na volle maan, stond hoog in het zuidoosten' in hemelzin(h)[1] or LANG == 'en', hemelzin(h)
+    assert hemelzin(h)[0] == ('on a late autumn night' if LANG == 'en' else 'een nacht in de late herfst'), hemelzin(h)
     print('datalaag ok')

@@ -233,6 +233,52 @@ MANDALA_ONDERSCHRIFT_ONBEKEND = ("Aries on the left, signs running anticlockwise
                                  MANDALA_ONDERSCHRIFT[1])
 MANDALA_LEAD = 'Every planet on this circle stands where it stood at that moment. In the centre of the circle lies the Merkaba along your nodal axis, with gold towards your North Node in {nk} and amethyst towards your South Node in {zk}.'
 MANDALA_LEAD_ONBEKEND = 'Your time of birth is not known; that is why Aries is on the left and no houses are drawn. Every planet on this circle stands where it stood at 12:00 noon; the Moon has no connecting lines, because the position of the Moon depends on your time of birth. In the centre of the circle lies the Merkaba along your nodal axis, with gold towards your North Node in {nk} and amethyst towards your South Node in {zk}.'   # vertaald
+
+# EN: de voorbeelden zijn niet eenduidig ("See it as an invitation, not a task." / "Take it as an invitation rather than a task." / geen), dus geen vaste zin.
+PJ_SLOT = ''
+
+# Sky at the moment of birth (Elly 12): after "place, date, time" the part of day and season, then Sun and Moon (datalaag.hemel()).
+_RICHTING = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest']
+_TAL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen']
+
+
+def _dagen(d):
+    if d < 1:
+        return 'less than a day'
+    k, r = int(d), d - int(d)
+    if r > 0.75:
+        return f'almost {_TAL[k + 1]} days'
+    return f"just over {_TAL[k]} {'day' if k == 1 else 'days'}"
+
+
+def hemelzin(h):
+    dagdeel = ['night', 'morning', 'afternoon', 'evening'][h['uur'] // 6]
+    seizoen = [('early spring', 'late spring'), ('early summer', 'late summer'), ('early autumn', 'late autumn'),
+               ('early winter', 'late winter')][h['seizoen']][h['laat']]
+    r = lambda az: _RICHTING[int((az + 22.5) % 360 // 45)]
+    za = h['zon_hoogte']
+    if za >= 0:
+        zon = f"It was light: the Sun stood {'just above the horizon in the' if za < 6 else 'low in the' if za < 20 else 'high in the'} {r(h['zon_az'])}."
+    elif za > -6:
+        zon = 'It was twilight: the Sun stood just below the horizon.'
+    else:
+        zon = f"It was dark: the Sun stood {'deep ' if za < -12 else ''}below the horizon."
+    e = h['elong'] % 360
+    fasen = [(0, 'new moon'), (90, 'first quarter'), (180, 'full moon'), (270, 'last quarter'), (360, 'new moon')]
+    q, naam = fasen[int(e // 90)]   # de laatst gepasseerde fase ("bijna vier dagen na volle maan"), ...
+    if (q + 90 - e) / 12.19 < 1.5:   # ... tenzij de volgende binnen anderhalve dag valt ("minder dan een dag voor nieuwe maan")
+        q, naam = fasen[int(e // 90) + 1]
+    d = (e - q) / 12.19
+    ma = h['maan_hoogte']
+    waar = 'below the horizon' if ma < 0 else f"{'low ' if ma < 15 else 'high ' if ma > 45 else ''}in the {r(h['maan_az'])}"
+    if naam == 'new moon' and abs(d) < 1.5:
+        maan = f"The Moon stood close to the Sun, {_dagen(abs(d))} {'after' if d > 0 else 'before'} new moon and invisible in the sky."
+    elif naam == 'full moon' and abs(d) < 1:
+        maan = f'The Moon was full and stood {waar}.'
+    else:
+        maan = f"The Moon, {'waxing' if e < 180 else 'waning'} and {_dagen(abs(d))} {'after' if d > 0 else 'before'} {naam}, stood {waar}."
+    art = 'an' if seizoen[0] in 'ae' else 'a'
+    return f'on {art} {seizoen} {dagdeel}', f'{zon} {maan}'
 MANDALA_P2 = """
 <div class="note"><p>This pattern is like a QR code of your soul. It is not meant to be understood with the head, but felt with the body. Breathe calmly while you look at it, in the rhythm of the breath sequence below. See what moves.</p></div>
 <p>Sacred geometry is not something you understand. It is something you recognise. Your mandala is not an image to decipher, but a frequency to recognise. Look at it the way you look at a sunset: not to analyse, but to receive. This is symbolism from an age-old tradition, not a scientifically established property of matter.</p>
