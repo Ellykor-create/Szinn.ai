@@ -24,3 +24,16 @@ new_modules/
 staging.env
 *.env
 !.env.example
+
+# Alleen lokaal houden: klantgegevens, interne documenten, backups en build-/OS-bestanden (dec 2026)
+/backups/
+/templates/build/
+/dashboard/
+/SZINN_Dashboard_*.html
+/SZINN Mandala*.html
+/admin/*.md
+__pycache__/
+*.pyc
+/*.jpeg
+.claude/
+.impeccable/
