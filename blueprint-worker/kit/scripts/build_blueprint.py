@@ -234,7 +234,12 @@ ptab = ('<div class="ptabw"><table class="ptab"><colgroup>' + ''.join(f'<col sty
 noot_html = ''
 if noot:
     noot_html = f'<p class="small"><b>{KOP["geboortetijdnoot"]}:</b> {e(noot)}' + (f' {GEBOORTETIJDNOOT_SLOT_ONBEKEND}' if ONB else '') + '</p>'
-Y = F.get('yod')   # de drie punten van de yod (datalaag), deterministisch in de tekst
+Y = F.get('yod')   # de drie punten van de yod (datalaag), deterministisch in de tekst; oudere facts: uit VERDIEPING
+if 'yod' not in F:
+    for _s, _rx in (('yod', r'(?<!ruime )\byod: (\w+) en (\w+) wijzen samen naar (\w+)'), ('ruim', r'\bruime yod: (\w+) en (\w+) wijzen samen naar (\w+)')):
+        _m = next((m for m in (re.search(_rx, str(v)) for v in F.get('verdieping') or []) if m), None)
+        if _m and not Y:
+            Y = dict(soort=_s, a=_m.group(1), b=_m.group(2), apex=_m.group(3))
 for x in C['patroonkaarten']:   # patroonkaart over de yod: label met de drie punten
     if Y and re.search(r'\byod\b', x['label'], re.I):
         x['label'] = yod_label(Y)
@@ -256,7 +261,10 @@ if YOD == 'geen':
 else:
     k = min(3, len(opvalt) - 1) if k is None else k
     if Y:   # eigen "wijst de yod naar"-zin van de AI vervalt: de vaste zin noemt alle drie de punten
-        opvalt[k] = ' '.join(z for z in re.split(r'(?<=[.!?])\s+', opvalt[k]) if not (_wijs.search(z) and re.search(r'\byod\b', z, re.I)))
+        # een eigen "wijst de yod naar X: [betekenis]"-zin houdt alleen de betekenis na de dubbele punt
+        _bet = lambda z: (lambda r: r[:1].upper() + r[1:])(z.split(':', 1)[1].strip()) if ':' in z else ''
+        opvalt[k] = ' '.join(_bet(z) if (_wijs.search(z) and re.search(r'\byod\b', z, re.I)) else z
+                             for z in re.split(r'(?<=[.!?])\s+', opvalt[k])).strip()
     opvalt[k] = (YOD_ZIN[YOD] + ' ' + (yod_wie(Y, {p: _tk(p) for p in (Y['a'], Y['b'], Y['apex'])}) + ' ' if Y else '') + opvalt[k]).strip()
 add(sec(KOP['astro_kicker'], KOP['astro_titel'].format(naam=NAAM), tech,
         ASTRO_INTRO + (TIJD_ONBEKEND_ZIN if ONB else f'<h2>{KOP["huizen_kop"]}</h2>' + HUIZEN) + ASPECT_INTRO + ptab
