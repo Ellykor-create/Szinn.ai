@@ -171,8 +171,8 @@ OPDRACHT = {
 'B': """GROEP B · Deel II: 03 Astrologie, 04 Noord- & Zuidknoop, 06 Kabbalah & Tikkun, 08 Overzicht
 - deel2_quote: één zin van 10 tot 15 woorden voor de opener van Deel II, begint met "{R}, je groeirichting ligt in [teken van de Noordknoop]: ".
 - planeten: per planeet de kolom "Kwaliteit" van de planeetentabel: één of twee hele zinnen, 12 tot 25 woorden, met herkenbare karaktertrekken. Uranus, Neptunus en Pluto beginnen met "{generatie}"; Noordknoop begint met "{groeirichting}"; Chiron met "{gevoelig}". Ascendant: één zin van 5 tot 12 woorden over hoe {R} overkomt; Midhemel begint met "{mc}". Bij geboortetijd onbekend zijn Ascendant en Midhemel een lege string "". Ook hier geen graden, huisnummers of aspectnamen.
-- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen checken en benoemen): staat er in VERDIEPING een yod, dan noemt één alinea hem bij naam ("Je kaart heeft een yod."), legt in de zin erna in gewone woorden uit wat dat is (twee planeten steunen elkaar en wijzen samen, vanuit een hoek die niet vanzelf loopt, naar één derde punt), noemt de drie planeten met hun teken en zegt waar de vinger naar wijst. Staat er geen yod in VERDIEPING, zeg dan in één zin dat je kaart geen yod heeft. Elders in het boek mag "je yod" terugkomen.
-- patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to "). Heeft de kaart een yod, dan gaat de eerste kaart erover, met label "Een yod naar [planeet] in [teken]" (EN "A yod to [planet] in [sign]").
+- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen checken en benoemen): staat er in VERDIEPING een yod, dan noemt één alinea hem bij naam ("Je kaart heeft een yod."), legt in de zin erna in gewone woorden uit wat dat is (twee planeten steunen elkaar en wijzen samen, vanuit een hoek die niet vanzelf loopt, naar één derde punt), noemt de drie planeten met hun teken en zegt waar de vinger naar wijst. Staat er in VERDIEPING alleen een "ruime yod" (de hoeken zijn net niet precies), dan heet hij in de tekst letterlijk een ruime yod (EN "wide yod"): "In je kaart staat een ruime yod." (EN "Your chart has a wide yod."), zeg dat de hoeken net niet precies zijn en lees hem als een ruime lijn, verder als hierboven. Staat er geen yod in VERDIEPING, zeg dan in één zin dat je kaart geen yod heeft. Elders in het boek mag "je yod" (of "je ruime yod") terugkomen.
+- patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to "). Heeft de kaart een yod, dan gaat de eerste kaart erover, met label "Een yod naar [planeet] in [teken]" (EN "A yod to [planet] in [sign]"); bij een ruime yod "Een ruime yod naar [planeet] in [teken]" (EN "A wide yod to [planet] in [sign]").
 - knopen: PRECIES 2 alinea's. De eerste (40 tot 60 woorden) begint met "{R}, vertrouwd voor jou is " (EN "{R}, what feels familiar to you is "): het patroon van de Zuidknoop in teken en levensgebied, wat het kost, eindigt met "Herken je dat?". De tweede (35 tot 55 woorden) begint met "De groeirichting ligt in " (EN "Your direction of growth lies in "): de Noordknoop in teken en levensgebied, en wat de as steunt of laat schuren.
 - zuidknoop_label / noordknoop_label: "[teken] · [levensgebied in 2 tot 4 woorden]" ("Schorpioen · relaties").
 - zuidknoop_kaart: 2 zinnen, 12 tot 20 woorden: drie kernwoorden, dan "Uit balans ...". noordknoop_kaart: 2 zinnen, 20 tot 28 woorden: drie kernwoorden, dan "{concrete_stap}" met één kleine stap voor deze week.
@@ -781,12 +781,21 @@ def _begint(p, pad, tekst, met):
         p.append(f'{pad} moet beginnen met "{met}"')
 
 
+RUIM_YOD = 'wide yod' if LANG == 'en' else 'ruime yod'
+
+
 def _yod_fout(opvalt, verdieping):
-    """Elly 12 (v7.1, dec): de yod wordt bij iedereen benoemd in "Wat opvalt", of juist dat er geen is."""
-    if re.search(r'\byod\b', ' '.join(opvalt), re.I):
+    """Elly 12 (v7.1, dec): de yod wordt bij iedereen benoemd in "Wat opvalt", of juist dat er geen is. Een yod met iets
+    meer speling (verdieping.py, "ruime yod:") heet in de tekst een ruime yod (EN wide yod)."""
+    t, v = ' '.join(opvalt), ' '.join(map(str, verdieping or []))   # regels staan er als "Aspectpatroon: yod: ..."
+    yod, ruim = re.search(r'(?<!ruime )\byod:', v), 'ruime yod:' in v
+    if (yod or ruim) and re.search(r'\b(geen|no) yod\b', t, re.I):
+        return ['opvalt: je kaart heeft wel een yod (zie VERDIEPING); schrap de zin dat er geen yod is']
+    if ruim and not yod and RUIM_YOD not in t.lower():
+        return [f'opvalt: de yod in VERDIEPING is een ruime yod; noem hem letterlijk "{RUIM_YOD}" en zeg dat de hoeken net niet precies zijn']
+    if re.search(r'\byod\b', t, re.I):
         return []
-    yod = any(str(v).startswith('yod') for v in verdieping or [])
-    return ['opvalt: ' + ('noem de yod uit VERDIEPING bij naam en leg hem uit in gewone woorden' if yod else 'zeg in één zin dat je kaart geen yod heeft')]
+    return ['opvalt: ' + ('noem de yod uit VERDIEPING bij naam en leg hem uit in gewone woorden' if yod or ruim else 'zeg in één zin dat je kaart geen yod heeft')]
 
 
 def vormcontrole(groepen, f, leesbaar=True):
@@ -1024,6 +1033,14 @@ if __name__ == '__main__':
              maanden=[dict(transits=['21 november · Uranus conjunct natale Chiron · exact · transit', '11 december · x · bijna exact, komt tot op 14\''], maanfasen=[])] * 6)
     for g in GROEPEN:
         assert '{' not in opdracht(g, f).replace('{R}', ''), g
+    # yod (Elly 12): exacte yod, ruime yod en geen yod, zoals de regels in VERDIEPING staan
+    yv = ['Aspectpatroon: yod: Zon en Jupiter wijzen samen naar Mars (het gevoel van een eigen opdracht, via Mars)']
+    rv = ['Aspectpatroon: ruime yod: Zon en Jupiter wijzen samen naar Chiron, met iets meer speling (het gevoel van een eigen opdracht, via Chiron)']
+    assert 'noem de yod' in _yod_fout(['x'], yv)[0] and 'geen yod' in _yod_fout(['x'], [])[0] and 'noem de yod' in _yod_fout(['x'], rv + yv)[0]
+    assert not _yod_fout(['x', 'Je kaart heeft een yod.'], yv) and not _yod_fout(['In je kaart staat geen yod.'], [])
+    assert not _yod_fout(['Your chart has a yod.'], yv + rv) and not _yod_fout(['Your chart has no yod.'], [])
+    assert RUIM_YOD in _yod_fout(['Je kaart heeft een yod.'], rv)[0] and 'wel een yod' in _yod_fout(['Je kaart heeft geen yod.'], yv)[0]
+    assert not _yod_fout([f'In je kaart staat een {RUIM_YOD}.' if LANG == 'nl' else f'Your chart has a {RUIM_YOD}.'], rv)
     if LANG == 'en':
         print('writer ok (en: schema, opdrachten en toonblok)')
         sys.exit(0)
@@ -1045,7 +1062,4 @@ if __name__ == '__main__':
                              maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Op 11 december komt Saturnus heel dicht bij je Jupiter.')] * 6))
     assert not vormcontrole({'D': D}, f, leesbaar=False), vormcontrole({'D': D}, f, leesbaar=False)
     assert 'yod' not in str(vormcontrole({'A': dict(A, introductie=['Sanne, je kaart heeft een yod: twee planeten wijzen samen naar een derde.', 'b'])}, f, leesbaar=False))
-    yv = ['yod: Zon en Jupiter wijzen samen naar Mars (het gevoel van een eigen opdracht, via Mars)']
-    assert 'noem de yod' in _yod_fout(['Sanne, x.'], yv)[0] and 'geen yod' in _yod_fout(['x'], [])[0]
-    assert not _yod_fout(['x', 'Je kaart heeft een yod.'], yv) and not _yod_fout(['In je kaart staat geen yod.'], [])
     print('writer ok')

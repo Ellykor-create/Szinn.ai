@@ -280,7 +280,7 @@ def bouw(order, vandaag=None):
         pj=PJ, pj_jaar=vandaag.year, pj_stappen=datum_stappen(d, mo, vandaag.year)[0],
         pj2=PJ2, pj2_jaar=vandaag.year + 1, pj2_stappen=datum_stappen(d, mo, vandaag.year + 1)[0],
         ondertoon=ondertoon, naamgetallen=naamgetallen, groei=groeigetallen(naam, d, mo, y), maanden=maanden,
-        retrograde=[n for n in TIEN + ['Chiron'] if pos[n]['rx']], verdieping=verdieping(chart, vandaag),
+        retrograde=[n for n in TIEN + ['Chiron'] if pos[n]['rx']], verdieping=verdieping(chart, vandaag, onbekend),
     )
     # Engels: termen in de berekende tekst vertalen; sleutels (planeten, aspecten, elementen) blijven Nederlands
     facts = nm_deep(facts) if LANG == 'en' else facts

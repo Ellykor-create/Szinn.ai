@@ -24,6 +24,10 @@ GEBIED = {1: 'jezelf en hoe je binnenkomt', 2: 'geld, bezit en eigenwaarde', 3: 
 CYCLI = [('Saturnus-return', swe.SATURN, 0, 26, 31), ('Uranus-oppositie', swe.URANUS, 180, 37, 45),
          ('Chiron-return', swe.CHIRON, 0, 46, 53), ('tweede Saturnus-return', swe.SATURN, 0, 56, 61)]
 JAAR = 365.2422
+# yod: quincunx-orb van een exacte yod; een ruime yod (Elly 12) mag tot YOD_RUIM, maar alleen met een strak sextiel (YOD_RUIM_SEXTIEL).
+# Afgeleid uit Elly's referentie-Blueprints v7.1 (dec 2026): haar ruime yods hebben quincunxen tot 3,85° en sextielen tot 2,3°;
+# yods die ze niet noemt hebben een sextiel van 4,4° of ruimer.
+YOD_ORB, YOD_RUIM, YOD_RUIM_SEXTIEL = 2.5, 3.9, 2.5
 
 
 def tegen(t): return TEKENS[(TEKENS.index(t) + 6) % 12]
@@ -86,10 +90,12 @@ def heerschap(pos):
     return uit
 
 
-def patronen(pos, aspecten):
+def patronen(pos, aspecten, punten=None):
+    """punten: extra punten {naam: lengte} die in een yod mogen meedoen (Chiron, knopen, Ascendant, Midhemel), zoals in Elly's Blueprints."""
     asp = {(frozenset((a['a'], a['b'])), a['type']) for a in aspecten if a['a'] in TIEN and a['b'] in TIEN}
     heeft = lambda x, y, t: (frozenset((x, y)), t) in asp
-    sep = lambda x, y: abs((pos[x]['lon'] - pos[y]['lon'] + 180) % 360 - 180)
+    lon = {n: pos[n]['lon'] for n in TIEN} | (punten or {})
+    sep = lambda x, y: abs((lon[x] - lon[y] + 180) % 360 - 180)
     uit = []
     for a, b, c in itertools.combinations(TIEN, 3):
         if heeft(a, b, 'driehoek') and heeft(b, c, 'driehoek') and heeft(a, c, 'driehoek'):
@@ -110,9 +116,17 @@ def patronen(pos, aspecten):
         if heeft(a, b, 'oppositie'):
             uit += [f'T-kruis {a} oppositie {b}, met {c} in het midden (spanning die tot actie dwingt; {c} is het drukpunt)'
                     for c in TIEN if heeft(a, c, 'vierkant') and heeft(b, c, 'vierkant') and not any({a, b, c} <= k for k in kruisen)]
-        if heeft(a, b, 'sextiel'):
-            uit += [f'yod: {a} en {b} wijzen samen naar {c} (het gevoel van een eigen opdracht, via {c})'
-                    for c in TIEN if c not in (a, b) and abs(sep(a, c) - 150) <= 2.5 and abs(sep(b, c) - 150) <= 2.5]
+    # yod: sextiel (tot 6°, als in chart.py) en twee quincunxen naar de apex; tot YOD_RUIM met een strak sextiel heet het een ruime yod
+    for a, b in itertools.combinations(lon, 2):
+        s = abs(sep(a, b) - 60)
+        if s > 6 or {a, b} <= {'Ascendant', 'Midhemel'}:
+            continue
+        for c in lon:
+            q = max(abs(sep(a, c) - 150), abs(sep(b, c) - 150)) if c not in (a, b) else 99
+            if q <= YOD_ORB:
+                uit.append(f'yod: {a} en {b} wijzen samen naar {c} (het gevoel van een eigen opdracht, via {c})')
+            elif q <= YOD_RUIM and s <= YOD_RUIM_SEXTIEL:
+                uit.append(f'ruime yod: {a} en {b} wijzen samen naar {c}, met iets meer speling (het gevoel van een eigen opdracht, via {c})')
     for sleutel, voor in (('sign', ''), ('house', 'huis ')):
         groep = {}
         for n in TIEN:
@@ -137,7 +151,15 @@ def zoek(p, doel, jd0, jd1):
     return uit
 
 
-def verdieping(chart, vandaag=None):
+def yod_punten(chart, tijd_onbekend=False):
+    """Punten naast de tien planeten die in een yod meedoen (Elly noemt yods naar Chiron, de knopen en de Midhemel);
+    Ascendant en Midhemel alleen bij een bekende geboortetijd."""
+    nk = chart['pos']['Noordknoop']['lon']
+    p = dict(Chiron=chart['pos']['Chiron']['lon'], Noordknoop=nk, Zuidknoop=(nk + 180) % 360)
+    return p if tijd_onbekend else p | dict(Ascendant=chart['asc'], Midhemel=chart['mc'])
+
+
+def verdieping(chart, vandaag=None, tijd_onbekend=False):
     vandaag = vandaag or date.today()
     pos, jd0 = chart['pos'], chart['jd_ut']
     leeftijd = (swe.julday(vandaag.year, vandaag.month, vandaag.day, 12) - jd0) / JAAR
@@ -147,7 +169,7 @@ def verdieping(chart, vandaag=None):
               + (f"; klassieke heerser {KLASSIEK[at]} in {pos[KLASSIEK[at]]['sign']}, huis {pos[KLASSIEK[at]]['house']}" if at in KLASSIEK else '')]
     regels += ['Waardigheid: ' + x for x in waardigheden(pos)]
     regels += ['Heerschap: ' + x for x in heerschap(pos)]
-    regels += ['Aspectpatroon: ' + x for x in patronen(pos, chart['aspecten'])]
+    regels += ['Aspectpatroon: ' + x for x in patronen(pos, chart['aspecten'], yod_punten(chart, tijd_onbekend))]
     regels.append(f"Maanfase bij geboorte: {FASEN[int((pos['Maan']['lon'] - pos['Zon']['lon']) % 360 // 45)]}")
     boven = sum(pos[n]['house'] >= 7 for n in TIEN)
     oost = sum(pos[n]['house'] in (10, 11, 12, 1, 2, 3) for n in TIEN)
@@ -192,4 +214,16 @@ if __name__ == '__main__':
     ma = [dict(a=x, b=y, type={60: 'sextiel', 120: 'driehoek', 180: 'oppositie'}[round(sep(x, y))])
           for x, y in itertools.combinations(('Zon', 'Maan', 'Mars', 'Venus'), 2)]
     assert any(x.startswith('mystieke rechthoek Zon, Maan, Venus en Mars') for x in patronen(mp, ma)), patronen(mp, ma)
+    # yod: Zon 0° en Jupiter 60° naar een apex op 210°; exact (1°), ruim (3,5° met strak sextiel), te ruim (4,5°), ruim maar los sextiel
+    def yods(apex, jup=60, punten=None):
+        yp = {n: {'lon': 7 + i * 1.3, 'sign': 'Ram', 'house': 1} for i, n in enumerate(TIEN)}   # de rest dicht opeen: geen hoeken
+        yp['Zon']['lon'], yp['Jupiter']['lon'], yp['Mars']['lon'] = 0, jup, apex
+        return [x.split(' (')[0] for x in patronen(yp, [], punten) if 'yod' in x]
+    assert yods(211) == ['yod: Zon en Jupiter wijzen samen naar Mars'], yods(211)
+    assert yods(213.5) == ['ruime yod: Zon en Jupiter wijzen samen naar Mars, met iets meer speling'], yods(213.5)
+    assert yods(214.5) == [] and yods(213.5 + 3, jup=63) == []   # quincunx te ruim; sextiel te los voor een ruime yod
+    assert yods(100, punten={'Chiron': 210.5}) == ['yod: Zon en Jupiter wijzen samen naar Chiron']   # een punt als apex
+    c0 = dict(pos={'Noordknoop': {'lon': 10}, 'Chiron': {'lon': 20}}, asc=30, mc=40)
+    assert set(yod_punten(c0)) == {'Chiron', 'Noordknoop', 'Zuidknoop', 'Ascendant', 'Midhemel'} and yod_punten(c0)['Zuidknoop'] == 190
+    assert set(yod_punten(c0, tijd_onbekend=True)) == {'Chiron', 'Noordknoop', 'Zuidknoop'}
     print('verdieping ok')
