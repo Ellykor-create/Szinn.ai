@@ -249,7 +249,8 @@ OPDRACHT = {
 'K': """KERN · de rode draad van dit boek. Je schrijft hier alleen de basis; groep A t/m E schrijven daarna tegelijk verder en nemen dit letterlijk over.
 - kern: de kernzin (Zon, Maan, Ascendant en het dominante element) en de groeizin (Noordknoop, zwakste element, ontbrekend of terugkerend getal), elk één zin van 12 tot 25 woorden. Ze komen niet in het boek maar vormen de rode draad van alles. thema = de kern- en groeizin samen als onderwerp, 6 tot 14 woorden, geen zin ("vuur naar buiten, stilte vanbinnen; groei: eigen grond en tempo").
 - karakter: PRECIES 6 stukken, wie {R} is in balans, alleen titel en label. titel = kop in gedragstaal van 2 tot 5 woorden ("Eerst gaan, dan denken"); label = de bron in gewone woorden, zonder huisnummer of graad: "Planeet in Teken" en eventueel " · levensgebied" of een tweede plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld", "Venus en Mars samen in Ram", "Levenspad 4 · Maan bij Neptunus").
-- valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans, zelfde vorm (titel en label). Valkuil i is de keerzijde van karaktertrek i, met dezelfde bron (het label begint met dezelfde plaatsing). Titels en labels zeggen elk iets eigens uit hun eigen plaatsing; herhaal daarin het beeld van de kernzin niet.
+- karakterbronnen: zes verschillende bronnen, zoals Elly (Zon, Maan, Ascendant, Mercurius, Venus, Mars, of een aspect daartussen); hooguit één stuk uit een groep planeten in hetzelfde teken.
+- valkuilen: PRECIES 6 stukken, wat er gebeurt uit balans, zelfde vorm (titel en label). Geen spiegel van de karaktertrekken: volg Elly's verdeling (in haar voorbeelden heeft bijna elk boek een valkuil uit de Zuidknoop, een of twee uit Saturnus of Chiron, en een uit een vierkant of oppositie). Dus minstens één valkuil uit de Zuidknoop, één uit een spanning (vierkant of oppositie uit ASPECTEN) en één uit Saturnus of Chiron; hooguit één uit dezelfde groep planeten in één teken. Combineer in het label twee plaatsingen als ze via een aspect samenhangen ("Maan in Steenbok tegenover Saturnus", "Zuidknoop in Schorpioen · in het gebied van relaties"). Titels en labels zeggen elk iets eigens uit hun eigen plaatsing; herhaal daarin het beeld van de kernzin niet.
 - samen beschrijven de zes karaktertitels en de zes valkuiltitels één mens: geen twee titels met dezelfde vorm ("Eerst X, dan Y" hooguit één keer) en geen titels die elkaar tegenspreken ("eerst voelen" naast "eerst doen"), tenzij titel of label de spanning zelf noemt ("Snel naar buiten, stil vanbinnen"). Eerlijk, met een knipoog, nooit hard; de schaduwkaarten van groep E sluiten erop aan.
 - valkuilen_pull: één zin van 9 tot 22 woorden, de kern van je valkuilen ("Je hoeft niet alles meteen, en niet alles alleen.").""",
 'A': """GROEP A · Voor {R}, Deel I Herkenning en 02 Introductie
@@ -265,13 +266,13 @@ OPDRACHT = {
 - elementen.verdeling: PRECIES 2 alinea's "Wat de verdeling zegt", elk 35 tot 50 woorden: de eerste over hoe de sterkste elementen samen voelen (met de roepnaam), de tweede over het tempo (beginnen, volhouden, meebewegen) en wat helpt.
 - elementen.pull: 2 korte zinnen, samen 12 tot 18 woorden: de kern van je elementen, de tweede zin is de groeizin in het klein ("En jij mag landen.").
 - herkenning_quote: één zin van 10 tot 20 woorden voor de quotepagina Herkenning, vaak een vraag aan {R}.
-- introductie: PRECIES 2 alinea's, elk 50 tot 62 woorden. De eerste begint met "{R}, " en gaat over Zon, Ascendant en Maan (het drieluik); de tweede over de grote lijn van Zuidknoop naar Noordknoop en het Levenspad met de vaste titel tussen haakjes ("Je Levenspad is 4 (De Bouwer).") en het lopende en het volgende Persoonlijk Jaar ("Persoonlijk Jaar 8", nooit "8-jaar").""",
+- introductie: PRECIES 2 alinea's, elk 55 tot 65 woorden. De eerste begint met "{R}, " en gaat over Zon, Ascendant en Maan (het drieluik); de tweede over de grote lijn van Zuidknoop naar Noordknoop en het Levenspad met de vaste titel tussen haakjes ("Je Levenspad is 4 (De Bouwer).") en het lopende en het volgende Persoonlijk Jaar ("Persoonlijk Jaar 8", nooit "8-jaar").""",
 'B': """GROEP B · Deel II: 03 Astrologie, 04 Noord- & Zuidknoop, 06 Kabbalah & Tikkun, 08 Overzicht
 - deel2_quote: één zin van 10 tot 15 woorden voor de opener van Deel II, begint met "{R}, je groeirichting ligt in [teken van de Noordknoop]: ".
 - planeten: per planeet de kolom "Kwaliteit" van de planeetentabel: één of twee hele zinnen, 12 tot 25 woorden, met herkenbare karaktertrekken. Alleen Uranus, Neptunus en Pluto beginnen met "{generatie}"; daarna volgt een zelfstandig stuk dat het thema bij naam noemt, zoals Elly ("{generatie} Vernieuwing in creativiteit en plezier, vlak bij Mars en Venus."), nooit een verwijzing als "Bij jou kleurt dat" of "Jij draagt dat" (de andere planeten, ook Saturnus en Jupiter, nooit: dat zijn geen generatieplaneten); Noordknoop begint met "{groeirichting}"; Chiron met "{gevoelig}". Ascendant: één zin van 5 tot 12 woorden over hoe {R} overkomt; Midhemel begint met "{mc}". Bij geboortetijd onbekend zijn Ascendant en Midhemel een lege string "". Ook hier geen graden, huisnummers of aspectnamen.
-- opvalt: "Wat opvalt in jouw kaart": PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen benoemd): de uitleg wat een yod is, is een VASTE zin die het bouwscript ervoor zet ("{yod_zin}"); schrijf die uitleg NIET zelf en zeg niet zelf dat de kaart wel of geen yod heeft. Staat er in VERDIEPING een yod (of een ruime yod), dan gaat de vierde alinea over de yod: het bouwscript zet er twee vaste zinnen voor (wat een yod is, en welke twee punten samen naar welk derde punt wijzen). Jij schrijft alleen wat dat voor {R} betekent, in gedrag, en begint met de naam van het punt waar de yod naar wijst ("Chiron staat bij jou voor ..."), nooit met "Dat" of "Dit"; noem de twee andere punten niet opnieuw en gebruik het werkwoord wijzen (EN point) niet. Staat er geen yod in VERDIEPING, noem de yod dan niet. Elders in het boek mag "je yod" (of "je ruime yod") terugkomen.
+- opvalt: "Wat opvalt in jouw kaart" (bij elk aspect noem je beide planeten bij naam en zeg je in gewone woorden hoe ze elkaar versterken of tegenwerken, zoals Elly: "Je Maan steunt je Mars: ..."; nooit een aspect zonder de twee namen): PRECIES 5 alinea's, elk 25 tot 45 woorden, samen 160 tot 200 woorden. De eerste begint met "{R}, " en gaat over waar de meeste energie zit (veel planeten in één teken in gewone woorden); dan het drieluik, de nauwste aspecten in gewone woorden, eventueel een planeet op een hoek of de BIJZONDERHEDEN. De vijfde gaat over de maanfase bij geboorte en eindigt met de elementen in één zin ("Geen element ontbreekt; lucht komt één keer voor."). De geboortetijdnoot schrijf je NIET: die staat als vaste scripttekst in de feiten. Yod (regel van Elly: bij iedereen benoemd): de uitleg wat een yod is, is een VASTE zin die het bouwscript ervoor zet ("{yod_zin}"); schrijf die uitleg NIET zelf en zeg niet zelf dat de kaart wel of geen yod heeft. Staat er in VERDIEPING een yod (of een ruime yod), dan gaat de vierde alinea over de yod: het bouwscript zet er twee vaste zinnen voor (wat een yod is, en welke twee punten samen naar welk derde punt wijzen). Jij schrijft alleen wat dat voor {R} betekent, in gedrag, en begint met de naam van het punt waar de yod naar wijst ("Chiron staat bij jou voor ..."), nooit met "Dat" of "Dit"; noem de twee andere punten niet opnieuw en gebruik het werkwoord wijzen (EN point) niet. Staat er geen yod in VERDIEPING, noem de yod dan niet. Elders in het boek mag "je yod" (of "je ruime yod") terugkomen.
 - patroonkaarten: PRECIES 2 kaarten; label = plaatsing in gewone woorden ("Zon in Vissen · stilte en binnenwereld"), titel = 2 tot 4 woorden ("Een stille diepte"), tekst = één zin van 8 tot 14 woorden die begint met "Je mag " (EN "You may " of "You get to "). Heeft de kaart een yod, dan gaat de eerste kaart erover, met label "yod" (het bouwscript zet er de drie punten neer); titel en tekst gaan over wat het voor {R} betekent.
-- knopen: PRECIES 2 alinea's. De eerste (70 tot 90 woorden) begint met "{R}, vertrouwd voor jou is " (EN "{R}, what feels familiar to you is "): het patroon van de Zuidknoop in teken en levensgebied, wat het kost, eindigt met "Herken je dat?". De tweede (65 tot 85 woorden) begint met "De groeirichting ligt in " (EN "Your direction of growth lies in "): de Noordknoop in teken en levensgebied, en wat de as steunt of laat schuren.
+- knopen: PRECIES 2 alinea's. De eerste (75 tot 95 woorden) begint met "{R}, vertrouwd voor jou is " (EN "{R}, what feels familiar to you is "): het patroon van de Zuidknoop in teken en levensgebied, wat het kost, eindigt met "Herken je dat?". De tweede (65 tot 85 woorden) begint met "De groeirichting ligt in " (EN "Your direction of growth lies in "): de Noordknoop in teken en levensgebied, en wat de as steunt of laat schuren.
 - zuidknoop_label / noordknoop_label: "[teken] · [levensgebied in 2 tot 4 woorden]" ("Schorpioen · relaties").
 - zuidknoop_kaart: 2 zinnen, 12 tot 20 woorden: drie kernwoorden, dan "Uit balans ...". noordknoop_kaart: 2 zinnen, 20 tot 28 woorden: drie kernwoorden, dan "{concrete_stap}" met één kleine stap voor deze week.
 - chiron: 6 tot 7 zinnen, 85 tot 105 woorden, na de vaste openingszin (die zet het bouwscript): Chiron in teken en levensgebied, het thema, de gave, wat Chiron steunt of schuurt, en eindigt met "Herken je dit, {R}?".
@@ -291,7 +292,7 @@ OPDRACHT = {
 - num.pj: PRECIES 2 alinea's, elk 35 tot 55 woorden. De eerste begint met "{R}, [lopend jaar] is voor jou een Persoonlijk Jaar N: " en eindigt NIET met een zin over uitnodiging of opdracht: daar zet het bouwscript de vaste zin "Zie het als uitnodiging, niet als opdracht." achter (EN: eindig met een korte zin dat het een uitnodiging is, geen opdracht). De tweede begint met "Met de jaarwisseling begint een Persoonlijk Jaar M: " en heeft in het Nederlands ook geen eigen disclaimer: het bouwscript zet er "Zie het als thema om mee te leven, niet als voorspelling." achter (EN: eindig met een korte zin dat het een thema is om mee te leven, geen voorspelling). Begin in geen van beide alinea's een zin met "Zie het als" (EN "See it as" / "Take it as"): die vorm is al de vaste slotzin van de eerste alinea. De eerste alinea heeft geen eigen disclaimer (geen zin over thema, voorspelling, uitnodiging of opdracht): die zet het bouwscript erachter.
 - num.cyclus_titel: 3 tot 6 woorden. num.cyclus: 2 zinnen, 35 tot 50 woorden, die de zes persoonlijke maanden uit de KALENDER met hun getal en één woord langslopen, en de jaarwisseling noemen.
 - deel3_quote: 2 korte zinnen, samen 8 tot 12 woorden, voor de opener van Deel III; begint met "{R}, ".
-- flow.alinea: één alinea van 65 tot 85 woorden die begint met "{R}, bij jou stroomt Sin via " (EN "{R}, your Sin flows through "): Sin = de masculiene plaatsing (doen), Sinn = de feminiene plaatsing (ontvangen), Zin = waar ze samenwerken.
+- flow.alinea: één alinea van 75 tot 95 woorden die begint met "{R}, bij jou stroomt Sin via " (EN "{R}, your Sin flows through "): Sin = de masculiene plaatsing (doen), Sinn = de feminiene plaatsing (ontvangen), Zin = waar ze samenwerken.
 - flow.kaarten: PRECIES 3 (Sin, Sinn, Zin): plaatsing = de bron als kop ("Mars in Ram"), tekst = 2 tot 6 woorden ("Moedig in actie.").
 - flow.vragen: PRECIES 5 open vragen over flow, 10 tot 18 woorden.
 - reflectie: PRECIES 10 persoonlijke, open journaling-vragen van 6 tot 18 woorden, die aansluiten op het PROFIEL hieronder (geen gedrag dat ermee in tegenspraak is) en niets veronderstellen ("Is er ...?", "Ken je ...?", "Wacht je weleens ...?"); de eerste twee over het lopende en het volgende Persoonlijk Jaar.
@@ -305,14 +306,15 @@ OPDRACHT = {
 - integratie.prompts: PRECIES 6; 1 t/m 3 astrologie ({prompts_astro}), 4 t/m 6 schaduwwerk. onderwerp = 2 tot 4 woorden in de ik-vorm ("Wie ik ben", "Mijn richting", "Uit de loop stappen" zijn vast; bedenk voor het vrije onderwerp en voor 4 en 5 een eigen kop). tekst = 35 tot 60 woorden in de ik-vorm. Prompt 1 begint precies met "{ik_ben} ({geboortedatum}, {geboortetijd}, {geboorteplaats})."; de andere beginnen met "{ik_ben}". Noem alleen de voornaam, geen andere persoonsgegevens. Elke prompt noemt minstens één plaatsing of getal uit de FEITEN, zoals Elly ("Ik ben Harm, met mijn Zuidknoop in Vissen"; "Mars samen met Uranus in Waterman"), en vraagt de AI om vragen te stellen, één tegelijk, zonder advies. Prompt 4 en 5 (schaduwwerk) beschrijven een valkuil uit het PROFIEL hieronder in de ik-vorm, nooit het tegenovergestelde gedrag. Prompt 6 noemt letterlijk het "reactiepatroon uit de {drama}" en "welke verschuiving dan bij me past: naar {shift1}, {shift2} of {shift3}". Ook in de prompts geen graden, huisnummers of aspectnamen: schrijf "schuurt met", "steunt".
 - de zes maandkaarten van de kalender schrijf je niet: dat doet een aparte aanroep tegelijk met jou.""",
 'F': """GROEP F · Kalender (12 Integratie): de zes maandkaarten. Alleen dit veld; de rest van het hoofdstuk schrijft een andere groep.
+- Valt een transit op dezelfde dag als de vorige, begin dan met "Diezelfde dag" (EN "That same day"), nooit twee keer "Op [datum]" achter elkaar. Wissel de betekeniszin af: kan, mag, zou, misschien, mogelijk, nodigt; hooguit drie betekeniszinnen in de hele kalender beginnen met "Dit kan".
 - maanden: PRECIES 6, in de volgorde van de KALENDER. titel = 1 tot 4 woorden bij het maandgetal ("Samen", "Een eigen stap"). vraagt = één of twee zinnen, 12 tot 22 woorden, over wat het persoonlijke maandgetal vraagt, binnen het Persoonlijk Jaar. transits = een lijst met PRECIES één item per transit uit de lijst van die maand, in dezelfde volgorde (lege lijst als er geen transit is; nooit twee transits in één item, ook niet op dezelfde dag of met dezelfde planeet). Elk item = twee zinnen: de transitzin en de betekeniszin. maan = de nieuwe en de volle maan van die maand (en in een maand zonder transits eerst de openingszin hieronder). De hele maandkaart telt als één alinea: hooguit één voorzichtig woord. Per transit: "Op [datum zonder jaartal] [transitplaneet] [aspectwoord] je [natale punt]", met de reeks uit de KALENDER in gewone woorden ("voor de tweede van drie keer: in juli, nu, en voor het laatst in april"; staat er "eenmalig" of "één keer", zeg dat; bij "bijna exact" noem je toch het aspectwoord en schrijf je dat de planeet er {dicht} bij komt en omkeert (bijvoorbeeld "steunt je Jupiter bijna: hij komt {dicht} bij en keert dan om"), nooit "exact" en nooit een telling), en direct daarna één korte betekeniszin die niets veronderstelt. Die betekeniszin bevat één van deze woorden: kan, kun, mag, zou, nodigt (Engels: can, could, may, might, perhaps, invites). Nooit "wellicht". Wissel af: "nodigt je uit" en "mag" samen hooguit drie keer in de hele kalender, en geen twee betekeniszinnen beginnen hetzelfde. Houd de reeks kort (één bijzin, geen opsomming van alle data als dat niet hoeft). Schrijf nooit hoe er geteld wordt ("telt niet als een apart moment", "telt niet mee", "in de telling"): dat is interne taal. "Dit jaar" alleen als alle genoemde momenten van die reeks in hetzelfde kalenderjaar vallen als de maand; anders maand mét jaartal. De betekeniszin zegt in gewone woorden waar het over gaat, vanuit wat die planeet en dat punt betekenen ("Je mag nu afronden wat je over je eigen kracht hebt geleerd.", "Dit nodigt je uit om je gevoel hardop te zeggen."). Kopieer deze voorbeeldzinnen niet: elke betekeniszin is anders en gaat over deze planeet en dit punt, want hele zinnen die in elke Blueprint terugkomen worden afgekeurd als overname. Nooit een vage zin als "Dit thema krijgt nu ruimte": de lezer weet niet welk thema. Aspectwoorden: {aspect}. Daarna de nieuwe en de volle maan, elk in een halve zin met teken en levensgebied (of "vlak bij je [punt]"). Datums precies zoals in de lijst. De eerste maand begint pas op de leverdatum (zie KALENDER): schrijf daar over "de rest van [maand]" (EN "the rest of [month]"), nooit alsof de hele maand leeg was. Is er in een maand geen transit, schrijf dan kort (25 tot 70 woorden): in de eerste maand "In de rest van [maand] staan er geen grote bewegingen op je kaart." (EN "For the rest of [month] there are no major movements in your chart."), in een latere maand "Een maand zonder grote bewegingen op je kaart."; dan alleen de lunaties, zonder opvulling. Schrijf "volle maan" en "nieuwe maan" met kleine letter (EN "full moon", "new moon"). Lengte met transits 70 tot 190 woorden.""",
 'E': """GROEP E · Schaduwkanten + ankers, Inner Permissions, quotepagina Integratie, 13 Verdieping, inspiratiebronnen, Tot slot, achterkant
 - schaduw: PRECIES 3 schaduwkaarten die aansluiten op de valkuilen. titel = herkenbaar gedrag, 2 tot 4 woorden, geen oordeel ("Alles nu willen"); eruitzien = 1 zin, 12 tot 22 woorden (het vaste label "{label_eruit}" zet het bouwscript ervoor: schrijf het label zelf niet); themas = alleen gegevens uit de feiten in gewone woorden, 4 tot 14 woorden, geen nieuwe duiding ("Ascendant, Venus en Mars in Ram."); kracht = één woord met punt en dan één zin, samen 8 tot 18 woorden ("Moed en daadkracht. Jij komt in beweging waar anderen blijven hangen."); anker = één kleine, uitvoerbare oefening, 6 tot 16 woorden, zonder belofte dat het een patroon oplost.
-- patroon: "Welk patroon herken jij?": één alinea van 100 tot 125 woorden die begint met "{patroon_open}", hooguit drie kaartthema's koppelt aan een rol (Redder, Slachtoffer, Aanklager) en de bijbehorende verschuiving ("lijkt dat op de Redder; als Coach ..."), nooit een ander in een rol zet, en eindigt met een open vraag over eigen gedrag met de roepnaam.
-- permissions: PRECIES 8 Inner Permissions, twee per element in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water (element = vuur, lucht, water of aarde). tekst begint met "{permissie}" en is 6 tot 13 woorden; uitleg = "Voor [plaatsing in gewone woorden]." (een plaatsing in een teken van dat element, of het enige of ontbrekende element: "Voor Jupiter in Waterman, je enige lucht."). Wil je het huis noemen, schrijf dan alleen de korte benaming uit PLANETEN in Elly's vorm: "Voor Chiron en Mars in Tweelingen, in het huis van relaties." (EN ", in the house of relationships"); nooit de lange gebiedslijst, en alleen de korte benaming van díe planeet. De twee kaarten van één element hebben elk een andere bron: kies uit INNER PERMISSIONS PER ELEMENT. Heeft een element maar één planeet (of geen), dan gaat de tweede kaart over een punt in dat element (Ascendant, Midhemel, Noordknoop, Zuidknoop of Chiron) of over het element zelf, eventueel met een getal ("Voor je ene aardeplaneet naast al je vuur.", "Voor je weinige water en de 19 in je Levenspad."), nooit twee keer over dezelfde planeet.
+- patroon: "Welk patroon herken jij?": één alinea van 110 tot 135 woorden die begint met "{patroon_open}", hooguit drie kaartthema's koppelt aan een rol (Redder, Slachtoffer, Aanklager) en de bijbehorende verschuiving ("lijkt dat op de Redder; als Coach ..."), nooit een ander in een rol zet, en eindigt met een open vraag over eigen gedrag met de roepnaam.
+- permissions: PRECIES 8 Inner Permissions, twee per element in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water (element = vuur, lucht, water of aarde). tekst begint met "{permissie}" en is 6 tot 13 woorden; uitleg = "Voor [plaatsing in gewone woorden]." (een plaatsing in een teken van dat element, of het enige of ontbrekende element: "Voor Jupiter in Waterman, je enige lucht."). Noem je het levensgebied, dan altijd in deze ene vorm (nooit "je zingeving" of "je verborgen leven"), met de korte benaming uit PLANETEN in Elly's vorm: "Voor Chiron en Mars in Tweelingen, in het huis van relaties." (EN ", in the house of relationships"); nooit de lange gebiedslijst, en alleen de korte benaming van díe planeet. De twee kaarten van één element hebben elk een andere bron: kies uit INNER PERMISSIONS PER ELEMENT. Heeft een element maar één planeet (of geen), dan gaat de tweede kaart over een punt in dat element (Ascendant, Midhemel, Noordknoop, Zuidknoop of Chiron) of over het element zelf, eventueel met een getal ("Voor je ene aardeplaneet naast al je vuur.", "Voor je weinige water en de 19 in je Levenspad."), nooit twee keer over dezelfde planeet.
 - zin_mee: "De zin om mee te nemen": 2 zinnen, 35 tot 50 woorden. De eerste begint met "{R}, " (de kernzin); de tweede begint met "{zin_mee}" (de groeizin).
 - integratie_quote: 1 à 2 zinnen, 14 tot 25 woorden, voor de quotepagina Integratie.
-- bijzonderheden: "Jouw verdieping: de bijzonderheden van je kaart". intro = 1 à 2 zinnen, 15 tot 25 woorden, begint met "{R}, ". punten = PRECIES 5: kop + tekst (25 tot 45 woorden). Kop 1 t/m 3 zijn de drie opvallendste dingen in de kaart (2 tot 6 woorden, eindigt op een punt: "Drie planeten in Ram."); kop 4 is precies "{knopenas}"; kop 5 is precies "{moment}" (het lopende en volgende Persoonlijk Jaar en de grootste transits van dit halfjaar). Bij punt 1 hoort een vraag om mee te leven.
+- bijzonderheden: "Jouw verdieping: de bijzonderheden van je kaart". intro = 1 à 2 zinnen, 15 tot 25 woorden, begint met "{R}, ". punten = PRECIES 5: kop + tekst (30 tot 50 woorden). Kop 1 t/m 3 zijn de drie opvallendste dingen in de kaart (2 tot 6 woorden, eindigt op een punt: "Drie planeten in Ram."); kop 4 is precies "{knopenas}"; kop 5 is precies "{moment}" (het lopende en volgende Persoonlijk Jaar en de grootste transits van dit halfjaar). Bij punt 1 hoort een vraag om mee te leven.
 - tot_slot: de persoonlijke slotalinea's van 13: PRECIES 2 alinea's, elk 35 tot 50 woorden. De eerste begint met "{R}, " (kernzin, dan "Wat mag groeien: "); de tweede gaat over het Levenspad en de twee Persoonlijke Jaren en eindigt precies op "{signatuur}".
 - inspiratie: PRECIES 8 zinnen, één per inspiratiebron in deze vaste volgorde: {bronnen}. Elke zin is 6 tot 20 woorden en koppelt de bron aan een plaatsing of getal van {R} (de beschrijving van de bron zelf is vaste tekst).
 - tot_slot_quote: de quote van de fotopagina Tot slot, precies in de vorm {tot_slot_vorm}, X en Y uit de kernzin, elk 2 tot 5 woorden.
@@ -507,7 +509,7 @@ Werkregels voor deze pipeline (aanvullend op sectie 17):
 7. Niets overnemen: schrijf elke zin nieuw voor deze ene mens. Gebruik geen voorbeeldzinnen uit deze opdracht of uit sectie 17 letterlijk.
 8. Geen namen van andere mensen. Geen andere geboortedata dan die van de klant. In de kalender staat de transitdatum zonder jaartal; eerdere of latere momenten van een reeks met jaartal als dat een ander jaar is.
 9. Houd je exact aan de gevraagde aantallen en vaste beginwoorden. Lever alleen de JSON volgens het schema.
-10. Eenvoudige taal (B1-niveau): schrijf zoals je tegen een vriendin praat. Korte zinnen (gemiddeld 15 woorden of minder), gewone woorden, één gedachte per zin. Harde grens: geen enkele zin langer dan 22 woorden. Zet geen opsomming, uitleg en gevolg in één zin met dubbele punten, puntkomma's of een reeks komma's: maak er twee of drie zinnen van. Geen abstracte of spirituele vaktaal (manifestatie, polariteit, archetypisch, transformatief, resoneren, integreren, paradigma, essentie, katalysator) en geen dure woorden waar een gewoon woord bestaat ("mogelijk maken" wordt "helpen", "fundamenteel" wordt "diep").
+10. Eenvoudige taal (B1-niveau): schrijf zoals je tegen een vriendin praat. Zinnen zoals Elly: gemiddeld 16 tot 20 woorden, afgewisseld kort en lang, gewone woorden. Harde grens: geen enkele zin langer dan 30 woorden. Per alinea of kaart de opbouw van Elly: de plaatsing, wat die doet in een concrete situatie uit het dagelijks leven, de keerzijde; een vraag alleen af en toe als afsluiting (bij Elly eindigt ongeveer één op de tien zinnen op een vraagteken), niet bij elke kaart. Herhaal geen beeld ("steen voor steen", "vol vuur") in andere velden: elk veld een eigen beeld. Zet geen opsomming, uitleg en gevolg in één zin met dubbele punten, puntkomma's of een reeks komma's: maak er twee of drie zinnen van. Geen abstracte of spirituele vaktaal (manifestatie, polariteit, archetypisch, transformatief, resoneren, integreren, paradigma, essentie, katalysator) en geen dure woorden waar een gewoon woord bestaat ("mogelijk maken" wordt "helpen", "fundamenteel" wordt "diep").
 11. Schrijf voor iemand zonder enige kennis van astrologie. Maak elke duiding concreet met een alledaags moment dat de lezer uit het eigen leven kent (een gesprek, een werkdag, een avond thuis, een keuze), zodat die denkt "dat ben ik". Het is een neiging, geen gebeurtenis. Geen algemeenheden die op iedereen passen: benoem juist wat deze kaart onderscheidt, en hoe twee plaatsingen samen iets specifieks laten zien.
 12. """ + (TOON_EN if LANG == 'en' else TOON_NL) + """
 13. Gebruik de VERDIEPING als rode draad: de chartheerser, de eindheerser, waardigheden en aspectpatronen laten zien welke plaatsingen het zwaarst wegen. Geef die het meeste gewicht, laat ze in meerdere hoofdstukken terugkomen en leg verbanden, zodat het boek als één verhaal leest. Beschrijf een patroon in gewone woorden ("je energie zit voor een groot deel in Ram"), nooit met de vaknaam, en houd één beeld voor hetzelfde patroon. Progressies en levenscycli zijn hooguit een thema binnen deze traditie, nooit een leeftijdsfase als feit.
@@ -589,6 +591,70 @@ TELWOORD = (('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 def _per_teken(f):
     """(tien planeten, alle twaalf punten uit PLANETEN) per teken, zoals audit.py telt."""
     return Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10] if p in f['planeten']), Counter(v['teken'] for v in f['planeten'].values())
+
+
+def partner(f, punt):
+    """Het nauwste aspect (ALLE ASPECTEN, orb oplopend) met dit punt: de tweede plaatsing voor het samenspel (test 5, punt 5)."""
+    for a in f.get('aspecten_alle') or []:
+        kaal = a.split(' (')[0]
+        if re.search(rf'(^|\s){re.escape(punt)}(\s|$)', kaal):
+            return kaal
+    return ''
+
+
+def bronnen(f):
+    """Deterministische bronnen voor de secties (test 5, punt 4): de persoonlijke planeten, de knopen, Saturnus, Chiron,
+    de nauwste spanning en het Levenspad, elk met het nauwste aspect als tweede plaatsing. Een stellium (3+ planeten in één
+    teken) telt als één bron."""
+    tien, _ = _per_teken(f)
+    stel = {t for t, n in tien.items() if n >= 3}
+    uit, gezien = [], set()
+    for p in ['Zon', 'Maan', 'Mercurius', 'Venus', 'Mars', 'Saturnus', 'Chiron', 'Jupiter']:
+        if p not in (f.get('planeten') or {}):
+            continue
+        t = f['planeten'][p]['teken']
+        sleutel = ('stellium', t) if t in stel else p
+        if sleutel in gezien:
+            continue
+        gezien.add(sleutel)
+        naam = (f"{TELWOORD[tien[t]] if tien[t] < len(TELWOORD) else tien[t]} {'planets' if LANG == 'en' else 'planeten'} in {nm(t)}" if t in stel
+                else f'{nm(p)} in {nm(t)}')
+        uit.append((naam, partner(f, p)))
+    if f.get('zuidknoop'):
+        uit.insert(1, (f"{nm('Zuidknoop')} in {nm(f['zuidknoop']['teken'])}", ''))
+    sp = [a.split(' (')[0] for a in f.get('aspecten_alle') or [] if re.search(r' (vierkant|oppositie|square|opposition) ', a)]
+    if sp:
+        uit.insert(2, (sp[0], ''))
+    if f.get('levenspad'):
+        uit.append((f"{'Life Path' if LANG == 'en' else 'Levenspad'} {f['levenspad']}", ''))
+    return uit
+
+
+SECTIES = (('schaduw', 3), ('patroon', 2), ('talenten', 6), ('praktijken', 7), ('ritme', 6), ('gedachten', 7))
+
+
+def bronverdeling(f):
+    """{sectie: [bron, ...]} zo gekozen dat elke sectie bij een andere bron begint en een bron hooguit twee keer in het hele
+    boek de eerste bron van een sectie is (round robin over bronnen())."""
+    b = [n for n, _ in bronnen(f)]
+    if not b:
+        return {}
+    uit, start = {}, 0
+    for sectie, n in SECTIES:
+        uit[sectie] = [b[(start + i) % len(b)] for i in range(min(n, len(b)))]
+        start += 2
+    return uit
+
+
+def bronverdeling_tekst(f):
+    bv, br = bronverdeling(f), dict(bronnen(f))
+    if not bv:
+        return ''
+    reg = ['BRONVERDELING PER SECTIE (elke sectie belicht een ander deel van de kaart, zoals Elly; begin bij de eerste bron, '
+           'hooguit twee items per sectie uit dezelfde bron; met "+" de tweede plaatsing die er via een aspect mee samenhangt, '
+           'noem dat samenspel in gewone woorden):']
+    reg += [f'  {s}: ' + '; '.join(x + (f' + {br[x]}' if br.get(x) else '') for x in xs) for s, xs in bv.items()]
+    return '\n'.join(reg)
 
 
 def telling_tekst(f):
@@ -676,6 +742,25 @@ def verwijs_fouten(groepen, f):
     return uit
 
 
+def beeld_herhaling(groepen, grens=2):
+    """Test 5: dezelfde beeldspraak (drie opeenvolgende woorden met minstens twee inhoudswoorden, geen planeet, teken, getalnaam of
+    vaste titel) vaker dan `grens` keer in het boek. Geeft {woordgroep: aantal}; prompts, kalender, permissions, kern en mail tellen niet."""
+    astro = {x.lower() for k in PLANETEN + TEKENS_ALLE + ['Ascendant', 'Midhemel', 'Zuidknoop', 'Noordknoop'] for x in [k, nm(k)]} | \
+        {'levenspad', 'persoonlijk', 'persoonlijke', 'jaar', 'maand', 'life', 'path', 'personal', 'year', 'month', 'planeten', 'planets', 'element', 'gebied', 'area', 'huis', 'house'}
+    tel = Counter()
+    for g, c in groepen.items():
+        for pad, t in _teksten(c, ('kern', 'mail', 'element', 'bron', 'label', 'plaatsing')):
+            if pad.startswith(('integratie.prompts', 'integratie.maanden', 'permissions', 'maanden')):
+                continue
+            w = re.findall(r"[a-zà-ÿ']+", t.lower())
+            for i in range(len(w) - 2):
+                d = w[i:i + 3]
+                if astro & set(d) or sum(x not in STOP and len(x) > 3 for x in d) < 2 or d[0] in STOP or d[2] in STOP:
+                    continue
+                tel[' '.join(d)] += 1
+    return {k: v for k, v in tel.items() if v > grens}
+
+
 GENERATIE_RX = re.compile(r'\b(iedereen|generatie|leeftijdsgenoten|everyone|everybody|generation)\b', re.I)
 ADEM_INSTRUCTIE = re.compile(r'\b(tel|tellen|telt|adem\w* (in|uit)|in ?adem\w*|uit ?adem\w*|vasthouden|count\w*|breathe (in|out)|hold)\b', re.I)
 
@@ -711,6 +796,17 @@ def _vaste_vormen(groepen, f):
         for p_, n in pl.items():
             if n > 1:
                 fouten.setdefault('A', []).append(f'talenten: {p_} is de bron van {n} kaarten; elke kaart een eigen bron')
+    for g_, pad_, veld in (('A', 'talenten', 'label'), ('E', 'schaduw', 'themas'), ('D', 'integratie.praktijken', 'bron'),
+                           ('C', 'ritme.kaarten', 'bron'), ('E', 'gedachten', 'plaatsing')):
+        try:
+            items = _pad(groepen.get(g_) or {}, pad_)
+        except (KeyError, TypeError, IndexError):
+            continue
+        hoofd = Counter(next(iter(PLANEET_RX.findall(str(x.get(veld, '')))), None) for x in items or [])
+        hoofd.pop(None, None)
+        for p_, n in hoofd.items():
+            if n > 2:
+                fouten.setdefault(g_, []).append(f'{pad_}: {n} items met {p_} als eerste bron (hooguit 2); volg de BRONVERDELING PER SECTIE')
     tit = [x.get('titel', '') for x in (a.get('karakter') or []) + (a.get('valkuilen') or [])]
     if sum(bool(re.match(r'(eerst|first)\b.*\b(dan|then)\b', t, re.I)) for t in tit) > 1:   # 6: zelfde vorm
         fouten.setdefault('A', []).append('karakter/valkuilen: de vorm "Eerst X, dan Y" staat er meer dan één keer; geef elke titel een eigen vorm')
@@ -725,10 +821,28 @@ def _vaste_vormen(groepen, f):
         hoofd = re.findall(r'[A-ZÀ-Ý][\wà-ÿ]+', verplicht.split(' (')[0])[:1]
         if hoofd and hoofd[0] not in pr[i].get('tekst', ''):
             fouten.setdefault('D', []).append(f'integratie.prompts[{i}].tekst: noem de plaatsing "{verplicht}" (zie PLAATSING PER PROMPT)')
-    for k, m in enumerate((((groepen.get('D') or {}).get('integratie') or {}).get('maanden')) or []):
+    mnd = (((groepen.get('D') or {}).get('integratie') or {}).get('maanden')) or []
+    dk = sum(len(re.findall(r'(?:^|[.!?]\s+)(Dit kan|This can|This may)\b', m.get('transits', ''))) for m in mnd)
+    if dk > 3:   # 7: variatie in de betekeniszin
+        fouten.setdefault('D', []).append(f'integratie.maanden: {dk} betekeniszinnen beginnen met "Dit kan" (hooguit 3); wissel af met mag, zou, misschien, nodigt')
+    for k, m in enumerate(mnd):
+        zs = _zinnen(m.get('transits', ''))
+        datums = [DATUM_RX.match(re.sub(r'^(Op|On)\s+', '', z)) for z in zs]
+        vorige = None
+        for z, d in zip(zs, datums):
+            if d and vorige and d.group(0).lower() == vorige:
+                fouten.setdefault('D', []).append(f'integratie.maanden[{k}].transits: twee transits na elkaar op {d.group(0)}; begin de tweede met "Diezelfde dag"')
+            vorige = d.group(0).lower() if d else vorige
+    for k, m in enumerate(mnd):
         for z in betekenis_fout(m.get('transits', '')):
             fouten.setdefault('D', []).append(f'integratie.maanden[{k}].transits: transit zonder korte betekenis-zin erbij in "{z[:110]}"')
     b = groepen.get('B') or {}
+    punt_rx = re.compile(r'\b(' + '|'.join(sorted({nm(p) for p in PLANETEN + ['Ascendant', 'Midhemel', 'Zuidknoop']}, key=len, reverse=True)) + r')\b')
+    asp_rx = re.compile(r'\b(steunt|steunen|schuurt|schuren|staat tegenover|staan tegenover|valt samen|vallen samen|supports?|rubs? against|opposes?|stands? opposite|meets?)\b', re.I)
+    for k, x in enumerate(b.get('opvalt') or []):   # 5: een aspect in Wat opvalt noemt beide punten
+        for z in _zinnen(x):
+            if asp_rx.search(z) and len(set(punt_rx.findall(z))) < 2 and not re.search(r'\byod\b', z, re.I):
+                fouten.setdefault('B', []).append(f'opvalt[{k}]: een aspect zonder de twee planeten bij naam in "{z[:100]}"; noem beide ("Je Maan steunt je Mars")')
     if GENERATIE_RX.search(b.get('retrograde') or ''):
         fouten.setdefault('B', []).append('retrograde: zeg niet zelf dat het voor iedereen of je generatie gold; die vaste zin zet het bouwscript erachter')
     d = (groepen.get('D') or {}).get('integratie') or {}
@@ -780,7 +894,7 @@ def feiten_tekst(f, intake=None):
                'ELEMENTEN IN GEWONE WOORDEN (vaste tekst die het bouwscript boven de elementkaarten zet): ' + f['el_lead_v7'],
                'MODALITEITEN (alleen als tempo noemen: beginnen, volhouden, meebewegen): ' + ', '.join(f'{k} {v}' for k, v in f['modaliteiten'].items()),
                'PLANETEN PER TEKEN (tien planeten): ' + ', '.join(f'{t} {n}' for t, n in Counter(f['planeten'][p]['teken'] for p in PLANETEN[:10]).most_common()),
-               telling_tekst(f)]
+               telling_tekst(f), bronverdeling_tekst(f)]
     if not onb:
         regels.append('PLANETEN PER HUIS: ' + ', '.join(f'huis {k}: {v}' for k, v in sorted(f['huizen_telling'].items(), key=lambda kv: int(kv[0]))))
     regels += ['RETROGRADE: ' + (', '.join(f['retrograde']) or 'geen'),
@@ -1350,7 +1464,7 @@ else:
     TEKORT = r'(ontbre\w+|mist|mis je|je mist|bijna niet|nauwelijks)'
     EL_WOORD = {e: e for e in ('vuur', 'lucht', 'water', 'aarde')}
 PLANEET_RX = re.compile(r'\b(' + '|'.join(sorted({*PLANETEN, 'Ascendant', *map(nm, PLANETEN)}, key=len, reverse=True)) + r')\b')
-MAX_ZIN = 30   # woorden; regel 10 vraagt gemiddeld 15, hooguit 22
+MAX_ZIN = 30   # woorden; Elly's eigen tekst (test 5): gemiddeld 20,6, mediaan 18, 80e percentiel ±28, 90e ±36 (incl. tabelresten)
 # Velden zonder vormregels voor lopende tekst (kern = alleen intern; prompts en mail mogen langer)
 NIET_PROZA = ('kern', 'element', 'bron', 'label', 'plaatsing', 'bijzonder_waarde', 'zuidknoop_label', 'noordknoop_label')
 # v7.1 §6.3: uitzonderingen op de telling van voorzichtige woorden
@@ -1379,7 +1493,7 @@ def leesbaarheid(c):
         for zin in re.split(r'(?<=[.!?])\s+', re.sub(r'\([^)]*\)', '', t)):
             n = len(re.findall(r"[\wà-ÿ']+", zin))
             if n > MAX_ZIN:
-                p.append(f'{pad}: zin van {n} woorden ("{zin[:60]}…"); knip op in zinnen van hooguit 22 woorden')
+                p.append(f'{pad}: zin van {n} woorden ("{zin[:60]}…"); knip op in zinnen van hooguit {MAX_ZIN} woorden')
     return p[:8]
 
 
@@ -1467,10 +1581,10 @@ def _gebied_fout(permissions, f):
 
 
 # v7.1 dec (beoordeling eerste echte generatie): lengte per veld naar Elly's bandbreedte, gecontroleerd met 25% speling
-LENGTE = {'A': [('karakter[].tekst', 28, 40), ('valkuilen[].tekst', 20, 38), ('talenten[].tekst', 20, 30), ('introductie[]', 50, 62)],
-          'B': [('knopen[]', 65, 90), ('chiron', 85, 105), ('tikkun[].tekst', 55, 80), ('overzicht.een_zin', 32, 45)],
-          'C': [('num.lp[0]', 95, 115), ('num.pj[]', 35, 55), ('num.samengevat', 105, 125), ('flow.alinea', 65, 85)],
-          'E': [('patroon', 100, 125), ('zin_mee', 35, 50)],
+LENGTE = {'A': [('karakter[].tekst', 28, 40), ('valkuilen[].tekst', 20, 38), ('talenten[].tekst', 20, 30), ('introductie[]', 55, 65)],
+          'B': [('knopen[]', 70, 95), ('chiron', 85, 105), ('tikkun[].tekst', 55, 80), ('overzicht.een_zin', 32, 45)],
+          'C': [('num.lp[0]', 95, 115), ('num.pj[]', 35, 55), ('num.samengevat', 105, 125), ('flow.alinea', 75, 95)],
+          'E': [('patroon', 110, 135), ('zin_mee', 35, 50), ('bijzonderheden.punten[].tekst', 30, 50)],
           'D': [('integratie.maanden[].transits', 70, 190), ('integratie.adem.tekst', 12, 28)]}
 LENGTE_STIL = (25, 70)   # kalendermaand zonder transits: kort, geen opvulling (beoordeling run 2)
 TEKENS_ALLE = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
@@ -1655,6 +1769,11 @@ def vormcontrole(groepen, f, leesbaar=True):
                 a_, b_ = (bron(c['permissions'][k].get('uitleg', '')), bron(c['permissions'][k + 1].get('uitleg', '')))
                 if a_ and a_ == b_:
                     p.append(f'permissions[{k + 1}].uitleg: zelfde bron als de kaart ervoor ({", ".join(a_)}); kies een ander punt in dat element of het element zelf (zie INNER PERMISSIONS PER ELEMENT)')
+            kort = {str(v.get('gebied_kort', '')).lower() for v in list(f['planeten'].values()) + [f.get('zuidknoop') or {}] if v.get('gebied_kort')}
+            for k, x in enumerate(c['permissions']):   # 8: levensgebied altijd als "in het huis van ..."
+                u = x.get('uitleg', '').lower()
+                if any(g_ and g_ in u for g_ in kort) and not re.search(r'in (het huis van|the house of)', u) or re.search(r', je (zingeving|verborgen leven)\b', u):
+                    p.append(f'permissions[{k}].uitleg: noem het levensgebied in de vorm "in het huis van [korte benaming]" (EN "in the house of ...")')
             if [x['element'] for x in c['permissions']] != ['vuur', 'vuur', 'aarde', 'aarde', 'lucht', 'lucht', 'water', 'water']:
                 p.append('permissions: twee per element, in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water')
         if p:
@@ -1710,6 +1829,11 @@ def vormcontrole(groepen, f, leesbaar=True):
         fouten.setdefault(g, []).extend(xs)
     for g, xs in verwijs_fouten(groepen, f).items():
         fouten.setdefault(g, []).extend(xs)
+    if leesbaar and set(groepen) >= set(GROEPEN):   # 6: dezelfde beeldspraak hooguit twee keer in het boek
+        for beeld, n in sorted(beeld_herhaling(groepen).items(), key=lambda x: -x[1])[:4]:
+            waar = [(g, pad) for g, c in groepen.items() for pad, t in _teksten(c, ('kern', 'mail')) if beeld in ' '.join(re.findall(r"[a-zà-ÿ']+", t.lower()))]
+            for g, pad in waar[2:]:
+                fouten.setdefault(g, []).append(f'{pad}: het beeld "{beeld}" staat {n} keer in het boek (hooguit 2); kies hier een eigen beeld')
     # P8: "[planeet] in [teken]" moet kloppen met de FEITEN (reviews vonden "Jupiter in Leeuw" bij Jupiter in Tweelingen).
     # Kalender en lagen overslaan: daar staan lopende planeten (transits) in een ander teken.
     TEKENS = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
@@ -1905,7 +2029,7 @@ if __name__ == '__main__':
     D = dict(integratie=dict(lagen='Sanne, x.', gaven=[dict(tekst='x', bron='b')] * 6, adem=dict(tekst='you x?' if LANG == 'en' else 'je x?', bron='b'), praktijken=[dict(titel='t', tekst='x', bron='b')] * 7,
                              prompts=[dict(onderwerp='o', tekst='Ik ben Sanne (14 maart 1985, 07:42, Haarlem). Mijn Zon staat in Vissen.')] + [dict(onderwerp='o', tekst='Ik ben Sanne, met Levenspad 4. x')] * 4
                              + [dict(onderwerp='o', tekst='Ik ben Sanne, Ram-Ascendant, Zuidknoop in Maagd. Het reactiepatroon uit de dramadriehoek: naar Maker, Uitdager of Coach.')],
-                             maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Dit kan iets openen. Op 11 december komt Saturnus heel dicht bij je Jupiter. Dat zou rust geven.')] * 6))
+                             maanden=[dict(titel='t', vraagt='v', transits='Op 21 november valt Uranus samen met je Chiron. Dat mag iets openen. Op 11 december komt Saturnus heel dicht bij je Jupiter. Dat zou rust geven.')] * 6))
     assert not vormcontrole({'D': D}, f, leesbaar=False), vormcontrole({'D': D}, f, leesbaar=False)
     assert 'yod' not in str(vormcontrole({'A': dict(A, introductie=['Sanne, je kaart heeft een yod: twee planeten wijzen samen naar een derde.', 'b'])}, f, leesbaar=False))
     # 6, 7, 9b, 10, 11, 12, 13: nieuwe vormcontroles op een minimale groep

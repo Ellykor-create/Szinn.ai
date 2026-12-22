@@ -3,6 +3,7 @@
 volgorde kern → A t/m E tegelijk, herschrijfronde met alleen de afgekeurde velden (patch), max_tokens als fout.
 Draaien: BLUEPRINT_LANG=nl|en python test_schrijflaag.py (verzonnen testpersoon, rekent de datalaag lokaal)."""
 import hashlib, json, os, re, sys, tempfile, threading, time, types
+from collections import Counter
 from datetime import date
 
 sys.modules['anthropic'] = types.SimpleNamespace(APIConnectionError=type('APIConnectionError', (Exception,), {}),
@@ -162,6 +163,43 @@ assert 'De vorige poging' in nep7.aanroepen[1]['tekst'] and u7 == {}, (u7, log)
 assert any('geeft het op' in x for x in log) and any('effort high' in x for x in log), log
 writer.POGINGEN.clear()
 print('test 4 ok: betekeniszin als in de audit, ontbrekend item → F, lus → escalatie → stop')
+
+# ---- test 5 ----
+# 4: bronverdeling op drie verzonnen kaarten (met stellium, zonder stellium, zonder geboortetijd)
+def kaart(**kw):
+    o = dict(naam='Test Persoon', voornaam='Test', geboortenaam='Test Persoon', roepnaam='', plaats='X', woonplaats_tz=None,
+             job_dir=tempfile.mkdtemp(), tijd_status='exact')
+    o.update(kw)
+    return datalaag.bouw(o, vandaag=date(2026, 12, 22))[0]
+kaarten = {'stellium': F,
+           'geen stellium': kaart(datum='1990-07-04', tijd='15:20', lat=51.92, lon=4.48, tz='Europe/Amsterdam'),
+           'tijd onbekend': kaart(datum='1978-11-30', tijd='12:00', lat=50.85, lon=4.35, tz='Europe/Brussels', tijd_status='onbekend')}
+for lab, fk in kaarten.items():
+    bv = writer.bronverdeling(fk)
+    assert set(bv) == {s_ for s_, _ in writer.SECTIES}, bv
+    eerste = Counter(xs[0] for xs in bv.values())
+    assert max(eerste.values()) <= 2, (lab, eerste)
+    for sectie, xs in bv.items():
+        assert max(Counter(xs).values()) <= 2, (lab, sectie, xs)
+    if lab == 'stellium':
+        assert any(('planeten in' in n or 'planets in' in n) for n, _ in writer.bronnen(fk)), writer.bronnen(fk)
+    assert 'BRONVERDELING PER SECTIE' in writer.feiten_tekst(fk)
+# 4c: hooguit twee items per sectie met dezelfde bron
+sch = [dict(titel='t', eruitzien='e', themas=f'{writer.nm("Mars")} in Ram.', kracht='k', anker='a')] * 3
+assert any('schaduw: 3 items met' in x for x in writer._vaste_vormen({'E': {'schaduw': sch}}, F).get('E', []))
+# 5: Wat opvalt noemt bij een aspect beide planeten
+op = ['x', 'x', ('Your dreams support how you come across.' if writer.LANG == 'en' else 'Je dromen steunen hoe je overkomt.'), 'x', 'x']
+assert any('opvalt[2]' in x for x in writer._vaste_vormen({'B': {'opvalt': op}}, F).get('B', []))
+op[2] = 'Your Moon supports your Mars.' if writer.LANG == 'en' else 'Je Maan steunt je Mars.'
+assert not any('opvalt[2]' in x for x in writer._vaste_vormen({'B': {'opvalt': op}}, F).get('B', []))
+# 6: herhaald beeld
+bh = writer.beeld_herhaling({'A': {'voor': 'Je bouwt steen voor steen. Steen voor steen.', 'x': 'Weer steen voor steen.'}})
+assert bh == {'steen voor steen': 3}, bh
+# 7: twee transits op dezelfde dag zonder "Diezelfde dag"
+kal = {'integratie': {'maanden': [{'transits': 'Op 8 mei steunt Jupiter je Uranus. Dat mag. Op 8 mei steunt Chiron je Maan. Dat zou kunnen.'}]}}
+if writer.LANG == 'nl':
+    assert any('Diezelfde dag' in x for x in writer._vaste_vormen({'D': kal}, F).get('D', []))
+print('test 5 ok: bronverdeling (stellium / geen / tijd onbekend), sectiebron, opvalt-aspect, beeld, zelfde dag')
 # test 5: B = B1 + B2, samengevoegd tot de vorm van schema('B'); elk deel binnen de maat
 assert list(uit['B']) == list(writer.schema('B')['properties']) and writer._past(writer.schema('B'), uit['B'])
 for g in ('B1', 'B2'):

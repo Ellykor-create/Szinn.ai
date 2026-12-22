@@ -186,6 +186,7 @@ ol.q li:before{content:counter(q);font-family:'Cormorant Garamond';font-size:16p
 .a4 .perm h3{margin:2pt 0 3pt;line-height:1.25}
 .a4 .grid.eq>.perm{padding-bottom:25pt}
 .a4 .grid.eq>.perm .sig{bottom:8pt;left:12pt;right:12pt}
+.a4 .note.zinmee{break-before:page}   /* De zin om mee te nemen op een eigen pagina, zoals in drie van Elly's vier NL A4-voorbeelden */
 .full{page:full;width:${W}mm;height:${H}mm;background-size:cover;background-position:center;position:relative;break-before:page;break-after:page}
 .full .ov{position:absolute;left:${FL}mm;right:${FL}mm;bottom:${FB}mm;color:#F5EFE3}
 .full .fk{font-size:${FK}pt;letter-spacing:.3em;text-transform:uppercase;color:var(--goldl);border-bottom:.6pt solid var(--goldl);display:inline-block;padding-bottom:4pt;margin-bottom:8pt;hyphens:manual}
