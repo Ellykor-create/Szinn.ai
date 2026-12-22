@@ -1676,10 +1676,15 @@ def _past(s, v):
     return isinstance(v, str) and ('enum' not in s or v in s['enum'])
 
 
+# = worker.CLAIMS (audit.py, RONDE 3): meldingen zonder citaat; het veld volgt uit waar het woord staat
+AUDIT_CLAIMS = {'zeldzaam/uniek': r'\b(zeldzaam|zeldzame|uniek|rare|unique)\b', 'causaal': r'verklaart waarom|bewijst|is de reden dat|zorgt ervoor dat|explains why|proves that|is the reason that|ensures that',
+                'medisch': r'\b(diagnose|ziekte|stoornis|diagnosis|disease|disorder|illness)\b', 'em-dash': r'—', 'u/uw': r'\b(uw|U)\b [a-zà-ÿ]', 'Szinn': r'\bSzinn\b'}
+
+
 def paden_voor(melding, c):
     """Welke velden van groep c horen bij deze melding: het pad vooraan ("karakter[2].tekst: ..."), anders de velden waarin
     een geciteerd stuk ("...") of een em-dash staat. Leeg = niet toe te wijzen (dan de hele groep opnieuw)."""
-    m = re.match(r'^([A-Za-z_]+(?:\[\d+\])?(?:\.[A-Za-z_]+(?:\[\d+\])?)*)', melding)
+    m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*(?:\[\d+\])?(?:\.[A-Za-z_][A-Za-z0-9_]*(?:\[\d+\])?)*)', melding)
     if m:
         pad = m.group(1)
         if re.fullmatch(r'integratie\.maanden\[\d+\]', pad) and re.search(r'transit|maan|moon|datum|date', melding[m.end():], re.I):
@@ -1690,6 +1695,9 @@ def paden_voor(melding, c):
         except (KeyError, IndexError, TypeError):
             pass
     norm = lambda t: ' '.join(re.findall(r"[a-zà-ÿ0-9']+", t.lower()))
+    claim = next((rx for lab, rx in AUDIT_CLAIMS.items() if melding.startswith(lab)), None)
+    if claim:   # test 8: audit-meldingen zonder citaat ("zeldzaam/uniek: 2×"): de velden waar het woord staat
+        return [pad for pad, t in _teksten(c, ('kern',)) if re.search(claim, t, re.I)][:12]
     stukken = [' '.join(norm(s.rstrip('…')).split()[:8]) for s in re.findall(r'"([^"]{3,})"', melding)]
     uit = []
     for pad, t in _teksten(c, ('kern',)):   # de kern ligt vast na K: nooit een pad daaronder

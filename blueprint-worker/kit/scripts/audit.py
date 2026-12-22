@@ -409,15 +409,20 @@ ander_groep={g for g in 'mv' if EN and sum(1 for b in bron for z in zinsdelen(b)
 for blok in bron:
     blok=re.sub(r'["“][^"”]*["”]','',blok)
     if not EN and re.search(r'\b(Maan|Venus|venus)\b|\b(je|jouw) maan\b',re.sub(r'\([^)]*\)','',blok)): continue
-    vorige_ander=False
+    vorige_ander=False; vorige_naam=False
     for z in zinsdelen(blok):
         hits=[m for m in re.finditer(PRON,z,flags=re.I) if not meervoud(z,m) and not (EN and GROEP[m.group(1).lower()] in ander_groep)]
         ander=bool(re.search(TWEEDE,z) or re.search(ANDER,z,flags=re.I))
         zelf=re.search(r'\bzijzelf\b',z,flags=re.I) and not re.search(TWEEDE,z)   # "zijzelf" gaat altijd over de klant
-        # test 7: "het stelt haar alleen uit" (haar = de wond) is geen derde persoon: alleen met een onderwerp zij/ze/she/he of de naam
-        onderwerp=re.search(r'\b(zij|ze|she|he)\b',z,flags=re.I) or (a.voornaam and re.search(r'\b'+re.escape(a.voornaam)+r'\b',z))
-        if hits and (zelf or (onderwerp and not ander and not vorige_ander)): derde.append(z)
-        vorige_ander=bool(hits) and ander
+        # test 7/8: alleen als het echt over de klant kan gaan; bij twijfel niet melden ("het stelt haar alleen uit" = de wond,
+        # "details ... op het moment dat ze nuttig zijn" = meervoud). Afkeuren bij: de voornaam in de zin; of zij/ze/she/he als
+        # onderwerp met een enkelvoudig werkwoord direct na een zin met de voornaam; of (EN) een zin die met She/He/Her/His begint.
+        naam=bool(a.voornaam and re.search(r'\b'+re.escape(a.voornaam)+r'\b',z))
+        ev=re.search(r'\b(zij|ze)\s+(is|was|heeft|had|kan|kon|wil|zal|zou|mag|moet|wordt|werd|\w+t)\b(?!\s+(?:zijn|worden|hebben))',z,flags=re.I) if not EN else \
+            re.search(r'\b(she|he)\s+(is|was|has|had|can|could|will|would|may|might|must|should|does|did|\w+s)\b',z,flags=re.I)
+        begin=EN and re.match(r'\s*(She|He|Her|His)\b',z)
+        if hits and (zelf or ((naam or (ev and vorige_naam) or begin) and not ander and not vorige_ander)): derde.append(z)
+        vorige_ander=bool(hits) and ander; vorige_naam=naam
 for z in dict.fromkeys(derde): fail(f'derde persoon over de klant: "{z[:120]}"')
 print(f'   derde persoon over de klant: {len(derde)} zin(nen) in {len(bron)} geschreven tekstblokken')
 if EN: KL=r"\b(?:(?:your|natal)\s+(sun|moon|mars|mercury)|(venus|jupiter|saturn|uranus|neptune|pluto|chiron|ascendant|midheaven|north node|south node))\b"

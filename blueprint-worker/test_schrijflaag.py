@@ -382,6 +382,19 @@ assert len(HASHES) == 12 and len(set(HASHES)) == 1, HASHES
 print('verzoek ok: geen cache_control, systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen:', HASHES[0][:12])
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 
+# test 8: elke melding landt op het veld dat hij noemt of citeert, ook velden met een cijfer in de naam (deel1_quote)
+A8 = json.loads(json.dumps(uit['A'])); A8['deel1_quote'] = 'Een felle vonk.'; A8['karakter'][1]['tekst'] = 'Je bent uniek in wat je doet.'
+for m8, verwacht in (('deel1_quote herhaalt het beeld van de kernzin (buiten de vaste plekken al in 3 velden, hooguit 2); kies hier een eigen beeld', ['deel1_quote']),
+                     ('karakter[1].tekst: zin van 31 woorden ("x…"); knip op', ['karakter[1].tekst']),
+                     ('derde persoon over de klant: "Een felle vonk."', ['deel1_quote']),
+                     ('zeldzaam/uniek: 1×', ['karakter[1].tekst'])):
+    assert writer.paden_voor(m8, A8) == verwacht, (m8, writer.paden_voor(m8, A8))
+nep9 = Nep(antwoord, duur=0); log.clear()
+u9 = writer.schrijf(F, groepen=['A'], vorige={**uit, 'A': A8}, correcties={'A': ['deel1_quote herhaalt het beeld van de kernzin (buiten de vaste plekken al in 3 velden, hooguit 2)']}, log=log.append, client=nep9)
+assert [a['soort'] for a in nep9.aanroepen] == ['A'] and nep9.aanroepen[0]['patch'] and not any('hele groep' in x for x in log), ([a['soort'] for a in nep9.aanroepen], log)
+assert u9['A']['deel1_quote'] == 'NIEUW' and u9['A']['karakter'] == A8['karakter']
+print('test 8 ok: melding landt op het veld (deel1_quote, index, citaat, claim), patch in plaats van de hele groep')
+
 # (d) max_tokens = fout: gelogd met tokens, één keer lager, daarna Afgekapt
 log.clear()
 nep2 = Nep(lambda rec: ({}, 'max_tokens'), duur=0)
