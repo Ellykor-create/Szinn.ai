@@ -89,12 +89,12 @@ uit = writer.schrijf(F, log=log.append, client=nep)
 # (b) volgorde: eerst alleen de kern, daarna A t/m E tegelijk (allemaal gestart voordat de eerste klaar is)
 k = [a for a in nep.aanroepen if a['soort'] == 'K']
 rest = [a for a in nep.aanroepen if a['soort'] != 'K']
-assert len(k) == 1 and sorted(a['soort'] for a in rest) == ['A', 'B1', 'B2', 'C', 'D', 'E', 'F'], [a['soort'] for a in nep.aanroepen]
+assert len(k) == 1 and sorted(a['soort'] for a in rest) == ['A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F'], [a['soort'] for a in nep.aanroepen]
 assert k[0]['eind'] <= min(a['start'] for a in rest), 'groepen startten voordat de kern klaar was'
 assert max(a['start'] for a in rest) < min(a['eind'] for a in rest), 'A t/m E liepen niet tegelijk'
 eff = {a['soort']: a['kw']['output_config']['effort'] for a in nep.aanroepen}
-assert eff == {g: writer.EFFORT[g[0]] for g in ['K', 'A', 'B1', 'B2', 'C', 'D', 'E', 'F']}, eff
-assert 'VASTGESTELD IN DE KERN' in next(a['tekst'] for a in rest if a['soort'] == 'A')
+assert eff == {g: writer.EFFORT[g[0]] for g in ['K', 'A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F']}, eff
+assert 'VASTGESTELD IN DE KERN' in next(a['tekst'] for a in rest if a['soort'] == 'A1')
 assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
 # 8: kalender uit F, één item per transit, samengevoegd tot de vertrouwde tekst per maand
@@ -239,8 +239,19 @@ for g in ('B1', 'B2'):
 assert set(writer.B_DELEN['B1']) | set(writer.B_DELEN['B2']) == set(writer.schema('B')['properties']) and not set(writer.B_DELEN['B1']) & set(writer.B_DELEN['B2'])
 tb1 = next(a['tekst'] for a in rest if a['soort'] == 'B1'); tb2 = next(a['tekst'] for a in rest if a['soort'] == 'B2')
 assert '- planeten:' in tb1 and '- knopen:' not in tb1 and '- knopen:' in tb2 and '- overzicht.een_zin' in tb2 and 'THEMA VAN DIT BOEK' in tb2
+# test 6: A = A1 + A2, elk binnen de maat
+assert list(uit['A'])[:len(writer.schema('A')['properties'])] == list(writer.schema('A')['properties']) and uit['A']['kern']['kernzin'] == 'x'
+for g in ('A1', 'A2'):
+    assert writer.past_maat(writer.api_schema(g, F)), (g, writer.schema_maat(writer.api_schema(g, F)))
+assert set(writer.B_DELEN['A1']) | set(writer.B_DELEN['A2']) == set(writer.schema('A')['properties'])
+ta2 = next(a['tekst'] for a in rest if a['soort'] == 'A2')
+assert '- voor:' in ta2 and '- karakter:' not in ta2 and 'Kernzin: x' in ta2
+# 7: beeldcontrole zonder vals alarm
+assert writer.beeld_herhaling({'A': {'x': 'Een moment waarop je stopt. Een moment waarop je gaat. Een moment waarop je lacht. Een moment waarop je wacht.'}}) == {}
+assert 'stap voor stap' in writer.beeld_herhaling({'A': {'x': 'Stap voor stap. Stap voor stap. Stap voor stap.'}})
+print('A-split ok:', {g: writer.schema_maat(writer.api_schema(g, F))['eigenschappen'] for g in ('A1', 'A2')})
 print('B-split ok:', {g: writer.schema_maat(writer.api_schema(g, F))['eigenschappen'] for g in ('B1', 'B2')})
-print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in ('A', 'B1', 'B2', 'C', 'D', 'E', 'F')), 'tegelijk')
+print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in ('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F')), 'tegelijk')
 
 # (a) wat gedeeld kan worden (model, systeem, FEITEN tot en met het tweede breakpoint) is byte-gelijk voor elke aanroep en ronde;
 # het schema verschilt per aanroep (de documentatie zegt niet of dat buiten het voorvoegsel valt: reken op een cache per schema)
@@ -316,7 +327,7 @@ assert writer.herstel_opdracht(veel, VORIGE['B'], 'B') == (None, [])
 assert writer.herstel_opdracht(['integratie.maanden[1]: x', 'integratie.maanden[1].titel: y'], VORIGE['D'], 'D')[1] == ['integratie.maanden[1]']
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
 HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
-assert len(HASHES) == 10 and len(set(HASHES)) == 1, HASHES
+assert len(HASHES) == 11 and len(set(HASHES)) == 1, HASHES
 print('verzoek ok: geen cache_control, systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen:', HASHES[0][:12])
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 

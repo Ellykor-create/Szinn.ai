@@ -268,7 +268,7 @@ else:
     opvalt[k] = (YOD_ZIN[YOD] + ' ' + (yod_wie(Y, {p: _tk(p) for p in (Y['a'], Y['b'], Y['apex'])}) + ' ' if Y else '') + opvalt[k]).strip()
 add(sec(KOP['astro_kicker'], KOP['astro_titel'].format(naam=NAAM), tech,
         ASTRO_INTRO + (TIJD_ONBEKEND_ZIN if ONB else f'<h2>{KOP["huizen_kop"]}</h2>' + HUIZEN) + ASPECT_INTRO + ptab
-        + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(opvalt) + noot_html + pkaarten, id='s03'))
+        + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(opvalt[:-1]) + '<div class="avoid">' + ps(opvalt[-1:]) + noot_html + pkaarten + '</div>', id='s03'))
 
 # 04 Noord- & Zuidknoop
 CHI = PL['Chiron']
