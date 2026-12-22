@@ -41,7 +41,7 @@ class Nep:
                     nep.fout400 -= 1
                     raise writer_anthropic.APIStatusError('400 invalid cache_control ttl')
                 soort = tekst.split(' ', 1)[0].split('\n')[0]
-                soort = re.match(r'GROEP ([A-E])', tekst).group(1) if soort == 'GROEP' else 'K' if soort == 'KERN' else soort
+                soort = re.match(r'GROEP ([A-F])', tekst).group(1) if soort == 'GROEP' else 'K' if soort == 'KERN' else soort
                 rec = dict(soort=soort, patch='HERSTEL.' in tekst, tekst=tekst, kw=kw, start=time.time())
                 time.sleep(nep.duur)
                 data, stop = nep.antwoord(rec)
@@ -66,8 +66,9 @@ writer_anthropic.APIStatusError = type('APIStatusError', (Exception,), {'status_
 
 
 # (e) elk schema binnen de bekende-goede maat van run 2 (groep B: 35 eigenschappen, diepte 5, 1 enum, geen anyOf, 2009 tekens)
-for g in ('K',) + tuple(writer.GROEPEN):
-    assert writer.past_maat(writer.schema(g, F)), (g, writer.schema_maat(writer.schema(g, F)))
+for g in ('K', 'F') + tuple(writer.GROEPEN):
+    assert writer.past_maat(writer.api_schema(g, F)), (g, writer.schema_maat(writer.api_schema(g, F)))
+print('maten:', {g: writer.schema_maat(writer.api_schema(g, F)) for g in ('K', 'D', 'F')})
 groot = writer.obj(**{f'v{i}': writer.schema('B') for i in range(2)})
 assert not writer.past_maat(groot), 'maatcontrole laat een te groot schema door'
 print('schema-maat ok:', {g: writer.schema_maat(writer.schema(g, F))['eigenschappen'] for g in ('K',) + tuple(writer.GROEPEN)}, '≤', writer.MAX_SCHEMA)
@@ -81,14 +82,35 @@ uit = writer.schrijf(F, log=log.append, client=nep)
 # (b) volgorde: eerst alleen de kern, daarna A t/m E tegelijk (allemaal gestart voordat de eerste klaar is)
 k = [a for a in nep.aanroepen if a['soort'] == 'K']
 rest = [a for a in nep.aanroepen if a['soort'] != 'K']
-assert len(k) == 1 and sorted(a['soort'] for a in rest) == list('ABCDE'), [a['soort'] for a in nep.aanroepen]
+assert len(k) == 1 and sorted(a['soort'] for a in rest) == list('ABCDEF'), [a['soort'] for a in nep.aanroepen]
 assert k[0]['eind'] <= min(a['start'] for a in rest), 'groepen startten voordat de kern klaar was'
 assert max(a['start'] for a in rest) < min(a['eind'] for a in rest), 'A t/m E liepen niet tegelijk'
 eff = {a['soort']: a['kw']['output_config']['effort'] for a in nep.aanroepen}
-assert eff == {g: writer.EFFORT[g] for g in 'KABCDE'}, eff
+assert eff == {g: writer.EFFORT[g] for g in 'KABCDEF'}, eff
 assert 'VASTGESTELD IN DE KERN' in next(a['tekst'] for a in rest if a['soort'] == 'A')
 assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
+# 8: kalender uit F, één item per transit, samengevoegd tot de vertrouwde tekst per maand
+assert 'maanden' not in writer.api_schema('D')['properties']['integratie']['properties'] and 'maanden' in writer.schema('D')['properties']['integratie']['properties']
+assert all(m['transits'] == 'x x x' for m in uit['D']['integratie']['maanden']), uit['D']['integratie']['maanden'][0]
+km = writer.kalender_naar_d({'maanden': [{'titel': 't', 'vraagt': 'v', 'transits': ['Op 5 april a. Dit kan b.', 'Op 9 april c. Dit mag d.'], 'maan': 'Op 17 april valt de nieuwe maan.'}]}, F, log.append)
+assert km[0]['transits'] == 'Op 5 april a. Dit kan b. Op 9 april c. Dit mag d. Op 17 april valt de nieuwe maan.', km
+# 9: per prompt een plaatsing, deterministisch
+pp = writer.prompt_plaatsingen(F, {'skelet': {'valkuilen': [{'label': 'Mars in Ram · haast'}, {'label': 'Saturnus in Schorpioen'}]}})
+assert len(pp) == 6 and pp[3] == 'Mars in Ram' and pp[4] == 'Saturnus in Schorpioen' and writer.nm('Zuidknoop') in pp[5] and 'yod' in ' '.join(pp), pp
+assert 'PLAATSING PER PROMPT' in next(a['tekst'] for a in rest if a['soort'] == 'D')
+# 5, 6, 10b, 10d in de vormcontrole
+vv = lambda g, c: ' | '.join(writer._vaste_vormen({g: c}, F).get(g, []))
+tal = [dict(titel='t', label=' in '.join(map(writer.nm, l.split(' in '))), tekst='x') for l in ('Mercurius in Ram', 'Venus in Ram', 'Mars in Ram', 'Zon in Vissen', 'Levenspad 4', 'Noordknoop in Stier')]
+assert 'kaarten uit' in vv('A', {'talenten': tal}) and 'kaarten uit' not in vv('A', {'talenten': tal[1:]})
+assert 'Eerst X, dan Y' in vv('A', {'karakter': [dict(titel='Eerst voelen, dan zeggen')], 'valkuilen': [dict(titel='Eerst doen, dan denken')]})
+if writer.LANG == 'nl':
+    mis = F['groei']['missing']
+    fout_kop = ', '.join(['x'] * (len(mis) - 2)) + ' en y'   # één woord te weinig, zoals "uiten, zorg en kracht" bij 3, 6, 7, 8
+    assert 'untrained_kop' in vv('C', {'num': {'untrained_kop': fout_kop}}), (mis, fout_kop)
+    assert 'untrained_kop' not in vv('C', {'num': {'untrained_kop': 'uiten, zorg, inkeer en kracht'}}) or len(mis) != 4
+    assert 'disclaimer' in vv('C', {'num': {'pj': ['Sanne, 2026 is een jaar 9. Dit is een thema om mee te leven, geen voorspelling.', 'x']}})
+print('test 3 punten 5-10 ok')
 print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in 'ABCDE'), 'tegelijk')
 
 # (a) wat gedeeld kan worden (model, systeem, FEITEN tot en met het tweede breakpoint) is byte-gelijk voor elke aanroep en ronde;
@@ -165,7 +187,7 @@ assert writer.herstel_opdracht(veel, VORIGE['B'], 'B') == (None, [])
 assert writer.herstel_opdracht(['integratie.maanden[1]: x', 'integratie.maanden[1].titel: y'], VORIGE['D'], 'D')[1] == ['integratie.maanden[1]']
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
 HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
-assert len(HASHES) == 8 and len(set(HASHES)) == 1, HASHES
+assert len(HASHES) == 9 and len(set(HASHES)) == 1, HASHES
 print('cache ok: systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen (kern, A-E, patches):', HASHES[0][:12], '· schema per aanroep')
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 

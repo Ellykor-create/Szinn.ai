@@ -30,7 +30,7 @@ GLOSSARIUM = {
     'vóór de grens van': 'before the boundary of', 'na het begin van': 'after the start of', 'anders': 'otherwise', 'nu': 'now',
     'Geprogresseerde': 'Progressed', 'Levenscyclus': 'Life cycle', 'Chartheerser': 'Chart ruler', 'eindheerser': 'final dispositor',
     'Waardigheid': 'Dignity', 'Heerschap': 'Rulership', 'Aspectpatroon': 'Aspect pattern', 'Halfronden': 'Hemispheres',
-    'Maanfase bij geboorte': 'Moon phase at birth', 'Progressie': 'Progression', 'in eigen teken': 'in its own sign',
+    'Maanfase bij geboorte': 'Moon phase at birth', 'Progressie': 'Progression', 'in eigen teken': 'in its own sign', 'tegenover eigen teken (werkt hier minder vanzelf en groeit met oefening)': 'opposite its own sign (works less automatically here and grows with practice)',
     'grote driehoek': 'grand trine', 'T-kruis': 'T-square', 'groot kruis': 'grand cross', 'mystieke rechthoek': 'mystic rectangle', 'stellium in': 'stellium in', 'wederzijdse receptie': 'mutual reception',
     'retrograde': 'retrograde', 'exact': 'exact', 'transit': 'transit', 'orb': 'orb',
 }

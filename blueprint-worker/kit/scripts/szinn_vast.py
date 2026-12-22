@@ -335,6 +335,9 @@ YOD_ZIN = dict(yod='Je kaart heeft een yod, de figuur die ook wel de vinger van 
 
 # Persoonlijk Jaar (05, eerste alinea): slotzin letterlijk in alle drie de NL-decembervoorbeelden; het bouwscript zet hem erachter.
 PJ_SLOT = 'Zie het als uitnodiging, niet als opdracht.'
+# Tweede alinea (volgend jaar): slotzin letterlijk in twee van de drie NL-decembervoorbeelden ("Ook dit is een thema om mee te
+# leven, geen voorspelling." in het derde); het bouwscript zet hem erachter, de AI schrijft geen eigen disclaimer.
+PJ2_SLOT = 'Zie het als thema om mee te leven, niet als voorspelling.'
 
 # Hemel op het geboortemoment (Elly 12, decembervoorbeelden): na "plaats, datum, tijd" het dagdeel en seizoen, dan zon en maan.
 # Alle waarden berekend in datalaag.hemel(); zonder geboortetijd blijft het bij MANDALA_LEAD_ONBEKEND.

@@ -304,6 +304,7 @@ YOD_ZIN = dict(yod='Your chart has a yod, the figure in which two planets point 
 
 # EN: de voorbeelden zijn niet eenduidig ("See it as an invitation, not a task." / "Take it as an invitation rather than a task." / geen), dus geen vaste zin.
 PJ_SLOT = ''
+PJ2_SLOT = ''
 
 # Sky at the moment of birth (Elly 12): after "place, date, time" the part of day and season, then Sun and Moon (datalaag.hemel()).
 _RICHTING = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest']

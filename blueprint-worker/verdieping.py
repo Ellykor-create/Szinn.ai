@@ -71,7 +71,7 @@ def waardigheden(pos):
         t = pos[n]['sign']
         thuis = [s for s, h in list(HEERSER.items()) + list(KLASSIEK.items()) if h == n]
         if t in thuis: out.append(f'{n} in {t}: in eigen teken (werkt makkelijk en vanzelf)')
-        elif t in map(tegen, thuis): out.append(f'{n} in {t}: tegenover eigen teken (moet het op een eigen manier leren)')
+        elif t in map(tegen, thuis): out.append(f'{n} in {t}: tegenover eigen teken (werkt hier minder vanzelf en groeit met oefening)')
         if VERHEVEN[n] == t: out.append(f'{n} in {t}: verheven (komt op zijn best tot uiting)')
         elif tegen(VERHEVEN[n]) == t: out.append(f'{n} in {t}: in val (vraagt meer bewuste aandacht)')
     return out

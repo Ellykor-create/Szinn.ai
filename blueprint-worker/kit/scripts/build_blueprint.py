@@ -322,6 +322,9 @@ if PJ_SLOT and pj_alineas and not pj_alineas[0].endswith(PJ_SLOT):   # vaste slo
     if len(zs) > 1 and re.search(r'uitnodiging', zs[-1], re.I):
         zs = zs[:-1]
     pj_alineas[0] = ' '.join(zs + [PJ_SLOT])
+if PJ2_SLOT and len(pj_alineas) > 1 and not pj_alineas[1].endswith(PJ2_SLOT):   # idem tweede alinea; een eigen disclaimer van de AI vervalt
+    zs = [z for z in re.split(r'(?<=[.!?])\s+', pj_alineas[1]) if not re.search(r'voorspelling|thema om mee te leven', z, re.I)]
+    pj_alineas[1] = ' '.join(zs + [PJ2_SLOT])
 add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(datum=F['geboortedatum'], geboortenaam=e(F['geboortenaam'])),
         NUM_INTRO + NUMCARDS + NUM_MEESTER + kern + lp_controle + ondertoon
         + f'<h2>{KOP["naamgetallen_kop"]}</h2><p>{NAAM_REKEN.format(geboortenaam=e(F["geboortenaam"]), totaal=totaal)}</p>' + ncards
