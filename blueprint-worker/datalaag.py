@@ -314,7 +314,9 @@ def bouw(order, vandaag=None):
         retrograde=[n for n in TIEN + ['Chiron'] if pos[n]['rx']], verdieping=verdieping(chart, vandaag, onbekend),
     )
     # Engels: termen in de berekende tekst vertalen; sleutels (planeten, aspecten, elementen) blijven Nederlands
+    nl_verdieping = list(facts['verdieping'])   # vóór de vertaling: Nederlandse puntnamen, zoals planeten/asc/mc
     facts = nm_deep(facts) if LANG == 'en' else facts
+    facts['yod'] = yod_uit(nl_verdieping)
     facts['tijdnoot'] = tijdnoot   # identificerend (audit leest het): altijd Nederlandse namen, ook in het Engels
     v7(facts, order, chart, tz, onbekend)
     return facts, chart, chart_out + '\n' + trans_out
@@ -419,6 +421,16 @@ TAL = {'nl': ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht
               'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty']}
 RANG = {'nl': ['', 'eerste', 'tweede', 'derde', 'vierde', 'vijfde', 'zesde', 'zevende', 'achtste', 'negende', 'tiende', 'elfde', 'twaalfde'],
         'en': ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth']}
+
+
+def yod_uit(verdieping):
+    """De yod uit VERDIEPING als {soort, a, b, apex} (Nederlandse namen); een exacte yod gaat voor een ruime. None zonder yod."""
+    for soort, rx in (('yod', r'(?<!ruime )\byod: (\w+) en (\w+) wijzen samen naar (\w+)'), ('ruim', r'\bruime yod: (\w+) en (\w+) wijzen samen naar (\w+)')):
+        for v in verdieping or []:
+            m = re.search(rx, v)
+            if m:
+                return dict(soort=soort, a=m.group(1), b=m.group(2), apex=m.group(3))
+    return None
 
 
 def tijdnoot_v7(f, order):

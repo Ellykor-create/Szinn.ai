@@ -234,11 +234,17 @@ ptab = ('<div class="ptabw"><table class="ptab"><colgroup>' + ''.join(f'<col sty
 noot_html = ''
 if noot:
     noot_html = f'<p class="small"><b>{KOP["geboortetijdnoot"]}:</b> {e(noot)}' + (f' {GEBOORTETIJDNOOT_SLOT_ONBEKEND}' if ONB else '') + '</p>'
+Y = F.get('yod')   # de drie punten van de yod (datalaag), deterministisch in de tekst
+for x in C['patroonkaarten']:   # patroonkaart over de yod: label met de drie punten
+    if Y and re.search(r'\byod\b', x['label'], re.I):
+        x['label'] = yod_label(Y)
 pkaarten = cards([f'<div class="lab">{e(x["label"])}</div>{h3(e(x["titel"]))}<p>{e(x["tekst"])}</p>' for x in C['patroonkaarten']], eq=True)
 # Yod (Elly 12): vaste uitlegzin vóór het persoonlijke deel van de AI; zonder yod alleen de vaste zin aan het eind van alinea 4.
 _v = ' '.join(map(str, F.get('verdieping') or []))
 YOD = 'yod' if re.search(r'(?<!ruime )(?<!wide )\byod:', _v) else 'ruim' if re.search(r'\b(ruime|wide) yod:', _v) else 'geen'
 opvalt = [str(x).strip() for x in C['opvalt'] if str(x).strip()]
+_tk = lambda p: F['asc']['teken'] if p == 'Ascendant' else F['mc']['teken'] if p == 'Midhemel' else F['zuidknoop']['teken'] if p == 'Zuidknoop' else F['planeten'][p]['teken']
+_wijs = re.compile(r'\b(wijs|wijst|wijzen|point|points)\b', re.I)
 _eigen = re.compile(r'\b(heeft|has) (geen |no )?(een |a )?(ruime |wide )?yod\b|\bstaat (er )?(geen|een) (ruime )?yod\b|\b(geen|no) yod\b', re.I)   # eigen uitleg van de AI
 for i, x in enumerate(opvalt):
     if re.search(r'\byod\b', x, re.I):
@@ -249,7 +255,9 @@ if YOD == 'geen':
     opvalt[k] = (opvalt[k] + ' ' + YOD_ZIN['geen']).strip()
 else:
     k = min(3, len(opvalt) - 1) if k is None else k
-    opvalt[k] = (YOD_ZIN[YOD] + ' ' + opvalt[k]).strip()
+    if Y:   # eigen "wijst de yod naar"-zin van de AI vervalt: de vaste zin noemt alle drie de punten
+        opvalt[k] = ' '.join(z for z in re.split(r'(?<=[.!?])\s+', opvalt[k]) if not (_wijs.search(z) and re.search(r'\byod\b', z, re.I)))
+    opvalt[k] = (YOD_ZIN[YOD] + ' ' + (yod_wie(Y, {p: _tk(p) for p in (Y['a'], Y['b'], Y['apex'])}) + ' ' if Y else '') + opvalt[k]).strip()
 add(sec(KOP['astro_kicker'], KOP['astro_titel'].format(naam=NAAM), tech,
         ASTRO_INTRO + (TIJD_ONBEKEND_ZIN if ONB else f'<h2>{KOP["huizen_kop"]}</h2>' + HUIZEN) + ASPECT_INTRO + ptab
         + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(opvalt) + noot_html + pkaarten, id='s03'))
@@ -315,12 +323,10 @@ add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(d
         + f'<div class="note t"><div class="lab">{KOP["cyclus_lab"]}</div><h3>{e(N["cyclus_titel"])}</h3><p>{e(N["cyclus"])}</p></div>', id='s05'))
 
 # 06 Kabbalah & Tikkun
-# vaste generatiezin (de AI formuleert dit niet zelf) als Uranus, Neptunus of Pluto bij de geboorte retrograde liep
-retro_slot = (' ' + RETRO_GENERATIE) if set(F.get('retrograde') or []) & {'Uranus', 'Neptunus', 'Pluto'} else ''
 tk = ''.join(f'<div class="note t"><div class="lab">{lab}</div><h3>{e(x["titel"])}</h3><p>{e(x["tekst"])}</p></div>'
              for lab, x in zip(KOP['tikkun_labels'], C['tikkun']))
 add(sec(KOP['tikkun_kicker'], KOP['tikkun_titel'].format(naam=NAAM), None, TIKKUN_INTRO_ZONDER_INTAKE + tk
-        + f'<h2>{KOP["retro_kop"]}</h2><p>{e(C["retrograde"])}{retro_slot}</p>', id='s06'))
+        + f'<h2>{KOP["retro_kop"]}</h2><p>{e(retro_alinea(C["retrograde"], F.get("retrograde")))}</p>', id='s06'))
 
 # 07 Sacred Geometry · De Mandala (§4.4)
 mandala.ch = CH
@@ -359,7 +365,11 @@ waarden = [
     f"{nm('Noordknoop')} {NK['teken']}",
     f"{KOP['levenspad']} {F['levenspad']} · {KOP['persoonlijk_jaar']} {F['pj']}",
     f"{NGv['uitdrukking']} · {NGv['zielenurge']} · {NGv['persoonlijkheid']} · {X['grondtoon']} {key}",
-    None, e(O['bijzonder_waarde']), None]
+    None, e(re.sub(r'\b(ruime |wide )?yod (naar|to) [\w ]+?(?=$| ·)', lambda m: yod_label(Y)[0].lower() + yod_label(Y)[1:], O['bijzonder_waarde'], flags=re.I)
+            if Y else O['bijzonder_waarde']), None]
+O['rijen'] = list(O['rijen'])
+if len(O['rijen']) > 8:   # rij Geboortetijd: vaste tekst uit de wissels van de geboortetijdnoot, met de planeet erbij (Elly 12)
+    O['rijen'][8] = geboortetijd_rij(F['tijdnoot']['wissels'], ONB) if (F.get('tijdnoot_nodig') or ONB) else ''
 ovt = '<table class="ovt">' + ''.join(
     f'<tr><td class="k">{lab}' + (f'<br><span class="small">{w}</span>' if w else '') + f'</td><td>{e(txt)}</td></tr>'
     for lab, w, txt in zip(KOP['overzicht_labels'], waarden, O['rijen']) if str(txt).strip()) + '</table>'
@@ -382,6 +392,11 @@ add(sec(KOP['ritme_kicker'], KOP['ritme_titel'], RITME_LEAD, RITME_INTRO + RITME
 
 # 12 Integratie
 I = C['integratie']
+
+
+def adem_open(t):   # vaste opening "Merk je dat" + de bijzin van de AI (oudere tekst met de opening er al in blijft goed)
+    t = t.strip()
+    return t if t.lower().startswith(ADEM_OPEN.lower()) else f'{ADEM_OPEN} {t}'
 gaaf = [f'<div class="lab">{KOP["gave_lab"].format(n=i + 1)}</div>{h3(naam)}<p>{bron(x["tekst"], x["bron"])}</p>'
         for i, (naam, x) in enumerate(zip(KOP['gaven'], I['gaven']))]
 # kop nooit los onderaan een pagina: kop + eerste rij samen (twee grids lezen als één)
@@ -403,7 +418,7 @@ kal_intro = ((k1 + '.') if TWEE_JAREN else X['kal_een']).format(roepnaam=R, pj=M
 add(sec(KOP['integratie_kicker'], KOP['integratie_titel'], None,
         f'<div class="note t"><div class="lab">{KOP["vier_lagen_lab"]}</div><p>{e(I["lagen"])}</p></div>' + INTEGRATIE_VAST_A
         + f'<div id="gav"></div>' + ZES_GAVEN + gaven
-        + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(I["adem"]["tekst"].strip() + " " + ADEM_OEFENING, I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
+        + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(adem_open(I["adem"]["tekst"]) + " " + ADEM_OEFENING, I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
         + f'<h2 id="dp">{KOP["praktijken_kop"]}</h2>' + practs + '<div id="ai"></div>' + PROMPT_INTRO + prom
         + f'<div class="kal" id="kal"><h2>{KOP["kalender_kop"].format(van=mnd(M0), tot=mnd(M5))}</h2><p>{kal_intro}</p><div class="kh">{KALENDER_HERINNERING}</div>{maanden}</div>',
         id='s12'))

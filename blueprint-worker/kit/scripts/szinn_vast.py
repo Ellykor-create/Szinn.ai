@@ -250,8 +250,69 @@ TIKKUN_INTRO_ZONDER_INTAKE = """<p>Tikkun is een Hebreeuws woord. Het betekent c
 <p>Tikkun beschrijft drie dingen samen. De kernwond is het thema dat het diepst zit, dat het vroegst verscheen en dat het langst heeft doorgewerkt: de plek waar jouw pijn en jouw gave hetzelfde adres delen. Het herhalingspatroon laat zien welke thema's steeds terugkeren in relaties, werk en keuzes. En de zielstaak is de richting: wat je het hardst hebt moeten leren, is vaak precies wat je later het diepst kunt doorgeven. De bedoeling is niet om je Tikkun op te lossen, maar om ermee te leren dansen.</p>
 """
 TIKKUN_INTRO = TIKKUN_INTRO_ZONDER_INTAKE   # oude naam; de intake-versie bestaat niet meer
-# Vaste zin in de alinea "Planeten die naar binnen werken" (na de berekende opsomming van de retrograde planeten).
-RETRO_GENERATIE = 'Dat gold voor iedereen die rond die tijd geboren werd, dus het zegt meer over je generatie dan over jou alleen.'
+
+GENERATIE = ('Uranus', 'Neptunus', 'Pluto')
+
+
+def _opsom(xs, en=' en '):
+    return ', '.join(xs[:-1]) + en + xs[-1] if len(xs) > 1 else ''.join(xs)
+
+
+def _zinnen(t):
+    import re
+    return [z for z in re.split(r'(?<=[.!?])\s+', t.strip()) if z]
+
+
+def retro_alinea(tekst, retro):
+    """Planeten die naar binnen werken (Elly 12): de AI noemt in de eerste zin alle retrograde planeten en schrijft daarna alleen
+    over de persoonlijke. Direct na de eerste zin, zoals bij Elly ("Dat deel je met iedereen die in die weken geboren is."),
+    zegt deze vaste zin dat de generatieplaneten, bij naam, gedeeld worden; persoonlijke planeten krijgen hem nooit."""
+    gen = [p for p in GENERATIE if p in (retro or [])]
+    if not gen or not tekst.strip():
+        return tekst
+    zs = _zinnen(tekst)
+    return ' '.join(zs[:1] + [f'{_opsom(gen)} deel je met iedereen die in die maanden geboren is.'] + zs[1:])
+
+
+def yod_wie(y, teken):
+    """Elly 12 (bijzonderheden): "Je Noordknoop in Maagd en Chiron in Schorpioen wijzen samen naar Saturnus in Ram." De drie punten
+    uit datalaag (f['yod']), teken = {punt: teken}; twee poten in hetzelfde teken één keer."""
+    a, b, c = y['a'], y['b'], y['apex']
+    je = lambda p: ('je ' if p in ('Noordknoop', 'Zuidknoop', 'Ascendant', 'Midhemel') else '') + p
+    poten = f'{je(a)} en {je(b)} in {teken[a]}' if teken[a] == teken[b] else f'{je(a)} in {teken[a]} en {je(b)} in {teken[b]}'
+    return f'Bij jou wijzen {poten} samen naar {je(c)} in {teken[c]}.'
+
+
+def yod_label(y):
+    return f"{'Ruime yod' if y['soort'] == 'ruim' else 'Yod'}: {y['a']} en {y['b']} naar {y['apex']}"
+
+
+# De adem als sleutel: vaste opening; de AI levert alleen de bijzin ("je alles binnenhoudt, of dat je gedachten wegdrijven?").
+ADEM_OPEN = 'Merk je dat'
+
+
+def geboortetijd_rij(wissels, onbekend=False):
+    """Rij Geboortetijd in het overzicht (Elly 12): "Achtenhalve minuut eerder staat Uranus in een ander gebied, en vijfentwintig
+    minuten eerder staat je Ascendant in Maagd." De eerste twee wissels uit de geboortetijdnoot, met de planeet erbij."""
+    if onbekend:
+        return 'Berekend op 12:00 uur, omdat de geboortetijd niet bekend is.'
+    tal = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien',
+           'vijftien', 'zestien', 'zeventien', 'achttien', 'negentien', 'twintig']
+    delen = []
+    for w in sorted(wissels or [], key=lambda w: w['minuten'])[:2]:
+        m = tal[w['minuten']] if w['minuten'] < len(tal) else str(w['minuten'])
+        m = f"{m} {'minuut' if w['minuten'] == 1 else 'minuten'} {w['richting']}"
+        je = 'je ' if w['wat'] in ('Zon', 'Maan', 'Midhemel', 'Ascendant') else ''
+        if w['wat'] == 'Noordknoop':
+            delen.append(f'{m} verschuift je knopenas')
+        elif w['soort'] == 'teken':
+            delen.append(f"{m} staat {je}{w['wat']} in {w['naar']}")
+        else:
+            delen.append(f"{m} staat {je}{w['wat']} in een ander gebied")
+    if not delen:
+        return ''
+    t = ', en '.join(delen) + '.'
+    return t[0].upper() + t[1:]
 # De adem als sleutel (12): de oefening is bij Elly telkens bijna gelijk (4 tellen in, 2 vasthouden, 6 uit, zeven keer); letterlijk uit
 # een NL-voorbeeld. De AI schrijft alleen de persoonlijke opening ("Merk je dat ...?"); het bouwscript zet dit erachter.
 ADEM_OEFENING = 'Ga staan, voel je voeten op de vloer. Adem vier tellen in door je neus, houd twee tellen vast en adem zes tellen uit door je mond. Doe dat zeven keer. Vraag jezelf daarna: wat wil ik nu?'

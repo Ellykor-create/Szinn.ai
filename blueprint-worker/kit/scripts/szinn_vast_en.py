@@ -225,7 +225,68 @@ TIKKUN_INTRO_ZONDER_INTAKE = """<p>Tikkun is a Hebrew word. It means correction,
 <p>Tikkun describes three things together. The core wound is the theme that sits deepest, that appeared earliest and that has worked through the longest: the place where your pain and your gift share the same address. The repeating pattern shows which themes keep returning in relationships, work and choices. And the soul task is the direction: what you have had to learn the hardest is often exactly what you can later pass on most deeply. The intention is not to solve your Tikkun, but to learn to dance with it.</p>
 """
 TIKKUN_INTRO = TIKKUN_INTRO_ZONDER_INTAKE
-RETRO_GENERATIE = 'That was true for everyone born around that time, so it says more about your generation than about you alone.'
+
+GENERATIE = ('Uranus', 'Neptunus', 'Pluto')
+
+
+def _opsom(xs, en=' and '):
+    return ', '.join(xs[:-1]) + en + xs[-1] if len(xs) > 1 else ''.join(xs)
+
+
+def _zinnen(t):
+    import re
+    return [z for z in re.split(r'(?<=[.!?])\s+', t.strip()) if z]
+
+
+def retro_alinea(tekst, retro):
+    """See szinn_vast.retro_alinea. Elly's EN examples: "You share the slowest three with everyone born in those months." """
+    from szinn_taal import nm
+    gen = [nm(p) for p in GENERATIE if p in (retro or [])]
+    if not gen or not tekst.strip():
+        return tekst
+    zs = _zinnen(tekst)
+    return ' '.join(zs[:1] + [f'You share {_opsom(gen)} with everyone born in those months.'] + zs[1:])
+
+
+def yod_wie(y, teken):
+    from szinn_taal import nm
+    a, b, c = y['a'], y['b'], y['apex']
+    je = lambda p: ('your ' if p in ('Noordknoop', 'Zuidknoop', 'Ascendant', 'Midhemel') else '') + nm(p)
+    poten = f'{je(a)} and {je(b)} in {nm(teken[a])}' if teken[a] == teken[b] else f'{je(a)} in {nm(teken[a])} and {je(b)} in {nm(teken[b])}'
+    return f'For you, {poten} point together at {je(c)} in {nm(teken[c])}.'
+
+
+def yod_label(y):
+    from szinn_taal import nm
+    return f"{'Wide yod' if y['soort'] == 'ruim' else 'Yod'}: {nm(y['a'])} and {nm(y['b'])} to {nm(y['apex'])}"
+
+
+ADEM_OPEN = 'Do you notice that'
+
+
+def geboortetijd_rij(wissels, onbekend=False):
+    """Birth time row (Elly 12 EN): "Twenty-six and a half minutes earlier Mars is in another area, and thirty-five minutes later
+    your Ascendant is in Libra." """
+    from szinn_taal import nm
+    if onbekend:
+        return 'Calculated on 12:00, since the birth time is not known.'
+    tal = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
+           'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+    delen = []
+    for w in sorted(wissels or [], key=lambda w: w['minuten'])[:2]:
+        m = tal[w['minuten']] if w['minuten'] < len(tal) else str(w['minuten'])
+        m = f"{m} {'minute' if w['minuten'] == 1 else 'minutes'} {'earlier' if w['richting'] == 'eerder' else 'later'}"
+        je = 'your ' if w['wat'] in ('Zon', 'Maan', 'Midhemel', 'Ascendant') else ''
+        if w['wat'] == 'Noordknoop':
+            delen.append(f'{m} your nodal axis shifts')
+        elif w['soort'] == 'teken':
+            delen.append(f"{m} {je}{nm(w['wat'])} is in {nm(w['naar'])}")
+        else:
+            delen.append(f"{m} {je}{nm(w['wat'])} is in another area")
+    if not delen:
+        return ''
+    t = ', and '.join(delen) + '.'
+    return t[0].upper() + t[1:]
 # The breath as a key (12): the EN examples all use four counts in and six out (no hold); literal from an EN example.
 ADEM_OEFENING = 'Plant both feet on the ground. Breathe in for four counts and out for six. Then ask: what am I feeling now?'
 
