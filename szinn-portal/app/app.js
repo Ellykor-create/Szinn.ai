@@ -435,7 +435,8 @@ Object.assign(TX, {
   mk_fail: ['It is taking longer than expected. We are on it and will e-mail you as soon as your Blueprint is ready.', 'Het duurt langer dan verwacht. We zijn ermee bezig en mailen je zodra je Blueprint klaar is.'],
   bk_real_tx: ['Your Blueprint as a printed book, delivered to your door.', 'Je Blueprint als gedrukt boek, thuisbezorgd.'],
   bk_pay: ['Order my book', 'Bestel mijn boek'],
-  bk_pay_s: ['You pay securely via Stripe and enter your delivery address there. We print the Blueprint you already have.', 'Je betaalt veilig via Stripe en vult daar je bezorgadres in. We drukken de Blueprint die je al hebt.'],
+  bk_pay_s: ['You pay securely via Stripe and enter your delivery address there.', 'Je betaalt veilig via Stripe en vult daar je bezorgadres in.'],
+  bk_own: ['We print the Blueprint you already have.', 'We drukken de Blueprint die je al hebt.'],
   bk_ship: ['excl. shipping', 'excl. verzendkosten'],
   bk_from: ['from {p}', 'vanaf {p}'],
   bk_a4_s: ['Large, to lay open on the table.', 'Groot, om open op tafel te leggen.'],
@@ -852,7 +853,7 @@ function bkBody() {
   return ico(`<div class="lbl" style="margin:16px 0 0">${t('bk_pick')}</div><p class="note" style="margin:2px 0 0">${t('bk_pick_s')}</p>
    <div class="bkgrid">${eds.map(card).join('')}</div><p class="note c" style="margin:8px 0 0">${t('bk_same')}</p>
    <div class="bksum" aria-live="polite">${lines.map(e => `<div class="bkline"><span>${bkSel[e].qty}× ${bkName(e)} · ${bkSel[e].cover === 'soft' ? 'Softcover' : 'Hardcover'}</span><span>${bkEur(P[e] * bkSel[e].qty / 100)}</span></div>`).join('')}
-    <div class="bkline tot"><span>${t('bk_total')}</span><span id="bktot">${bkEur(tot / 100)}</span></div><span class="note">${lines.length ? t('bk_ship') + ' · ' + t('bk_pay_s') : t('bk_none')}</span></div>
+    <div class="bkline tot"><span>${t('bk_total')}</span><span id="bktot">${bkEur(tot / 100)}</span></div><span class="note">${lines.length ? t('bk_ship') + ' · ' + t('bk_pay_s') + (SZ.me.book.own ? ' ' + t('bk_own') : '') : t('bk_none')}</span></div>
    <div class="err" id="bkerr" role="alert"></div>
    <button type="button" class="btn" id="bookpay" style="margin-top:6px"${lines.length ? '' : ' disabled'}>${t('bk_pay')} →</button>`);
 }
@@ -975,7 +976,7 @@ S.bp = {
    <a class="mcard" href="/portaal/mandala?from=app"><span class="mi" style="background-image:url(${SZ.img('flower')})"><span>[[mandala]]</span></span><span><b>${t('my_mandala')} ↗</b><small>${SZ.lang === 'nl' ? 'Je geboortekaart als levende 3D-mandala' : 'Your birth chart as a living 3D mandala'}</small></span></a>
    <a class="mcard" href="/szinn-portal/app/cards.html?lang=${SZ.lang}"><span class="mi" style="background-image:url(${SZ.img('milky')})"><span>[[cardsic]]</span></span><span><b>${t('cards')} ↗</b><small>${t('cards_s')}</small></span></a>
    ${pdf}</div>
-   <div class="c bpbook"><button class="link" data-go="book">${t('pref_book')}</button></div></div></div>`;
+   <div class="c bpbook"><button class="link" data-go="book">${t('pref_book')}</button><div class="bkprice">${bkFrom(true)}</div></div></div></div>`;
   },
   mount() {
     if (SZ.bp) return;
