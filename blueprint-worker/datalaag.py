@@ -301,7 +301,7 @@ def bouw(order, vandaag=None):
         naam=order['naam'], voornaam=order['voornaam'], geboortenaam=naam,
         geboortedatum=f'{d} {MAANDEN[mo - 1]} {y}', dag=d, maand=mo, jaar=y,
         geboortetijd=order['tijd'], geboorteplaats=order['plaats'], tijd_status=order.get('tijd_status') or 'exact',
-        tz=tz, woonplaats_tz=woonplaats_tz, lat=order['lat'], lon=order['lon'], oplevering=f'{MAANDEN[vandaag.month - 1]} {vandaag.year}',
+        tz=tz, woonplaats_tz=woonplaats_tz, lat=order['lat'], lon=order['lon'], oplevering=f'{MAANDEN[vandaag.month - 1]} {vandaag.year}', leverdag=vandaag.day,
         planeten=planeten, asc=asc, mc=mc, zuidknoop=zk, elementen=chart['elementen'], modaliteiten=chart['modaliteiten'],
         el_kaarten=el_kaarten, el_lead=el_lead, huizen_telling=chart['huizen_telling'],
         aspecten_alle=[f"{a['a']} {a['type']} {a['b']} (orb {a['orb']}°)" for a in chart['aspecten']],
@@ -484,7 +484,8 @@ def tijdnoot_v7(f, order):
 
 def hemel(chart, tijd):
     """De hemel op het geboortemoment voor de mandalazin (Elly 12): hoogte en richting van zon en maan boven de horizon,
-    de afstand maan-zon (maanfase) en dagdeel/seizoen. ponytail: seizoenen naar het noordelijk halfrond."""
+    de afstand maan-zon (maanfase) en dagdeel/seizoen. Seizoen uit de zonnestand, op het zuidelijk halfrond omgekeerd;
+    binnen de tropen geen seizoen (seizoen=None), daar zeggen de voorbeelden niets over."""
     jd, inv = chart['jd_ut'], chart['invoer']
     geo = (inv['lon'], inv['lat'], 0)
     uit = dict(uur=int(tijd.split(':')[0]))
@@ -493,7 +494,8 @@ def hemel(chart, tijd):
         az, alt = swe.azalt(jd, swe.EQU2HOR, geo, 0, 10, (x[0], x[1], x[2]))[:2]
         uit[f'{k}_hoogte'], uit[f'{k}_az'] = round(alt, 1), round((az + 180) % 360, 1)   # swisseph: azimut vanaf het zuiden
     zon, maan = chart['pos']['Zon']['lon'], chart['pos']['Maan']['lon']
-    uit.update(elong=round((maan - zon) % 360, 2), seizoen=int(zon // 90), laat=int(zon % 90 >= 45))
+    seizoen = None if abs(inv['lat']) < 23.44 else (int(zon // 90) + (2 if inv['lat'] < 0 else 0)) % 4
+    uit.update(elong=round((maan - zon) % 360, 2), seizoen=seizoen, laat=int(zon % 90 >= 45))
     return uit
 
 
@@ -609,4 +611,13 @@ if __name__ == '__main__':
     h = dict(uur=0, zon_hoogte=-50, zon_az=0, maan_hoogte=50, maan_az=130, elong=180 + 3.9 * 12.19, seizoen=2, laat=1)
     assert 'afnemend en bijna vier dagen na volle maan, stond hoog in het zuidoosten' in hemelzin(h)[1] or LANG == 'en', hemelzin(h)
     assert hemelzin(h)[0] == ('on a late autumn night' if LANG == 'en' else 'een nacht in de late herfst'), hemelzin(h)
+    assert hemelzin(dict(h, seizoen=None))[0] == ('at night' if LANG == 'en' else "'s nachts"), hemelzin(dict(h, seizoen=None))
+    # zuidelijk halfrond: Kaapstad in januari = zomer, in juli = winter; Singapore (tropen): geen seizoen
+    for datum, lat, lon, tz, verwacht in (('1990-01-15', -33.92, 18.42, 'Africa/Johannesburg', 'zomer'), ('1990-07-15', -33.92, 18.42, 'Africa/Johannesburg', 'winter'),
+                                          ('1990-01-15', 52.37, 4.9, 'Europe/Amsterdam', 'winter'), ('1990-07-15', 1.35, 103.8, 'Asia/Singapore', None)):
+        import tempfile
+        c, _ = run_chart(tempfile.mkdtemp(), datum, '12:00', tz_offset(tz, datum, '12:00'), lat, lon)
+        h = hemel(c, '12:00')
+        dd = hemelzin(h)[0]
+        assert (h['seizoen'] is None) if verwacht is None else ({'zomer': 'summer', 'winter': 'winter'}[verwacht] if LANG == 'en' else verwacht) in dd, (datum, lat, dd)
     print('datalaag ok')

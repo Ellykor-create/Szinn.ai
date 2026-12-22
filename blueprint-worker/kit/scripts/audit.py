@@ -305,7 +305,9 @@ eerste=a.naam.split()[0]
 # prompt-opening en een lunatie ("op 24 december is er een volle maan in kreeft in ..."): die datum en dat teken heeft elke klant van die maand.
 MND_A='|'.join(x.lower() for x in _MND[LANG]); TK_A='|'.join(vertaal(x).lower() for x in S)
 SJABLOON=re.compile(r"ik geef mezelf toestemming om|i give myself permission to|ik ben \w+|i am \w+|"
-    r"(?:op |on )?(?:\d{1,2} (?:"+MND_A+r")|(?:"+MND_A+r") \d{1,2})(?: is| valt| brings| there is)?(?: er)?(?: een| a)? (?:nieuwe|volle|new|full) (?:maan|moon)(?: (?:in|valt in|vlak bij|bij|close to|near))?(?: (?:"+TK_A+r"))?(?: in| into)?")
+    r"(?:op |on )?(?:\d{1,2} (?:"+MND_A+r")|(?:"+MND_A+r") \d{1,2})(?: is| valt| falls| brings| there is)?(?: er)?(?: een| a| de| the)? (?:nieuwe|volle|new|full) (?:maan|moon)(?: (?:in|valt in|vlak bij|bij|close to|near))?(?: (?:"+TK_A+r"))?(?: in| into)?|"
+    # vaste omschrijving van een Persoonlijk Jaar ("persoonlijk jaar 9, een jaar van afronden en loslaten"): die heeft elke klant met dat jaar
+    r"(?:(?:vanaf|from) (?:"+MND_A+r") \d{4} )?(?:begint |begins )?(?:is )?(?:je |your |een |a )?(?:persoonlijke? jaar|personal year) \d+(?: is)?(?: een| a)?(?: (?:jaar|year) (?:van|of))? \w+(?: (?:en|and) \w+)?")
 def sjabloon_rest(r): return len(SJABLOON.sub(' ',r).split())
 TEST_BESTAND=re.compile(r'_(?:Test|TEST)_|_TEST-|Blueprint_Test\b')   # testorders in het corpus doen niet mee
 def runs(own, other_ng, excl, n):

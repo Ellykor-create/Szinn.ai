@@ -259,7 +259,7 @@ CHI = PL['Chiron']
 add(sec(KOP['knopen_kicker'], KOP['knopen_titel'].format(zk=ZK['teken'], nk=NK['teken']), None, KNOPEN_INTRO + ps(C['knopen'])
         + cards([f'<div class="lab">{KOP["zk_lab"]}</div>{h3(e(C["zuidknoop_label"]))}<p>{e(C["zuidknoop_kaart"])}</p>',
                  f'<div class="lab">{KOP["nk_lab"]}</div>{h3(e(C["noordknoop_label"]))}<p>{e(C["noordknoop_kaart"])}</p>'], eq=True)
-        + f'<h2>{KOP["chiron_kop"].format(teken=CHI["teken"])}</h2><p>{CHIRON_INTRO} {e(C["chiron"])}</p>', id='s04'))
+        + f'<div class="avoid"><h2>{KOP["chiron_kop"].format(teken=CHI["teken"])}</h2><p>{CHIRON_INTRO} {e(C["chiron"])}</p></div>', id='s04'))
 
 # tussenbeeld getallen
 add(quotepage(IMG['getallen'], KOP['getallen_kicker'], f'{GETALLEN_QUOTE}</p><p class="gz">{e(C["getal_quote"])}'))
@@ -315,10 +315,12 @@ add(sec(KOP['num_kicker'], KOP['num_titel'].format(naam=NAAM), NUM_TECH.format(d
         + f'<div class="note t"><div class="lab">{KOP["cyclus_lab"]}</div><h3>{e(N["cyclus_titel"])}</h3><p>{e(N["cyclus"])}</p></div>', id='s05'))
 
 # 06 Kabbalah & Tikkun
+# vaste generatiezin (de AI formuleert dit niet zelf) als Uranus, Neptunus of Pluto bij de geboorte retrograde liep
+retro_slot = (' ' + RETRO_GENERATIE) if set(F.get('retrograde') or []) & {'Uranus', 'Neptunus', 'Pluto'} else ''
 tk = ''.join(f'<div class="note t"><div class="lab">{lab}</div><h3>{e(x["titel"])}</h3><p>{e(x["tekst"])}</p></div>'
              for lab, x in zip(KOP['tikkun_labels'], C['tikkun']))
 add(sec(KOP['tikkun_kicker'], KOP['tikkun_titel'].format(naam=NAAM), None, TIKKUN_INTRO_ZONDER_INTAKE + tk
-        + f'<h2>{KOP["retro_kop"]}</h2><p>{e(C["retrograde"])}</p>', id='s06'))
+        + f'<h2>{KOP["retro_kop"]}</h2><p>{e(C["retrograde"])}{retro_slot}</p>', id='s06'))
 
 # 07 Sacred Geometry · De Mandala (§4.4)
 mandala.ch = CH
@@ -375,7 +377,7 @@ add(sec(KOP['refl10_kicker'], KOP['refl10_titel'], None, REFLECT_INTRO
         + '<ol class="q">' + ''.join(f'<li data-n="reflectie">{e(q)}</li>' for q in C['reflectie']) + '</ol>', id='s10'))
 RT = C['ritme']
 add(sec(KOP['ritme_kicker'], KOP['ritme_titel'], RITME_LEAD, RITME_INTRO + RITME_P2 + f'<p>{e(RT["alinea"])}</p>'
-        + cards([f'<div class="lab">{lab}</div>{h3(e(x["titel"]))}<p>{bron(x["tekst"], x["bron"])}</p>' for lab, x in zip(KOP['ritme_labels'], RT['kaarten'])], 3),
+        + '<div class="avoid">' + cards([f'<div class="lab">{lab}</div>{h3(e(x["titel"]))}<p>{bron(x["tekst"], x["bron"])}</p>' for lab, x in zip(KOP['ritme_labels'], RT['kaarten'])], 3) + '</div>',
         id='s11'))
 
 # 12 Integratie
@@ -401,7 +403,7 @@ kal_intro = ((k1 + '.') if TWEE_JAREN else X['kal_een']).format(roepnaam=R, pj=M
 add(sec(KOP['integratie_kicker'], KOP['integratie_titel'], None,
         f'<div class="note t"><div class="lab">{KOP["vier_lagen_lab"]}</div><p>{e(I["lagen"])}</p></div>' + INTEGRATIE_VAST_A
         + f'<div id="gav"></div>' + ZES_GAVEN + gaven
-        + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(I["adem"]["tekst"], I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
+        + f'<h2>{KOP["adem_kop"]}</h2><p>{bron(I["adem"]["tekst"].strip() + " " + ADEM_OEFENING, I["adem"]["bron"])}</p>' + INTEGRATIE_VAST_B
         + f'<h2 id="dp">{KOP["praktijken_kop"]}</h2>' + practs + '<div id="ai"></div>' + PROMPT_INTRO + prom
         + f'<div class="kal" id="kal"><h2>{KOP["kalender_kop"].format(van=mnd(M0), tot=mnd(M5))}</h2><p>{kal_intro}</p><div class="kh">{KALENDER_HERINNERING}</div>{maanden}</div>',
         id='s12'))

@@ -252,6 +252,9 @@ TIKKUN_INTRO_ZONDER_INTAKE = """<p>Tikkun is een Hebreeuws woord. Het betekent c
 TIKKUN_INTRO = TIKKUN_INTRO_ZONDER_INTAKE   # oude naam; de intake-versie bestaat niet meer
 # Vaste zin in de alinea "Planeten die naar binnen werken" (na de berekende opsomming van de retrograde planeten).
 RETRO_GENERATIE = 'Dat gold voor iedereen die rond die tijd geboren werd, dus het zegt meer over je generatie dan over jou alleen.'
+# De adem als sleutel (12): de oefening is bij Elly telkens bijna gelijk (4 tellen in, 2 vasthouden, 6 uit, zeven keer); letterlijk uit
+# een NL-voorbeeld. De AI schrijft alleen de persoonlijke opening ("Merk je dat ...?"); het bouwscript zet dit erachter.
+ADEM_OEFENING = 'Ga staan, voel je voeten op de vloer. Adem vier tellen in door je neus, houd twee tellen vast en adem zes tellen uit door je mond. Doe dat zeven keer. Vraag jezelf daarna: wat wil ik nu?'
 
 # ---------- 07 Sacred Geometry · De Mandala ----------
 MANDALA_ONDERSCHRIFT = ("Ascendant links, tekens tegen de klok in · Flower of Life en Metatron's Cube in de binnencirkel · Merkaba op de ware knoop",
@@ -291,8 +294,11 @@ def _dagen(d):
 def hemelzin(h):
     """Dict uit datalaag.hemel() -> (dagdeel en seizoen, zinnen over zon en maan)."""
     dagdeel = ['nacht', 'ochtend', 'middag', 'avond'][h['uur'] // 6]
-    seizoen = [('het vroege voorjaar', 'het late voorjaar'), ('de vroege zomer', 'de late zomer'),
-               ('de vroege herfst', 'de late herfst'), ('de vroege winter', 'de late winter')][h['seizoen']][h['laat']]
+    if h.get('seizoen') is None:   # tropen (datalaag.hemel): geen seizoen
+        seizoen = None
+    else:
+        seizoen = [('het vroege voorjaar', 'het late voorjaar'), ('de vroege zomer', 'de late zomer'),
+                   ('de vroege herfst', 'de late herfst'), ('de vroege winter', 'de late winter')][h['seizoen']][h['laat']]
     r = lambda az: _RICHTING[int((az + 22.5) % 360 // 45)]
     za = h['zon_hoogte']
     if za >= 0:
@@ -315,6 +321,8 @@ def hemelzin(h):
         maan = f'De maan was vol en stond {waar}.'
     else:
         maan = f"De maan, {'wassend' if e < 180 else 'afnemend'} en {_dagen(abs(d))} {'na' if d > 0 else 'voor'} {naam}, stond {waar}."
+    if seizoen is None:
+        return {'nacht': "'s nachts", 'ochtend': "'s ochtends", 'middag': "'s middags", 'avond': "'s avonds"}[dagdeel], f'{zon} {maan}'
     return f'een {dagdeel} in {seizoen}', f'{zon} {maan}'
 MANDALA_P2 = """
 <div class="note"><p>Dit patroon is als een QR-code van jouw ziel. Het is niet bedoeld om met het hoofd te begrijpen, maar om met het lichaam te voelen. Adem er rustig bij, in het ritme van de ademreeks hieronder. Kijk wat er beweegt.</p></div>

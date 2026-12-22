@@ -226,6 +226,8 @@ TIKKUN_INTRO_ZONDER_INTAKE = """<p>Tikkun is a Hebrew word. It means correction,
 """
 TIKKUN_INTRO = TIKKUN_INTRO_ZONDER_INTAKE
 RETRO_GENERATIE = 'That was true for everyone born around that time, so it says more about your generation than about you alone.'
+# The breath as a key (12): the EN examples all use four counts in and six out (no hold); literal from an EN example.
+ADEM_OEFENING = 'Plant both feet on the ground. Breathe in for four counts and out for six. Then ask: what am I feeling now?'
 
 MANDALA_ONDERSCHRIFT = ("Ascendant on the left, signs running anticlockwise · Flower of Life and Metatron's Cube in the inner circle · Merkaba on the true node",
                         'Lines between your planets: red where two planets rub against each other or are opposite each other, blue where planets support each other')
@@ -258,8 +260,11 @@ def _dagen(d):
 
 def hemelzin(h):
     dagdeel = ['night', 'morning', 'afternoon', 'evening'][h['uur'] // 6]
-    seizoen = [('early spring', 'late spring'), ('early summer', 'late summer'), ('early autumn', 'late autumn'),
-               ('early winter', 'late winter')][h['seizoen']][h['laat']]
+    if h.get('seizoen') is None:   # tropics (datalaag.hemel): no season
+        seizoen = None
+    else:
+        seizoen = [('early spring', 'late spring'), ('early summer', 'late summer'), ('early autumn', 'late autumn'),
+                   ('early winter', 'late winter')][h['seizoen']][h['laat']]
     r = lambda az: _RICHTING[int((az + 22.5) % 360 // 45)]
     za = h['zon_hoogte']
     if za >= 0:
@@ -282,6 +287,8 @@ def hemelzin(h):
         maan = f'The Moon was full and stood {waar}.'
     else:
         maan = f"The Moon, {'waxing' if e < 180 else 'waning'} and {_dagen(abs(d))} {'after' if d > 0 else 'before'} {naam}, stood {waar}."
+    if seizoen is None:
+        return ('at night' if dagdeel == 'night' else f'in the {dagdeel}'), f'{zon} {maan}'
     art = 'an' if seizoen[0] in 'ae' else 'a'
     return f'on {art} {seizoen} {dagdeel}', f'{zon} {maan}'
 MANDALA_P2 = """
