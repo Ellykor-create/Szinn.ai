@@ -128,14 +128,11 @@ GROEPEN = ('A', 'B', 'C', 'D', 'E')
 
 
 TL = obj(titel=S, label=S)
-PATCH = arr(obj(pad=S, waarde=S))   # herschrijfronde: pad -> nieuwe waarde (lijst/object als JSON-tekst)
 
 
 def schema(groep, facts=None):
     if groep == 'K':   # kern vooraf: wat B t/m E van A nodig hebben (kern- en groeizin + PROFIEL)
         return obj(kern=obj(kernzin=S, groeizin=S), karakter=arr(TL), valkuilen=arr(TL), valkuilen_pull=S)
-    if groep == 'patch':
-        return PATCH
     if groep == 'A':   # Voor [Roepnaam] + Deel I + 02 Introductie (kern komt uit K)
         return obj(voor=S, deel1_quote=S,
                    karakter=arr(STUK), valkuilen=arr(STUK), valkuilen_pull=S, talenten_intro=S, talenten=arr(STUK),
@@ -740,17 +737,42 @@ elif _E:
 LAGER = {'max': 'xhigh', 'xhigh': 'high', 'high': 'medium', 'medium': 'low'}
 
 
-# Prompt-cache: alles vóór het breakpoint is voor elke aanroep (K, A t/m E, patches, alle rondes) byte-gelijk: systeemprompt,
-# FEITEN en één gedeeld JSON-schema (een schema per groep zou het voorvoegsel per groep anders maken). Het groepseigen deel
-# (opdracht, herstel, welke sleutel) staat in het user-bericht erna. TTL 1 uur: de herschrijfronde start meestal meer dan
-# 5 minuten na de vorige lees-aanroep (A op high duurt ±7 minuten), en bij 5 minuten zou dat een tweede schrijfbeurt kosten.
-CACHE = {'type': 'ephemeral', 'ttl': '1h'}
-SCHEMA_ALLES = {'type': 'object', 'properties': {g: schema(g) for g in ('K',) + GROEPEN + ('patch',)}, 'required': [], 'additionalProperties': False}
+# Prompt-cache (zelfde opbouw als run 1 en 2, door de API geaccepteerd): breakpoint op de systeemprompt en op de FEITEN
+# vooraan het user-bericht; de opdracht komt erna. Standaard-TTL (5 minuten), zonder ttl-veld. Elke aanroep heeft zijn eigen
+# JSON-schema (één gedeeld schema gaf "compiled grammar is too large"). De documentatie zegt niet of output_config.format
+# buiten het cachevoorvoegsel valt; reken dus op een cache per schema. Dan wordt er vrijwel niets gelezen en kost 1 uur
+# (2x schrijven) het dubbele van 5 minuten (1,25x); 5 minuten is het goedkoopst, en als het voorvoegsel wel gedeeld blijkt,
+# lezen A t/m E de cache die K schreef (zie de tokenlog: "cache gelezen").
+CACHE = {'type': 'ephemeral'}
 TOTAAL, _LOCK = Counter(), threading.Lock()
+# Grootste schema dat de API in run 2 accepteerde (groep B, NL en EN): geen schema mag groter of dieper zijn.
+MAX_SCHEMA = dict(eigenschappen=35, enums=1, anyOf=0, diepte=5, tekens=2009)
 
 
-def systeem(feiten):
-    return [{'type': 'text', 'text': SYSTEEM}, {'type': 'text', 'text': feiten, 'cache_control': CACHE}]
+def schema_maat(s, d=1):
+    """{eigenschappen, enums, anyOf, diepte, tekens} van een JSON-schema."""
+    m = dict(eigenschappen=len(s.get('properties', {})), enums=int('enum' in s),
+             anyOf=sum(len(s.get(k, [])) for k in ('anyOf', 'oneOf', 'allOf')), diepte=d, tekens=len(json.dumps(s)))
+    for c in list(s.get('properties', {}).values()) + ([s['items']] if 'items' in s else []) + s.get('anyOf', []):
+        k = schema_maat(c, d + 1)
+        for x in ('eigenschappen', 'enums', 'anyOf'):
+            m[x] += k[x]
+        m['diepte'] = max(m['diepte'], k['diepte'])
+    return m
+
+
+def past_maat(s):
+    m = schema_maat(s)
+    return all(m[k] <= v for k, v in MAX_SCHEMA.items())
+
+
+def _verzoek(sch, feiten, tekst, effort, cache=True):
+    cc = {'cache_control': CACHE} if cache else {}
+    return dict(model=MODEL, max_tokens=64000,
+                system=[{'type': 'text', 'text': SYSTEEM, **cc}],
+                messages=[{'role': 'user', 'content': [{'type': 'text', 'text': feiten, **cc}, {'type': 'text', 'text': tekst}]}],
+                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': sch}},
+                betas=['server-side-fallback-2026-07-01'], extra_body={'fallbacks': 'default'})
 
 
 def tokenregel():
@@ -764,26 +786,25 @@ class Afgekapt(RuntimeError):
     """Antwoord eindigde op max_tokens (denkwerk telt mee in de 64k): nooit stil op dezelfde manier opnieuw."""
 
 
-def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=print):
-    """Eén aanroep. groep = K, A t/m E of 'patch:<G>'; extra = herstelopdracht (patch of volledige herschrijving)."""
+def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=print, sch=None):
+    """Eén aanroep. groep = K, A t/m E of 'patch:<G>'; extra = herstelopdracht; sch = eigen schema (patch), anders schema(groep)."""
     g = groep.split(':')[-1]
-    vorm = 'patch' if groep.startswith('patch') else g
-    msgs = [{'role': 'user', 'content': opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')
-             + f'\n\nANTWOORD: één JSON-object met alleen de sleutel "{vorm}" (zie het schema); laat de andere sleutels weg.'}]
+    sch = sch or schema(g, f)
+    tekst = opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')
     import anthropic, time
-    t0 = time.time()
-    for poging in range(4):   # de SDK herhaalt geen fout die midden in een stream komt (api_error/overloaded) → zelf doen
+    t0, cache = time.time(), True
+    for poging in range(5):   # de SDK herhaalt geen fout die midden in een stream komt (api_error/overloaded) → zelf doen
         try:
-            with client.beta.messages.stream(
-                model=MODEL, max_tokens=64000, system=systeem(feiten), messages=msgs,
-                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': SCHEMA_ALLES}},
-                betas=['server-side-fallback-2026-07-01'], extra_body={'fallbacks': 'default'},
-            ) as stream:
+            with client.beta.messages.stream(**_verzoek(sch, feiten, tekst, effort, cache)) as stream:
                 msg = stream.get_final_message()
             break
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as e:
             status = getattr(e, 'status_code', None)
-            if poging == 3 or (status is not None and 400 <= status < 500 and status not in (408, 409, 429)):
+            if status == 400 and cache and 'cache' in str(e).lower():   # terugval: cache-instelling geweigerd → één keer zonder
+                log(f'schrijflaag {groep}: cache-instelling geweigerd ({str(e)[:200]}); opnieuw zonder cache_control')
+                cache = False
+                continue
+            if poging >= 3 or (status is not None and 400 <= status < 500 and status not in (408, 409, 429)):
                 raise
             log(f'schrijflaag {groep}: API-fout ({e.__class__.__name__} {status}), poging {poging + 2} over {30 * (poging + 1)}s')
             time.sleep(30 * (poging + 1))
@@ -798,21 +819,18 @@ def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=pr
         raise RuntimeError(f'schrijflaag {groep}: geweigerd ({getattr(msg, "stop_details", None)})')
     if msg.stop_reason == 'max_tokens':
         raise Afgekapt(f'schrijflaag {groep}: afgekapt op max_tokens bij effort {effort} (uit {u.output_tokens} tokens)')
-    data = json.loads(''.join(b.text for b in msg.content if b.type == 'text'))
-    if not isinstance(data, dict) or vorm not in data:
-        raise RuntimeError(f'schrijflaag {groep}: antwoord zonder sleutel "{vorm}"')
-    return data[vorm], u
+    return json.loads(''.join(b.text for b in msg.content if b.type == 'text')), u
 
 
-def _schrijf_een(client, groep, f, feiten, kern, effort, extra=None, log=print):
+def _schrijf_een(client, groep, f, feiten, kern, effort, extra=None, log=print, sch=None):
     """Afgekapt = fout: één keer opnieuw op een lagere effort (gelogd), daarna niet meer."""
     try:
-        return _call(client, groep, f, feiten, kern, effort, extra, log)
+        return _call(client, groep, f, feiten, kern, effort, extra, log, sch)
     except Afgekapt as e:
         if effort not in LAGER:
             raise
         log(f'{e}; één keer opnieuw met effort {LAGER[effort]}')
-        return _call(client, groep, f, feiten, kern, LAGER[effort], extra, log)
+        return _call(client, groep, f, feiten, kern, LAGER[effort], extra, log, sch)
 
 
 # ---------- herschrijfronde: alleen de afgekeurde velden ----------
@@ -861,23 +879,24 @@ def paden_voor(melding, c):
     return uit[:12]
 
 
-def pas_patch(c, patch, toegestaan, s):
-    """Voegt een patch [{pad, waarde}] samen in een kopie van groep c. Alleen gevraagde paden (of daaronder), bestaand, met het
-    juiste type (tekst blijft tekst; lijst/object als JSON-tekst die aan het schema voldoet). Anders ValueError en niets toegepast."""
+def patch_schema(g, paden):
+    """Klein schema voor een herschrijving: per gevraagd pad een sleutel v0, v1, ... met het deelschema uit schema(g)."""
+    s = schema(g)
+    return obj(**{f'v{i}': _subschema(s, p) for i, p in enumerate(paden)})
+
+
+def pas_patch(c, patch, paden, s):
+    """Voegt een patch {v0: waarde, ...} (v_i = paden[i]) samen in een kopie van groep c. Alleen de gevraagde paden, bestaand, met
+    het juiste type en de juiste velden volgens schema s. Anders ValueError en niets toegepast."""
     nieuw = json.loads(json.dumps(c))
-    for p in patch:
-        pad, w = p.get('pad', ''), p.get('waarde')
-        if not any(pad == a or pad.startswith((a + '.', a + '[')) for a in toegestaan):
-            raise ValueError(f'patch: pad {pad!r} is niet gevraagd')
+    if not isinstance(patch, dict) or set(patch) != {f'v{i}' for i in range(len(paden))}:
+        raise ValueError(f'patch: verwacht precies de sleutels v0..v{len(paden) - 1}, kreeg {sorted(patch) if isinstance(patch, dict) else type(patch).__name__}')
+    for i, pad in enumerate(paden):
+        w = patch[f'v{i}']
         try:
             oud, ss = _haal(nieuw, pad), _subschema(s, pad)
         except (KeyError, IndexError, TypeError):
             raise ValueError(f'patch: onbekend pad {pad!r}')
-        if not isinstance(oud, str):
-            try:
-                w = json.loads(w)
-            except (TypeError, ValueError):
-                raise ValueError(f'patch: {pad} verwacht een {type(oud).__name__} als JSON')
         if type(w) is not type(oud) or not _past(ss, w):
             raise ValueError(f'patch: {pad} heeft het verkeerde type of de verkeerde velden')
         *ouder, laatste = _tokens(pad)
@@ -885,8 +904,9 @@ def pas_patch(c, patch, toegestaan, s):
     return nieuw
 
 
-def herstel_opdracht(meldingen, c):
-    """(extra opdracht, toegestane paden) voor de afgekeurde velden van één groep; (None, []) als niets toe te wijzen is."""
+def herstel_opdracht(meldingen, c, g):
+    """(extra opdracht, paden) voor de afgekeurde velden van groep g; (None, []) als niets toe te wijzen is of als het
+    patch-schema groter zou worden dan de bekende-goede maat (dan de hele groep opnieuw, met het gewone groepsschema)."""
     per, los = {}, []
     for m in meldingen:
         ps = paden_voor(m, c)
@@ -894,17 +914,19 @@ def herstel_opdracht(meldingen, c):
             per.setdefault(p, []).append(m)
         if not ps:
             los.append(m)
-    if not per:
+    # een pad onder een ander gevraagd pad valt weg (dat zit er al in)
+    paden = [p for p in per if not any(q != p and p.startswith((q + '.', q + '[')) for q in per)]
+    if not paden or not past_maat(patch_schema(g, paden)):
         return None, []
-    regels = [f"- pad: {p}\n  melding: {' | '.join(ms)}\n  huidige waarde: {json.dumps(_haal(c, p), ensure_ascii=False)}" for p, ms in per.items()]
+    regels = [f"- v{i} = {p}\n  melding: {' | '.join(per[p] + [m for q in per if q != p and q.startswith((p + '.', p + '[')) for m in per[q]])}\n"
+              f"  huidige waarde: {json.dumps(_haal(c, p), ensure_ascii=False)}" for i, p in enumerate(paden)]
     tekst = ('HERSTEL. De controle keurde alleen de velden hieronder af; de rest van deze groep blijft staan. '
-             'Lever {"patch": [{"pad": ..., "waarde": ...}]} met precies deze paden. Voor een tekstveld is waarde de nieuwe tekst; '
-             'voor een lijst of object de volledige nieuwe waarde als JSON-tekst met dezelfde velden. Herschrijf de betreffende zinnen '
-             'vanuit de feiten (niet alleen een woord vervangen), houd je aan de regels van de opdracht hierboven en laat wat goed is staan.\n'
-             + '\n'.join(regels))
+             'Lever per veld de volledige nieuwe waarde onder de sleutel v0, v1, ... (zie het schema), met dezelfde vorm als de huidige waarde. '
+             'Herschrijf de betreffende zinnen vanuit de feiten (niet alleen een woord vervangen), houd je aan de regels van de opdracht '
+             'hierboven en laat wat goed is staan.\n' + '\n'.join(regels))
     if los:
         tekst += '\nAlgemene melding over deze groep (houd er in de velden hierboven rekening mee):\n- ' + '\n- '.join(los)
-    return tekst, list(per)
+    return tekst, paden
 
 
 def skelet(a):
@@ -931,7 +953,7 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
         kern = dict(k['kern'], profiel=profiel(k), skelet=skelet(k))
     taken = {}
     for g in groepen:
-        extra, paden = (None, []) if HEEL_OPNIEUW or g not in vorige else herstel_opdracht(correcties.get(g, []), vorige[g])
+        extra, paden = (None, []) if HEEL_OPNIEUW or g not in vorige else herstel_opdracht(correcties.get(g, []), vorige[g], g)
         if extra:
             taken[g] = ('patch', extra, paden)
         elif g in vorige:
@@ -942,13 +964,14 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
             taken[g] = ('volledig', None, None)
     with ThreadPoolExecutor(max(1, len(taken))) as ex:
         futs = {g: ex.submit(_schrijf_een, client, ('patch:' + g) if soort == 'patch' else g, f, feiten, kern,
-                             EFFORT['patch' if soort == 'patch' else g], extra, log) for g, (soort, extra, _) in taken.items()}
+                             EFFORT['patch' if soort == 'patch' else g], extra, log, patch_schema(g, paden) if soort == 'patch' else None)
+                for g, (soort, extra, paden) in taken.items()}
         for g, fu in futs.items():
             soort, _, paden = taken[g]
             res, _ = fu.result()
             if soort == 'patch':
                 try:
-                    out[g] = pas_patch(vorige[g], res or [], paden, schema(g))
+                    out[g] = pas_patch(vorige[g], res, paden, schema(g))
                 except ValueError as e:   # geweigerd: de groep blijft zoals hij was, de volgende controle vindt het opnieuw
                     log(f'schrijflaag {g}: patch geweigerd ({e})')
             elif _past(schema(g), res):

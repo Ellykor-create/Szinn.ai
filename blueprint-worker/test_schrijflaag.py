@@ -27,7 +27,7 @@ def dummy(s, tekst='x'):
 class Nep:
     """client.beta.messages.stream(...) zoals writer._call hem gebruikt; antwoord(kw) -> (json, stop_reason)."""
     def __init__(self, antwoord, duur=0.15):
-        self.antwoord, self.duur, self.aanroepen, self.lock = antwoord, duur, [], threading.Lock()
+        self.antwoord, self.duur, self.aanroepen, self.lock, self.fout400 = antwoord, duur, [], threading.Lock(), 0
         self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(stream=self.stream))
 
     def stream(self, **kw):
@@ -35,7 +35,11 @@ class Nep:
 
         class Ctx:
             def __enter__(self):
-                tekst = kw['messages'][0]['content']
+                tekst = kw['messages'][0]['content'][-1]['text']
+                assert writer.past_maat(kw['output_config']['format']['schema']), writer.schema_maat(kw['output_config']['format']['schema'])
+                if nep.fout400:   # eerste aanroep: API weigert de cache-instelling
+                    nep.fout400 -= 1
+                    raise writer_anthropic.APIStatusError('400 invalid cache_control ttl')
                 soort = tekst.split(' ', 1)[0].split('\n')[0]
                 soort = re.match(r'GROEP ([A-E])', tekst).group(1) if soort == 'GROEP' else 'K' if soort == 'KERN' else soort
                 rec = dict(soort=soort, patch='HERSTEL.' in tekst, tekst=tekst, kw=kw, start=time.time())
@@ -54,13 +58,19 @@ class Nep:
 
 
 def antwoord(rec):
-    if rec['patch']:
-        uit = []
-        for pad in re.findall(r'^- pad: (\S+)', rec['tekst'], re.M):
-            oud = writer._haal(VORIGE[rec['soort']], pad)
-            uit.append({'pad': pad, 'waarde': 'NIEUW' if isinstance(oud, str) else json.dumps(dummy(writer._subschema(writer.schema(rec['soort']), pad), 'NIEUW'))})
-        return {'patch': uit}, 'end_turn'
-    return {rec['soort']: dummy(writer.schema(rec['soort']))}, 'end_turn'
+    return dummy(rec['kw']['output_config']['format']['schema'], 'NIEUW' if rec['patch'] else 'x'), 'end_turn'
+
+
+writer_anthropic = sys.modules['anthropic']
+writer_anthropic.APIStatusError = type('APIStatusError', (Exception,), {'status_code': 400})
+
+
+# (e) elk schema binnen de bekende-goede maat van run 2 (groep B: 35 eigenschappen, diepte 5, 1 enum, geen anyOf, 2009 tekens)
+for g in ('K',) + tuple(writer.GROEPEN):
+    assert writer.past_maat(writer.schema(g, F)), (g, writer.schema_maat(writer.schema(g, F)))
+groot = writer.obj(**{f'v{i}': writer.schema('B') for i in range(2)})
+assert not writer.past_maat(groot), 'maatcontrole laat een te groot schema door'
+print('schema-maat ok:', {g: writer.schema_maat(writer.schema(g, F))['eigenschappen'] for g in ('K',) + tuple(writer.GROEPEN)}, '≤', writer.MAX_SCHEMA)
 
 
 log = []
@@ -81,10 +91,11 @@ assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
 print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in 'ABCDE'), 'tegelijk')
 
-# (a) voorvoegsel tot en met het cache-breakpoint (model, systeem met FEITEN, schema) byte-gelijk voor elke aanroep en ronde
+# (a) wat gedeeld kan worden (model, systeem, FEITEN tot en met het tweede breakpoint) is byte-gelijk voor elke aanroep en ronde;
+# het schema verschilt per aanroep (de documentatie zegt niet of dat buiten het voorvoegsel valt: reken op een cache per schema)
 def voorvoegsel(kw):
-    assert kw['system'][-1].get('cache_control') == {'type': 'ephemeral', 'ttl': '1h'} and isinstance(kw['messages'][0]['content'], str)
-    return hashlib.sha256(json.dumps({'model': kw['model'], 'system': kw['system'], 'format': kw['output_config']['format']},
+    assert kw['system'][-1].get('cache_control') == {'type': 'ephemeral'} and kw['messages'][0]['content'][0].get('cache_control') == {'type': 'ephemeral'}
+    return hashlib.sha256(json.dumps({'model': kw['model'], 'system': kw['system'], 'feiten': kw['messages'][0]['content'][0]},
                                      sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 HASHES = [voorvoegsel(a['kw']) for a in nep.aanroepen]
 
@@ -103,26 +114,33 @@ uit2 = writer.schrijf(F, groepen=list(corr), vorige=VORIGE, correcties=corr, log
 assert sorted(a['soort'] for a in nep.aanroepen) == ['A', 'D'] and all(a['patch'] for a in nep.aanroepen), [a['soort'] for a in nep.aanroepen]
 assert max(a['start'] for a in nep.aanroepen) < min(a['eind'] for a in nep.aanroepen), 'patches liepen niet tegelijk'
 ta = next(a['tekst'] for a in nep.aanroepen if a['soort'] == 'A')
-assert re.findall(r'^- pad: (\S+)', ta, re.M) == ['karakter[1].tekst', 'voor'], re.findall(r'^- pad: (\S+)', ta, re.M)
+assert re.findall(r'^- v\d = (\S+)', ta, re.M) == ['karakter[1].tekst', 'voor'], re.findall(r'^- v\d = (\S+)', ta, re.M)
+sa = next(a['kw']['output_config']['format']['schema'] for a in nep.aanroepen if a['soort'] == 'A')
+assert list(sa['properties']) == ['v0', 'v1'] and sa['properties']['v0'] == {'type': 'string'}, sa   # alleen de gevraagde paden
 assert 'valkuilen' not in ta.split('HERSTEL.')[1], 'niet-afgekeurde velden gingen mee'
 assert uit2['A']['karakter'][1]['tekst'] == 'NIEUW' and uit2['A']['voor'] == 'NIEUW' and uit2['A']['karakter'][0] == VORIGE['A']['karakter'][0]
 assert uit2['D']['integratie']['maanden'][1] == {'titel': 'NIEUW', 'vraagt': 'NIEUW', 'transits': 'NIEUW'}
 assert uit2['D']['integratie']['maanden'][0] == VORIGE['D']['integratie']['maanden'][0] and uit2['D']['integratie']['gaven'] == VORIGE['D']['integratie']['gaven']
 assert all(a['kw']['output_config']['effort'] == writer.EFFORT['patch'] for a in nep.aanroepen)
-c = VORIGE['D']; ok = ['integratie.maanden[1]']
-for slecht in ([{'pad': 'integratie.maanden[9]', 'waarde': '{}'}], [{'pad': 'integratie.maanden[1].bestaatniet', 'waarde': 'x'}],
-               [{'pad': 'integratie.maanden[1]', 'waarde': 'geen json'}], [{'pad': 'integratie.maanden[1]', 'waarde': '["lijst"]'}],
-               [{'pad': 'integratie.maanden[1]', 'waarde': json.dumps({'titel': 'x'})}], [{'pad': 'integratie.lagen', 'waarde': 'x'}]):
+c = VORIGE['D']; m1 = {'titel': 'y', 'vraagt': 'y', 'transits': 'y'}
+for paden, slecht in ((['integratie.maanden[9]'], {'v0': m1}), (['integratie.maanden[1].bestaatniet'], {'v0': 'x'}),
+                      (['integratie.maanden[1]'], {'v0': 'geen object'}), (['integratie.maanden[1]'], {'v0': ['lijst']}),
+                      (['integratie.maanden[1]'], {'v0': {'titel': 'x'}}), (['integratie.maanden[1]'], {'v0': m1, 'v1': 'x'}),
+                      (['integratie.maanden[1]'], [m1])):
     try:
-        writer.pas_patch(c, slecht, ok, writer.schema('D'))
+        writer.pas_patch(c, slecht, paden, writer.schema('D'))
         raise AssertionError(f'patch niet geweigerd: {slecht}')
     except ValueError:
         pass
-assert writer.pas_patch(c, [{'pad': 'integratie.maanden[1].transits', 'waarde': 'y'}], ok, writer.schema('D'))['integratie']['maanden'][1]['transits'] == 'y'
+assert writer.pas_patch(c, {'v0': 'y'}, ['integratie.maanden[1].transits'], writer.schema('D'))['integratie']['maanden'][1]['transits'] == 'y'
+# te veel afgekeurde velden voor de maat -> de hele groep opnieuw (gewoon groepsschema)
+veel = [f'{p}: te lang' for p, _ in writer._teksten(VORIGE['B'], ())]
+assert writer.herstel_opdracht(veel, VORIGE['B'], 'B') == (None, [])
+assert writer.herstel_opdracht(['integratie.maanden[1]: x', 'integratie.maanden[1].titel: y'], VORIGE['D'], 'D')[1] == ['integratie.maanden[1]']
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
 HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
 assert len(HASHES) == 8 and len(set(HASHES)) == 1, HASHES
-print('cache ok: voorvoegsel van alle', len(HASHES), 'aanroepen (kern, A-E, patches) gelijk:', HASHES[0][:12])
+print('cache ok: systeem + FEITEN gelijk in alle', len(HASHES), 'aanroepen (kern, A-E, patches):', HASHES[0][:12], '· schema per aanroep')
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 
 # (d) max_tokens = fout: gelogd met tokens, één keer lager, daarna Afgekapt
@@ -137,5 +155,13 @@ assert [a['kw']['output_config']['effort'] for a in nep2.aanroepen] == ['medium'
 assert any('afgekapt op max_tokens bij effort medium' in x and 'opnieuw met effort low' in x for x in log), log
 assert any('(low, ' in x and 'max_tokens' in x for x in log), log
 print('max_tokens ok: gelogd, één keer lager, daarna fout')
+
+# (f) 400 op de cache-instelling: één keer opnieuw zonder cache_control, met logregel
+log.clear()
+nep3 = Nep(antwoord, duur=0); nep3.fout400 = 1
+writer._schrijf_een(nep3, 'K', F, writer.feiten_tekst(F), None, 'medium', log=log.append)
+assert len(nep3.aanroepen) == 1 and 'cache_control' not in json.dumps(nep3.aanroepen[0]['kw']['system']), nep3.aanroepen
+assert any('cache-instelling geweigerd' in x for x in log), log
+print('terugval ok: 400 op cache → één keer zonder cache_control')
 print(writer.tokenregel())
 print('test_schrijflaag ok', writer.LANG)
