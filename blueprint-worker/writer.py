@@ -209,7 +209,7 @@ OPDRACHT = {
 'E': """GROEP E · Schaduwkanten + ankers, Inner Permissions, quotepagina Integratie, 13 Verdieping, inspiratiebronnen, Tot slot, achterkant
 - schaduw: PRECIES 3 schaduwkaarten die aansluiten op de valkuilen. titel = herkenbaar gedrag, 2 tot 4 woorden, geen oordeel ("Alles nu willen"); eruitzien = 1 zin, 12 tot 22 woorden (het vaste label "{label_eruit}" zet het bouwscript ervoor: schrijf het label zelf niet); themas = alleen gegevens uit de feiten in gewone woorden, 4 tot 14 woorden, geen nieuwe duiding ("Ascendant, Venus en Mars in Ram."); kracht = één woord met punt en dan één zin, samen 8 tot 18 woorden ("Moed en daadkracht. Jij komt in beweging waar anderen blijven hangen."); anker = één kleine, uitvoerbare oefening, 6 tot 16 woorden, zonder belofte dat het een patroon oplost.
 - patroon: "Welk patroon herken jij?": één alinea van 90 tot 115 woorden die begint met "{patroon_open}", hooguit drie kaartthema's koppelt aan een rol (Redder, Slachtoffer, Aanklager) en de bijbehorende verschuiving ("lijkt dat op de Redder; als Coach ..."), nooit een ander in een rol zet, en eindigt met een open vraag over eigen gedrag met de roepnaam.
-- permissions: PRECIES 8 Inner Permissions, twee per element in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water (element = vuur, lucht, water of aarde). tekst begint met "{permissie}" en is 6 tot 16 woorden; uitleg = "Voor [plaatsing in gewone woorden]." (een plaatsing in een teken van dat element, of het enige of ontbrekende element: "Voor Jupiter in Waterman, je enige lucht.").
+- permissions: PRECIES 8 Inner Permissions, twee per element in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water (element = vuur, lucht, water of aarde). tekst begint met "{permissie}" en is 6 tot 16 woorden; uitleg = "Voor [plaatsing in gewone woorden]." (een plaatsing in een teken van dat element, of het enige of ontbrekende element: "Voor Jupiter in Waterman, je enige lucht."). Noem je een levensgebied, dan alleen het levensgebied dat in PLANETEN achter díe planeet staat, nooit dat van een andere planeet.
 - zin_mee: "De zin om mee te nemen": 2 zinnen, 40 tot 60 woorden. De eerste begint met "{R}, " (de kernzin); de tweede begint met "{zin_mee}" (de groeizin).
 - integratie_quote: 1 à 2 zinnen, 14 tot 25 woorden, voor de quotepagina Integratie.
 - bijzonderheden: "Jouw verdieping: de bijzonderheden van je kaart". intro = 1 à 2 zinnen, 15 tot 25 woorden, begint met "{R}, ". punten = PRECIES 4: kop + tekst (25 tot 45 woorden). Kop 1 en 2 zijn de twee opvallendste dingen in de kaart (2 tot 6 woorden, eindigt op een punt: "Drie planeten in Ram."); kop 3 is precies "{knopenas}"; kop 4 is precies "{moment}" (het lopende en volgende Persoonlijk Jaar en de grootste transits van dit halfjaar). Bij punt 1 hoort een vraag om mee te leven.
@@ -798,6 +798,38 @@ def _yod_fout(opvalt, verdieping):
     return ['opvalt: ' + ('noem de yod uit VERDIEPING bij naam en leg hem uit in gewone woorden' if yod or ruim else 'zeg in één zin dat je kaart geen yod heeft')]
 
 
+def _gebied_fout(permissions, f):
+    """Elly 12: een levensgebied in permissions[].uitleg hoort bij de planeet die daar genoemd wordt (bij Lucht stonden ze verwisseld).
+    Herkent alleen de vaste benamingen uit de FEITEN (datalaag.GEBIED, per stuk tussen komma's en "en"), en pas bij twee stukken van
+    hetzelfde gebied, van een andere planeet in hetzelfde element: liever een gemiste fout dan een valse. Overgeslagen: onbekende
+    geboortetijd, Ascendant of Midhemel in de uitleg."""
+    if f.get('tijd_onbekend'):
+        return []
+    tekens = ['Ram', 'Stier', 'Tweelingen', 'Kreeft', 'Leeuw', 'Maagd', 'Weegschaal', 'Schorpioen', 'Boogschutter', 'Steenbok', 'Waterman', 'Vissen']
+    element = {nm(t): ['vuur', 'aarde', 'lucht', 'water'][i % 4] for i, t in enumerate(tekens)}
+    pl = {p: v for p, v in f['planeten'].items() if v.get('gebied')} | ({'Zuidknoop': f['zuidknoop']} if f['zuidknoop'].get('gebied') else {})
+    stuk = {p: {s.strip().lower() for s in re.split(r',| en | and ', v['gebied']) if s.strip()} for p, v in pl.items()}
+    p = []
+    for k, x in enumerate(permissions):
+        u = x.get('uitleg', '')
+        if re.search(rf"\b({nm('Ascendant')}|{nm('Midhemel')})\b", u):
+            continue
+        genoemd = [q for q in pl if re.search(rf'\b{re.escape(nm(q))}\b', u)]
+        if not genoemd:
+            continue
+        eigen = set().union(*(stuk[q] for q in genoemd))
+        for q in pl:
+            if q in genoemd or pl[q]['huis'] in {pl[g]['huis'] for g in genoemd} or element.get(pl[q].get('teken')) != x.get('element'):
+                continue
+            vreemd = [s for s in stuk[q] - eigen if re.search(rf'(?<!\w){re.escape(s)}(?!\w)', u, re.I)]
+            if len(vreemd) >= 2:
+                wie = genoemd[0]
+                p.append(f'permissions[{k}].uitleg: "{vreemd[0]}" is het levensgebied van {nm(q)} ({pl[q]["gebied"]}), niet van {nm(wie)}; '
+                         f'bij {nm(wie)} hoort het levensgebied "{pl[wie]["gebied"]}" (zie FEITEN)')
+                break
+    return p
+
+
 def vormcontrole(groepen, f, leesbaar=True):
     """Geeft {groep: [problemen]} terug; leeg = in orde. leesbaar=False slaat de B1-controle, twee voorzichtige woorden per
     alinea en de roepnaamtelling over (die mogen de oplevering niet blokkeren)."""
@@ -909,6 +941,7 @@ def vormcontrole(groepen, f, leesbaar=True):
             if not 60 <= n <= 80:
                 p.append(f'achterkant: {n} woorden; de twee alinea\'s samen 60 tot 80 woorden')
             p += [f'permissions[{k}] moet beginnen met "{FR["permissie"]}"' for k, x in enumerate(c['permissions']) if not x['tekst'].startswith(FR['permissie'])]
+            p += _gebied_fout(c['permissions'], f)
             if [x['element'] for x in c['permissions']] != ['vuur', 'vuur', 'aarde', 'aarde', 'lucht', 'lucht', 'water', 'water']:
                 p.append('permissions: twee per element, in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water')
             p += [f'inspiratie[{k}] moet beginnen met "{FR["past_bij"]}"' for k, x in enumerate(c['inspiratie']) if not x.startswith(FR['past_bij'])]
@@ -1041,6 +1074,20 @@ if __name__ == '__main__':
     assert not _yod_fout(['Your chart has a yod.'], yv + rv) and not _yod_fout(['Your chart has no yod.'], [])
     assert RUIM_YOD in _yod_fout(['Je kaart heeft een yod.'], rv)[0] and 'wel een yod' in _yod_fout(['Je kaart heeft geen yod.'], yv)[0]
     assert not _yod_fout([f'In je kaart staat een {RUIM_YOD}.' if LANG == 'nl' else f'Your chart has a {RUIM_YOD}.'], rv)
+    # levensgebied bij de juiste planeet (Inner Permissions): goed, verwisseld, geen huizen (gebieden = datalaag.GEBIED huis 7 en 11)
+    g7, g11 = (('relationships and working together, the other person', 'friends, groups, your picture of the future') if LANG == 'en' else
+               ('relaties en samenwerking, de ander', 'vrienden, groepen, je toekomstbeeld'))
+    fg = dict(planeten={'Mercurius': dict(huis=7, gebied=g7, teken=nm('Weegschaal')), 'Venus': dict(huis=11, gebied=g11, teken=nm('Waterman')),
+                        'Zon': dict(huis=7, gebied=g7, teken=nm('Weegschaal'))}, zuidknoop=dict(huis=1, gebied='x', teken=nm('Ram')))
+    goed, fout = ((f"For {nm('Mercurius')} in Libra, in relationships and working together.", f"For {nm('Venus')} in Aquarius, with friends and groups.")
+                  if LANG == 'en' else ('Voor Mercurius in Weegschaal, in relaties en samenwerking.', 'Voor Venus in Waterman, bij vrienden en groepen.'))
+    perm = lambda *u: [dict(element='lucht', tekst='t', uitleg=x) for x in u]
+    assert not _gebied_fout(perm(goed, fout), fg), _gebied_fout(perm(goed, fout), fg)
+    wissel = perm(goed.replace(g7.split(' and ')[0].split(' en ')[0], 'friends and groups' if LANG == 'en' else 'vrienden en groepen'))
+    assert len(_gebied_fout(wissel, fg)) == 1 and nm('Venus') in _gebied_fout(wissel, fg)[0] and g7 in _gebied_fout(wissel, fg)[0], _gebied_fout(wissel, fg)
+    assert not _gebied_fout(wissel, dict(fg, tijd_onbekend=True))   # geen huizen: overslaan
+    assert not _gebied_fout([dict(wissel[0], element='vuur')], fg)   # Venus is lucht, de permission vuur: niet melden
+    assert not _gebied_fout(perm(goed.replace('relaties en samenwerking', 'vrienden').replace('relationships and working together', 'friends')), fg)   # één stuk: niet melden
     if LANG == 'en':
         print('writer ok (en: schema, opdrachten en toonblok)')
         sys.exit(0)
