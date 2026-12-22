@@ -387,6 +387,7 @@ def genereer(job):
         uitvoer = f'! Na {MAX_RONDES} rondes toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste)
         log(oid, f'na {MAX_RONDES} rondes toch opgeleverd: {laatste}')
 
+    log(oid, writer.tokenregel())   # tokens van de hele run (per aanroep staan ze hierboven)
     f['kern'] = groepen['A'].get('kern')   # v7.1 §5.1: kern- en groeizin in het auditrapport
     # opleveren: versie vastleggen, in de vergelijkingsmap, rapport voor Elly
     # corpus voor de overname-controle: de tekst van de A4 Digitaal (alle edities hebben dezelfde inhoud, §7.1)

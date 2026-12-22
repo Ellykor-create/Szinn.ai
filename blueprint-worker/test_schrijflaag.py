@@ -2,7 +2,7 @@
 """Zelftest van de schrijflaag met een nagebootste Claude-client (geen netwerk, geen sleutel):
 volgorde kern → A t/m E tegelijk, herschrijfronde met alleen de afgekeurde velden (patch), max_tokens als fout.
 Draaien: BLUEPRINT_LANG=nl|en python test_schrijflaag.py (verzonnen testpersoon, rekent de datalaag lokaal)."""
-import json, os, re, sys, tempfile, threading, time, types
+import hashlib, json, os, re, sys, tempfile, threading, time, types
 from datetime import date
 
 sys.modules['anthropic'] = types.SimpleNamespace(APIConnectionError=type('APIConnectionError', (Exception,), {}),
@@ -35,7 +35,7 @@ class Nep:
 
         class Ctx:
             def __enter__(self):
-                tekst = kw['messages'][0]['content'][-1]['text']
+                tekst = kw['messages'][0]['content']
                 soort = tekst.split(' ', 1)[0].split('\n')[0]
                 soort = re.match(r'GROEP ([A-E])', tekst).group(1) if soort == 'GROEP' else 'K' if soort == 'KERN' else soort
                 rec = dict(soort=soort, patch='HERSTEL.' in tekst, tekst=tekst, kw=kw, start=time.time())
@@ -60,8 +60,7 @@ def antwoord(rec):
             oud = writer._haal(VORIGE[rec['soort']], pad)
             uit.append({'pad': pad, 'waarde': 'NIEUW' if isinstance(oud, str) else json.dumps(dummy(writer._subschema(writer.schema(rec['soort']), pad), 'NIEUW'))})
         return {'patch': uit}, 'end_turn'
-    s = writer.schema(rec['soort'])
-    return dummy(s), 'end_turn'
+    return {rec['soort']: dummy(writer.schema(rec['soort']))}, 'end_turn'
 
 
 log = []
@@ -81,6 +80,13 @@ assert 'VASTGESTELD IN DE KERN' in next(a['tekst'] for a in rest if a['soort'] =
 assert all('PROFIEL' in a['tekst'] for a in rest if a['soort'] in 'CDE')
 assert uit['A']['kern']['kernzin'] == 'x' and uit['A']['kern']['skelet']['valkuilen_pull'] == 'x'
 print('volgorde ok: kern →', ', '.join(f"{g}={eff[g]}" for g in 'ABCDE'), 'tegelijk')
+
+# (a) voorvoegsel tot en met het cache-breakpoint (model, systeem met FEITEN, schema) byte-gelijk voor elke aanroep en ronde
+def voorvoegsel(kw):
+    assert kw['system'][-1].get('cache_control') == {'type': 'ephemeral', 'ttl': '1h'} and isinstance(kw['messages'][0]['content'], str)
+    return hashlib.sha256(json.dumps({'model': kw['model'], 'system': kw['system'], 'format': kw['output_config']['format']},
+                                     sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+HASHES = [voorvoegsel(a['kw']) for a in nep.aanroepen]
 
 # A wijkt af van de kern -> vormcontrole noemt het pad
 A2 = json.loads(json.dumps(uit['A'])); A2['karakter'][1]['titel'] = 'Iets anders'
@@ -114,6 +120,9 @@ for slecht in ([{'pad': 'integratie.maanden[9]', 'waarde': '{}'}], [{'pad': 'int
         pass
 assert writer.pas_patch(c, [{'pad': 'integratie.maanden[1].transits', 'waarde': 'y'}], ok, writer.schema('D'))['integratie']['maanden'][1]['transits'] == 'y'
 assert writer.paden_voor('"vier planeten in ram", maar de datalaag geeft 3 in "Dit is wellicht zo."', VORIGE['A']) == ['voor']
+HASHES += [voorvoegsel(a['kw']) for a in nep.aanroepen]
+assert len(HASHES) == 8 and len(set(HASHES)) == 1, HASHES
+print('cache ok: voorvoegsel van alle', len(HASHES), 'aanroepen (kern, A-E, patches) gelijk:', HASHES[0][:12])
 print('patch ok: alleen afgekeurde paden, genest en met index samengevoegd, onbekend pad/verkeerd type geweigerd')
 
 # (d) max_tokens = fout: gelogd met tokens, één keer lager, daarna Afgekapt
@@ -128,4 +137,5 @@ assert [a['kw']['output_config']['effort'] for a in nep2.aanroepen] == ['medium'
 assert any('afgekapt op max_tokens bij effort medium' in x and 'opnieuw met effort low' in x for x in log), log
 assert any('(low, ' in x and 'max_tokens' in x for x in log), log
 print('max_tokens ok: gelogd, één keer lager, daarna fout')
+print(writer.tokenregel())
 print('test_schrijflaag ok', writer.LANG)

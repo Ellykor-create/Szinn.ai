@@ -3,7 +3,7 @@
 masterprompt v7.1 als bindende standaard (systeemprompt = §17, letterlijk). Berekent niets: alle getallen staan al in de
 feiten. Het contract met het bouwscript staat in kit/CONTENT_V71.md: veldnamen, aantallen en vaste vormen moeten daarmee
 gelijk blijven. Er is geen intake meer (v7.1 §5): de intake wordt niet aan de AI gegeven."""
-import json, os, re, sys
+import json, os, re, sys, threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -128,7 +128,7 @@ GROEPEN = ('A', 'B', 'C', 'D', 'E')
 
 
 TL = obj(titel=S, label=S)
-PATCH = obj(patch=arr(obj(pad=S, waarde=S)))   # herschrijfronde: pad -> nieuwe waarde (lijst/object als JSON-tekst)
+PATCH = arr(obj(pad=S, waarde=S))   # herschrijfronde: pad -> nieuwe waarde (lijst/object als JSON-tekst)
 
 
 def schema(groep, facts=None):
@@ -703,6 +703,26 @@ elif _E:
 LAGER = {'max': 'xhigh', 'xhigh': 'high', 'high': 'medium', 'medium': 'low'}
 
 
+# Prompt-cache: alles vóór het breakpoint is voor elke aanroep (K, A t/m E, patches, alle rondes) byte-gelijk: systeemprompt,
+# FEITEN en één gedeeld JSON-schema (een schema per groep zou het voorvoegsel per groep anders maken). Het groepseigen deel
+# (opdracht, herstel, welke sleutel) staat in het user-bericht erna. TTL 1 uur: de herschrijfronde start meestal meer dan
+# 5 minuten na de vorige lees-aanroep (A op high duurt ±7 minuten), en bij 5 minuten zou dat een tweede schrijfbeurt kosten.
+CACHE = {'type': 'ephemeral', 'ttl': '1h'}
+SCHEMA_ALLES = {'type': 'object', 'properties': {g: schema(g) for g in ('K',) + GROEPEN + ('patch',)}, 'required': [], 'additionalProperties': False}
+TOTAAL, _LOCK = Counter(), threading.Lock()
+
+
+def systeem(feiten):
+    return [{'type': 'text', 'text': SYSTEEM}, {'type': 'text', 'text': feiten, 'cache_control': CACHE}]
+
+
+def tokenregel():
+    """Eindregel per run: aanroepen en tokens (invoer = niet uit de cache)."""
+    t = TOTAAL
+    return (f"schrijflaag totaal: {t['aanroepen']} aanroepen · invoer {t['invoer']} · cache gelezen {t['gelezen']} · "
+            f"cache geschreven {t['geschreven']} · uitvoer {t['uitvoer']}")
+
+
 class Afgekapt(RuntimeError):
     """Antwoord eindigde op max_tokens (denkwerk telt mee in de 64k): nooit stil op dezelfde manier opnieuw."""
 
@@ -711,17 +731,15 @@ def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=pr
     """Eén aanroep. groep = K, A t/m E of 'patch:<G>'; extra = herstelopdracht (patch of volledige herschrijving)."""
     g = groep.split(':')[-1]
     vorm = 'patch' if groep.startswith('patch') else g
-    msgs = [{'role': 'user', 'content': [{'type': 'text', 'text': feiten, 'cache_control': {'type': 'ephemeral'}},
-                                         {'type': 'text', 'text': opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')}]}]
+    msgs = [{'role': 'user', 'content': opdracht(g, f, kern) + (('\n\n' + extra) if extra else '')
+             + f'\n\nANTWOORD: één JSON-object met alleen de sleutel "{vorm}" (zie het schema); laat de andere sleutels weg.'}]
     import anthropic, time
     t0 = time.time()
     for poging in range(4):   # de SDK herhaalt geen fout die midden in een stream komt (api_error/overloaded) → zelf doen
         try:
             with client.beta.messages.stream(
-                model=MODEL, max_tokens=64000,
-                system=[{'type': 'text', 'text': SYSTEEM, 'cache_control': {'type': 'ephemeral'}}],
-                messages=msgs,
-                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': schema(vorm, f)}},
+                model=MODEL, max_tokens=64000, system=systeem(feiten), messages=msgs,
+                output_config={'effort': effort, 'format': {'type': 'json_schema', 'schema': SCHEMA_ALLES}},
                 betas=['server-side-fallback-2026-07-01'], extra_body={'fallbacks': 'default'},
             ) as stream:
                 msg = stream.get_final_message()
@@ -733,13 +751,20 @@ def _call(client, groep, f, feiten, kern=None, effort='high', extra=None, log=pr
             log(f'schrijflaag {groep}: API-fout ({e.__class__.__name__} {status}), poging {poging + 2} over {30 * (poging + 1)}s')
             time.sleep(30 * (poging + 1))
     u = msg.usage
-    log(f"schrijflaag {groep} ({effort}, {time.time() - t0:.0f}s, {msg.stop_reason}): in {u.input_tokens} (cache gelezen {u.cache_read_input_tokens or 0}, "
-        f"cache geschreven {getattr(u, 'cache_creation_input_tokens', 0) or 0}) · uit {u.output_tokens}")
+    tel = dict(aanroepen=1, invoer=u.input_tokens or 0, gelezen=u.cache_read_input_tokens or 0,
+               geschreven=getattr(u, 'cache_creation_input_tokens', 0) or 0, uitvoer=u.output_tokens or 0)
+    with _LOCK:
+        TOTAAL.update(tel)
+    log(f"schrijflaag {groep} ({effort}, {time.time() - t0:.0f}s, {msg.stop_reason}): in {tel['invoer']} (cache gelezen {tel['gelezen']}, "
+        f"cache geschreven {tel['geschreven']}) · uit {tel['uitvoer']}")
     if msg.stop_reason == 'refusal':
         raise RuntimeError(f'schrijflaag {groep}: geweigerd ({getattr(msg, "stop_details", None)})')
     if msg.stop_reason == 'max_tokens':
         raise Afgekapt(f'schrijflaag {groep}: afgekapt op max_tokens bij effort {effort} (uit {u.output_tokens} tokens)')
-    return json.loads(''.join(b.text for b in msg.content if b.type == 'text')), u
+    data = json.loads(''.join(b.text for b in msg.content if b.type == 'text'))
+    if not isinstance(data, dict) or vorm not in data:
+        raise RuntimeError(f'schrijflaag {groep}: antwoord zonder sleutel "{vorm}"')
+    return data[vorm], u
 
 
 def _schrijf_een(client, groep, f, feiten, kern, effort, extra=None, log=print):
@@ -886,7 +911,7 @@ def schrijf(f, intake=None, groepen=GROEPEN, vorige=None, correcties=None, log=p
             res, _ = fu.result()
             if soort == 'patch':
                 try:
-                    out[g] = pas_patch(vorige[g], res.get('patch') or [], paden, schema(g))
+                    out[g] = pas_patch(vorige[g], res or [], paden, schema(g))
                 except ValueError as e:   # geweigerd: de groep blijft zoals hij was, de volgende controle vindt het opnieuw
                     log(f'schrijflaag {g}: patch geweigerd ({e})')
             elif _past(schema(g), res):
