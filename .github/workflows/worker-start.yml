@@ -1,0 +1,28 @@
+# Start de Blueprint-worker nog? Draait bij elke push die blueprint-worker/ raakt.
+# Aanleiding (22 dec 2026): een opruimcommit haalde een bestand weg dat writer.py bij het
+# opstarten leest; elke generatie mislukte tot iemand de foutmail zag. Deze controle
+# faalt binnen een minuut en mailt wie pushte.
+name: worker-start
+on:
+  push:
+    branches: [main, Staging]
+    paths: ['blueprint-worker/**', '.github/workflows/worker-start.yml']
+  pull_request:
+    paths: ['blueprint-worker/**']
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: blueprint-worker/requirements.txt
+      - run: pip install -q -r blueprint-worker/requirements.txt
+      # Zelfde invoer als de runner: importeert alles wat worker.py bij het opstarten nodig heeft.
+      - run: python -c "import writer, datalaag; print('worker start ok')"
+        working-directory: blueprint-worker
