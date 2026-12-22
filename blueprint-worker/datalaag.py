@@ -137,22 +137,45 @@ def pijl(k):
     return ' → '.join(map(str, k))
 
 
+# Notatie zoals in Elly's decembervoorbeelden (Elly 12): "8 · 4 · 1987→25→7 · som 8+4+7=19→10→1", een meestergetal aan het eind
+# van een reeks met "(meestergetal, blijft staan)"; bij een naamdeel kort "(meestergetal)" (EN overal "(master number, stays)").
+MEESTER_LAB = {'nl': ' (meestergetal, blijft staan)', 'en': ' (master number, stays)'}
+NAAMDEEL_MEESTER = {'nl': ' (meestergetal)', 'en': ' (master number, stays)'}
+
+
+def _reeks(k, pijl_=' → ', lab=None):
+    return pijl_.join(map(str, k)) + ((lab or MEESTER_LAB[LANG]) if k[-1] in MEESTERS else '')
+
+
 def datum_stappen(d, m, j):
     delen = [keten(d), keten(m), keten(j)]
     vals = [k[-1] for k in delen]
     tot = keten(sum(vals))
-    return f"{' · '.join(pijl(k) for k in delen)} · {' + '.join(map(str, vals))} = {pijl(tot)}", tot[-1]
+    return f"{' · '.join(_reeks(k, '→') for k in delen)} · {'sum' if LANG == 'en' else 'som'} {'+'.join(map(str, vals))}={_reeks(tot, '→')}", tot[-1]
+
+
+def gd_stappen(d):
+    """Geboortedag: NL "20→2", onder de 10 "geboren op de 8e"; EN "24 → 2+4 = 6", onder de 10 "born on the 8th"."""
+    if d < 10:
+        return f"born on the {d}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(d, 'th')}" if LANG == 'en' else f'geboren op de {d}e'
+    if LANG == 'nl' or d in MEESTERS:
+        return _reeks(keten(d), '→')
+    return f"{d} → {'+'.join(str(d))} = {_reeks(keten(sum(map(int, str(d)))))}"
 
 
 def naam_stappen(naam, welke):
+    """NL "TEST 10 → 1 · PERSOON 39 → 12 → 3 · samen 4"; EN "TEST 10 → 1 · PERSOON 39 → 12 → 3 · 1 + 3 = 4",
+    bij klinkers en medeklinkers in het Engels "E = 5 · EOO = 17 → 8"."""
     val, sub = naamgetal(naam, welke)
+    en = LANG == 'en'
     items = []
     for deel, (red, s) in zip(naamdelen(naam), sub):
         kl, mk = splits(deel)
-        letters = normaliseer(deel) if welke == 'uitdrukking' else (' '.join(kl if welke == 'zielenurge' else mk) or '—')
-        items.append(f'{letters} {pijl(keten(s))}' if s != red else f'{letters} = {s}')
+        letters = normaliseer(deel) if welke == 'uitdrukking' else (''.join(kl if welke == 'zielenurge' else mk) or '—')
+        items.append(f"{letters}{' = ' if en and welke != 'uitdrukking' else ' '}{_reeks(keten(s), lab=NAAMDEEL_MEESTER[LANG])}")
     reds = [r for r, _ in sub]
-    return f"{' · '.join(items)} · {' + '.join(map(str, reds))} = {pijl(keten(sum(reds)))}", val
+    eind = _reeks(keten(sum(reds)))
+    return f"{' · '.join(items)} · " + (f"{' + '.join(map(str, reds))} = {eind}" if en else f'samen {eind}'), val
 
 
 def deg(l):
@@ -276,7 +299,7 @@ def bouw(order, vandaag=None):
         aspecten_alle=[f"{a['a']} {a['type']} {a['b']} (orb {a['orb']}°)" for a in chart['aspecten']],
         aspecten_tabel=aspecten_tabel, asc_marge_min=chart['asc_tekenwissel_marge_min'],
         gevoelig=gevoelig, asc_grens=asc_grens, wankel=sorted(wankel), tijdnoot_nodig=tijdnoot_nodig,
-        levenspad=LP, lp_stappen=lp_stappen, geboortedag=reduceer(d), gd_stappen=pijl(keten(d)),
+        levenspad=LP, lp_stappen=lp_stappen, geboortedag=reduceer(d), gd_stappen=gd_stappen(d),
         pj=PJ, pj_jaar=vandaag.year, pj_stappen=datum_stappen(d, mo, vandaag.year)[0],
         pj2=PJ2, pj2_jaar=vandaag.year + 1, pj2_stappen=datum_stappen(d, mo, vandaag.year + 1)[0],
         ondertoon=ondertoon, naamgetallen=naamgetallen, groei=groeigetallen(naam, d, mo, y), maanden=maanden,
@@ -308,9 +331,10 @@ def v7(f, order, chart, tz, onbekend):
         p['gebied'] = G[p['huis']]
     f['zuidknoop']['gebied'] = G[f['zuidknoop']['huis']]
     # tijd in wereldtijd (UT) en of de zomertijd gold (voor de geboortetijdnoot)
-    hh, mm_ = map(int, order['tijd'].split(':'))
-    ut = (hh * 60 + mm_ - round(tz * 60)) % 1440
-    f['ut_tijd'] = f'{ut // 60:02d}:{ut % 60:02d}'
+    geb = datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M')
+    utd = geb - timedelta(minutes=round(tz * 60))
+    f['ut_tijd'] = utd.strftime('%H:%M')
+    f['ut_datum'] = f'{utd.day} {MAANDEN[utd.month - 1]}' if utd.date() != geb.date() else ''   # Elly 12: "(22:10 wereldtijd, UT, op 7 april)"
     y = int(order['datum'][:4])
     zone = ZoneInfo(order.get('tz') or 'Europe/Amsterdam')
     dst = zone.dst(datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M'))
@@ -395,8 +419,17 @@ def tijdnoot_v7(f, order):
     if not f['tijdnoot_nodig']:
         return ''
     ams = (order.get('tz') or 'Europe/Amsterdam') == 'Europe/Amsterdam'
-    zone = ('Dutch time' if ams else 'local time') if en else ('Nederlandse tijd' if ams else 'lokale tijd')
-    ut = f"{f['ut_tijd']} Universal Time, UT" if en else f"{f['ut_tijd']} wereldtijd, UT"
+    # Elly 12: NL "Nederlandse wintertijd/zomertijd" (vóór 1977 had Nederland geen zomertijd: "Nederlandse tijd");
+    # EN zoals de Engelse voorbeelden: "(… UT; in June 1984 Italy was on summer time, UTC+2)", "… had no summer time in 1965"
+    zomer, jaar = f.get('zomertijd'), f.get('jaar') or 9999
+    zone = ('Dutch time' if ams else 'local time') if en else \
+        ((('Nederlandse zomertijd' if zomer else 'Nederlandse wintertijd') if jaar >= 1977 else 'Nederlandse tijd') if ams else 'lokale tijd')
+    dag = f.get('ut_datum')
+    ut = (f"{f['ut_tijd']} Universal Time, UT" + (f', on {dag}' if dag else '')) if en else \
+        (f"{f['ut_tijd']} wereldtijd, UT" + (f', op {dag}' if dag else ''))
+    if en and ams and f.get('maand'):
+        ut += (f"; in {MAANDEN[f['maand'] - 1]} {jaar} the Netherlands was on {'summer' if zomer else 'standard'} time, UTC+{int(f['tz'])}"
+               if jaar >= 1977 else f'; the Netherlands had no summer time in {jaar}')
     zinnen = [f"the starting point is the time given, {f['geboortetijd']} {zone} ({ut})." if en else
               f"uitgangspunt is de doorgegeven tijd, {f['geboortetijd']} {zone} ({ut})."]
     if tn['zekerheid'] == 'ongeveer':
@@ -428,8 +461,8 @@ def tijdnoot_v7(f, order):
         m = T[tn['marge_asc_min']] if tn['marge_asc_min'] < len(T) else str(tn['marge_asc_min'])
         zinnen.append(f"Your Ascendant stays {f['asc']['teken']} within {m} minutes earlier or later." if en else
                       f"Je Ascendant blijft {f['asc']['teken']} binnen {m} minuten eerder of later.")
-    zinnen.append('If you know your exact time from your birth certificate, it is worth checking. Small differences of one arc minute with other '
-                  'programs arise because we truncate arc minutes.' if en else
+    zinnen.append('If you know your exact time from your birth certificate, it is worth checking. Differences of one arc minute from other '
+                  'programs are because we truncate arc minutes.' if en else
                   'Ken je je exacte tijd uit de geboorteakte, dan is het de moeite waard die na te gaan. Kleine verschillen van één boogminuut '
                   "met andere programma's ontstaan doordat wij boogminuten afkappen.")
     return ' '.join(zinnen)
@@ -521,7 +554,13 @@ def _wankel(chart):
 
 if __name__ == '__main__':
     # zelftest tegen de voorbeelden uit masterprompt v4 (sectie 3.2) en de tijdzoneregel (3.1)
-    assert datum_stappen(15, 8, 2026) == ('15 → 6 · 8 · 2026 → 10 → 1 · 6 + 8 + 1 = 15 → 6', 6)
+    assert datum_stappen(15, 8, 2026) == (('15→6 · 8 · 2026→10→1 · sum 6+8+1=15→6' if LANG == 'en' else '15→6 · 8 · 2026→10→1 · som 6+8+1=15→6'), 6)
+    assert datum_stappen(29, 6, 2027)[0].endswith('2027→11' + MEESTER_LAB[LANG] + (' · sum ' if LANG == 'en' else ' · som ') + '11+6+11=28→10→1')
+    assert gd_stappen(8) == ('born on the 8th' if LANG == 'en' else 'geboren op de 8e') and gd_stappen(20) == ('20 → 2+0 = 2' if LANG == 'en' else '20→2')
+    assert gd_stappen(29) == ('29 → 2+9 = 11' if LANG == 'en' else '29→11') + MEESTER_LAB[LANG]
+    assert naam_stappen('Test Persoon', 'uitdrukking')[0] == ('TEST 10 → 1 · PERSOON 39 → 12 → 3 · 1 + 3 = 4' if LANG == 'en'
+                                                              else 'TEST 10 → 1 · PERSOON 39 → 12 → 3 · samen 4')
+    assert naam_stappen('Test Persoon', 'zielenurge')[0] == ('E = 5 · EOO = 17 → 8 · 5 + 8 = 13 → 4' if LANG == 'en' else 'E 5 · EOO 17 → 8 · samen 13 → 4')
     assert datum_stappen(15, 8, 2027)[1] == 7   # 2027 → 11 blijft meestergetal: 6 + 8 + 11 = 25 → 7
     assert keten(38) == [38, 11]
     assert tz_offset('Europe/Amsterdam', '1972-07-10', '14:00') == 1.0

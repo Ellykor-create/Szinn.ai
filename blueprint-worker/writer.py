@@ -83,12 +83,13 @@ FRASES_NL = dict(
     patroon_open='Misschien herken je een van deze patronen, misschien ook niet.', tot_slot_rx=r'^Misschien ben je .+ én .+ tegelijk\.$',
     tot_slot_vorm='"Misschien ben je [X] én [Y] tegelijk."', concrete_stap='Een concrete stap: ', herhaling='Een moment dat kan terugkeren: ',
     groei='Je groei kan liggen in ', zielstaak='dan kan je zielstaak hier liggen: ', generatie='Een generatielaag.', groeirichting='Je groeirichting: ',
-    gevoelig='Een gevoelige plek: ', mc='Je richting in de wereld: ', samengevat='In gewone woorden: ', zin_mee='Wat je jezelf nu kunt geven: ',
-    past_bij='Past bij ', drama='dramadriehoek', shifts=('Maker', 'Uitdager', 'Coach'), knopenas='Je knopenas.', moment='Het moment.',
+    gevoelig='Een gevoelige plek: ', mc='Je richting in de wereld: ', samengevat='In gewone woorden, {R}: ', zin_mee='Wat je jezelf nu kunt geven: ',
+    drama='dramadriehoek', shifts=('Maker', 'Uitdager', 'Coach'), knopenas='Je knopenas.', moment='Het moment.',
+    prompts_astro='1 = het drieluik, 2 = de knopenas (onderwerp "Mijn richting"), 3 = een vrij onderwerp: de nauwste spanning of de yod',
     retro_open='Bij jouw geboorte gingen ', ritme=('Ochtend', 'Focus', 'Lichaam & ritme', 'Hart & verbinding', 'Avond & herstel', 'Seizoen'),
     tikkun=('Kernthema', 'Herhalingspatroon', 'Groei', 'Zielstaak'), gaven=('Intuïtie', 'Verbeeldingskracht', 'Geheugen', 'Redeneren', 'Perceptie', 'Wilskracht'),
     rijen=('Elementen', 'Kernidentiteit', 'Emotioneel kompas', 'Zielrichting', 'Levensthema', 'Naamgetallen', 'Tikkun', 'Bijzonder', 'Geboortetijd'),
-    naam_pre=('Hoe je je talenten inzet: ', 'Wat je van binnen verlangt: ', 'Hoe anderen je ervaren: '),
+    naam_pre=('Hoe je je talenten inzet: ', 'Wat je vanbinnen verlangt: ', 'Hoe je overkomt: '),
     bronnen=('Sri Sri Ravi Shankar', 'Napoleon Hill', 'Debra Silverman', 'Michael Singer', 'Robert Edward Grant', 'Joe Dispenza', 'Matias De Stefano', 'Sean Clayton'),
     dicht='heel dicht', aspect='"valt samen met" (conjunctie), "steunt" (driehoek en sextiel), "schuurt met" (vierkant), "staat tegenover" (oppositie)',
     element_naam=dict(vuur='vuur', lucht='lucht', water='water', aarde='aarde'),
@@ -99,12 +100,13 @@ FRASES_EN = dict(
     patroon_open='Perhaps you recognise one of these patterns, perhaps not.', tot_slot_rx=r'^Perhaps you are .+ and .+ at once\.$',
     tot_slot_vorm='"Perhaps you are [X] and [Y] at once."', concrete_stap='A concrete step: ', herhaling='A moment that can return: ',
     groei='Your growth may lie in ', zielstaak='and your soul task may lie here: ', generatie='A generational layer.', groeirichting='Your direction of growth: ',
-    gevoelig='A sensitive spot: ', mc='Your direction in the world: ', samengevat='Put simply: ', zin_mee='What you can give yourself now: ',
-    past_bij='Suits ', drama='drama triangle', shifts=('Creator', 'Challenger', 'Coach'), knopenas='Your nodal axis.', moment='The moment.',
+    gevoelig='A sensitive spot: ', mc='Your direction in the world: ', samengevat='In plain words, {R}: ', zin_mee='What you can give yourself now: ',
+    drama='drama triangle', shifts=('Creator', 'Challenger', 'Coach'), knopenas='Your nodal axis.', moment='The moment.',
+    prompts_astro='1 = het drieluik, 2 = een vrij onderwerp: de nauwste spanning of de yod, 3 = de knopenas (onderwerp "My direction")',
     retro_open='When you were born, ', ritme=('Morning', 'Focus', 'Body & rhythm', 'Heart & connection', 'Evening & recovery', 'Season'),
     tikkun=('Core theme', 'Repeating pattern', 'Growth', 'Soul task'), gaven=('Intuition', 'Imagination', 'Memory', 'Reasoning', 'Perception', 'Willpower'),
-    rijen=('Elements', 'Core identity', 'Emotional compass', 'Soul direction', 'Life theme', 'Name numbers', 'Tikkun', 'Notable', 'Birth time'),
-    naam_pre=('How you use your talents: ', 'What you long for inside: ', 'How others experience you: '),
+    rijen=('Elements', 'Core identity', 'Emotional compass', 'Soul direction', 'Life theme', 'Name numbers', 'Tikkun', 'Special', 'Birth time'),
+    naam_pre=('How you use your talents: ', 'What you long for inside: ', 'How you come across: '),
     bronnen=FRASES_NL['bronnen'],
     dicht='very close', aspect='"meets" (conjunction), "supports" (trine and sextile), "rubs against" (square), "is opposite" (opposition)',
     element_naam=dict(vuur='fire', lucht='air', water='water', aarde='earth'),
@@ -204,7 +206,7 @@ OPDRACHT = {
 - integratie.gaven: PRECIES 6, in deze volgorde: {gaven}. tekst = 2 à 3 zinnen, 20 tot 35 woorden: hoe deze gave bij {R} oplicht en één concrete oefening; bron = de plaatsing of het getal in gewone woorden.
 - integratie.adem: "De adem als sleutel": tekst = 3 à 4 zinnen, 40 tot 55 woorden, die begint met een herkenbaar moment ("Merk je dat ...?") en een ademoefening van hooguit een minuut geeft; bron = de plaatsingen.
 - integratie.praktijken: PRECIES 7 dagelijkse praktijken. titel = 2 tot 5 woorden; tekst = 1 à 2 zinnen, 10 tot 22 woorden; bron = plaatsing of getal in gewone woorden. Minstens één voor het zwakste element, één voor de Noordknoop en één voor een ontbrekend getal (untrained muscle).
-- integratie.prompts: PRECIES 6; 1 t/m 3 astrologie (1 = het drieluik, 2 = de nauwste spanning, 3 = de knopenas), 4 t/m 6 schaduwwerk. onderwerp = 2 tot 4 woorden in de ik-vorm ("Wie ik ben", "Mijn spanning", "Mijn richting", "Uit de loop stappen"). tekst = 35 tot 60 woorden in de ik-vorm. Prompt 1 begint precies met "{ik_ben} ({geboortedatum}, {geboortetijd}, {geboorteplaats})."; de andere beginnen met "{ik_ben}". Noem alleen de voornaam, geen andere persoonsgegevens. Elke prompt vraagt de AI om vragen te stellen, één tegelijk, zonder advies. Prompt 6 noemt letterlijk het "reactiepatroon uit de {drama}" en "welke verschuiving dan bij me past: naar {shift1}, {shift2} of {shift3}". Ook in de prompts geen graden, huisnummers of aspectnamen: schrijf "schuurt met", "steunt".
+- integratie.prompts: PRECIES 6; 1 t/m 3 astrologie ({prompts_astro}), 4 t/m 6 schaduwwerk. onderwerp = 2 tot 4 woorden in de ik-vorm ("Wie ik ben", "Mijn richting", "Uit de loop stappen" zijn vast; bedenk voor het vrije onderwerp en voor 4 en 5 een eigen kop). tekst = 35 tot 60 woorden in de ik-vorm. Prompt 1 begint precies met "{ik_ben} ({geboortedatum}, {geboortetijd}, {geboorteplaats})."; de andere beginnen met "{ik_ben}". Noem alleen de voornaam, geen andere persoonsgegevens. Elke prompt vraagt de AI om vragen te stellen, één tegelijk, zonder advies. Prompt 6 noemt letterlijk het "reactiepatroon uit de {drama}" en "welke verschuiving dan bij me past: naar {shift1}, {shift2} of {shift3}". Ook in de prompts geen graden, huisnummers of aspectnamen: schrijf "schuurt met", "steunt".
 - integratie.maanden: PRECIES 6, in de volgorde van de KALENDER. titel = 1 tot 4 woorden bij het maandgetal ("Samen", "Een eigen stap"). vraagt = één zin van 8 tot 15 woorden over wat het persoonlijke maandgetal vraagt, binnen het Persoonlijk Jaar. transits = lopende tekst (de maandkaart telt als één alinea: hooguit één voorzichtig woord). Per transit uit de lijst van die maand: "Op [datum zonder jaartal] [transitplaneet] [aspectwoord] je [natale punt]", met de reeks uit de KALENDER in gewone woorden ("voor de tweede van drie keer: in juli, nu, en voor het laatst in april"; staat er "eenmalig" of "één keer", zeg dat; bij "bijna exact" noem je toch het aspectwoord en schrijf je dat de planeet er {dicht} bij komt en omkeert (bijvoorbeeld "steunt je Jupiter bijna: hij komt {dicht} bij en keert dan om"), nooit "exact" en nooit een telling), en direct daarna één korte betekeniszin die niets veronderstelt. Die betekeniszin bevat één van deze woorden: kan, kun, mag, zou, wellicht, nodigt (Engels: can, could, may, might, perhaps, invites). Wissel af: "nodigt je uit" en "mag" samen hooguit drie keer in de hele kalender, en geen twee betekeniszinnen beginnen hetzelfde. Houd de reeks kort (één bijzin, geen opsomming van alle data als dat niet hoeft). De betekeniszin zegt in gewone woorden waar het over gaat, vanuit wat die planeet en dat punt betekenen ("Je mag nu afronden wat je over je eigen kracht hebt geleerd.", "Dit nodigt je uit om je gevoel hardop te zeggen."). Kopieer deze voorbeeldzinnen niet: elke betekeniszin is anders en gaat over deze planeet en dit punt, want hele zinnen die in elke Blueprint terugkomen worden afgekeurd als overname. Nooit een vage zin als "Dit thema krijgt nu ruimte": de lezer weet niet welk thema. Aspectwoorden: {aspect}. Daarna de nieuwe en de volle maan, elk in een halve zin met teken en levensgebied (of "vlak bij je [punt]"). Datums precies zoals in de lijst. Is er geen transit, begin dan met "Een maand zonder grote bewegingen op je kaart." Lengte 50 tot 170 woorden.""",
 'E': """GROEP E · Schaduwkanten + ankers, Inner Permissions, quotepagina Integratie, 13 Verdieping, inspiratiebronnen, Tot slot, achterkant
 - schaduw: PRECIES 3 schaduwkaarten die aansluiten op de valkuilen. titel = herkenbaar gedrag, 2 tot 4 woorden, geen oordeel ("Alles nu willen"); eruitzien = 1 zin, 12 tot 22 woorden (het vaste label "{label_eruit}" zet het bouwscript ervoor: schrijf het label zelf niet); themas = alleen gegevens uit de feiten in gewone woorden, 4 tot 14 woorden, geen nieuwe duiding ("Ascendant, Venus en Mars in Ram."); kracht = één woord met punt en dan één zin, samen 8 tot 18 woorden ("Moed en daadkracht. Jij komt in beweging waar anderen blijven hangen."); anker = één kleine, uitvoerbare oefening, 6 tot 16 woorden, zonder belofte dat het een patroon oplost.
@@ -212,11 +214,11 @@ OPDRACHT = {
 - permissions: PRECIES 8 Inner Permissions, twee per element in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water (element = vuur, lucht, water of aarde). tekst begint met "{permissie}" en is 6 tot 16 woorden; uitleg = "Voor [plaatsing in gewone woorden]." (een plaatsing in een teken van dat element, of het enige of ontbrekende element: "Voor Jupiter in Waterman, je enige lucht."). Noem je een levensgebied, dan alleen het levensgebied dat in PLANETEN achter díe planeet staat, nooit dat van een andere planeet.
 - zin_mee: "De zin om mee te nemen": 2 zinnen, 40 tot 60 woorden. De eerste begint met "{R}, " (de kernzin); de tweede begint met "{zin_mee}" (de groeizin).
 - integratie_quote: 1 à 2 zinnen, 14 tot 25 woorden, voor de quotepagina Integratie.
-- bijzonderheden: "Jouw verdieping: de bijzonderheden van je kaart". intro = 1 à 2 zinnen, 15 tot 25 woorden, begint met "{R}, ". punten = PRECIES 4: kop + tekst (25 tot 45 woorden). Kop 1 en 2 zijn de twee opvallendste dingen in de kaart (2 tot 6 woorden, eindigt op een punt: "Drie planeten in Ram."); kop 3 is precies "{knopenas}"; kop 4 is precies "{moment}" (het lopende en volgende Persoonlijk Jaar en de grootste transits van dit halfjaar). Bij punt 1 hoort een vraag om mee te leven.
+- bijzonderheden: "Jouw verdieping: de bijzonderheden van je kaart". intro = 1 à 2 zinnen, 15 tot 25 woorden, begint met "{R}, ". punten = PRECIES 5: kop + tekst (25 tot 45 woorden). Kop 1 t/m 3 zijn de drie opvallendste dingen in de kaart (2 tot 6 woorden, eindigt op een punt: "Drie planeten in Ram."); kop 4 is precies "{knopenas}"; kop 5 is precies "{moment}" (het lopende en volgende Persoonlijk Jaar en de grootste transits van dit halfjaar). Bij punt 1 hoort een vraag om mee te leven.
 - tot_slot: de persoonlijke slotalinea's van 13: PRECIES 2 alinea's, elk 35 tot 50 woorden. De eerste begint met "{R}, " (kernzin, dan "Wat mag groeien: "); de tweede gaat over het Levenspad en de twee Persoonlijke Jaren en eindigt precies op "{signatuur}".
-- inspiratie: PRECIES 8 zinnen, één per inspiratiebron in deze vaste volgorde: {bronnen}. Elke zin begint met "{past_bij}" en is 6 tot 20 woorden, en koppelt de bron aan een plaatsing of getal van {R} (de beschrijving van de bron zelf is vaste tekst).
+- inspiratie: PRECIES 8 zinnen, één per inspiratiebron in deze vaste volgorde: {bronnen}. Elke zin is 6 tot 20 woorden en koppelt de bron aan een plaatsing of getal van {R} (de beschrijving van de bron zelf is vaste tekst).
 - tot_slot_quote: de quote van de fotopagina Tot slot, precies in de vorm {tot_slot_vorm}, X en Y uit de kernzin, elk 2 tot 5 woorden.
-- achterkant: PRECIES 2 alinea's, samen 60 tot 80 woorden. De eerste begint met "{R}, " en gaat over Zon, Maan en Ascendant als karakter; de tweede over het Levenspad (met de vaste titel) en de grote lijn naar de groeirichting. Geen graden, geen huizen.
+- achterkant: PRECIES 2 alinea's, samen 45 tot 80 woorden. De eerste begint met "{R}, " en gaat over Zon, Maan en Ascendant als karakter; de tweede over het Levenspad (met de vaste titel) en de grote lijn naar de groeirichting. Geen graden, geen huizen.
 - mail: 2 à 3 zinnen voor de afleveringsmail, met minstens één anker uit de kaart in herkenningstaal (bv. het Levenspad of de Noordknoop). Geen aanhef, geen afsluiting, geen citaten.
 - dagfocus: één korte zin (hooguit 12 woorden) als dagelijkse focus voor het dashboard.
 - gedachten: PRECIES 7 onbewuste gedachten voor het overzichtsblad. gedachte = een overtuiging in de ik-vorm, hooguit 10 woorden, zonder aanhalingstekens; plaatsing = de bron uit de FEITEN in gewone woorden, hooguit 10 woorden (geen huisnummer, geen graad). Elke gedachte een andere bron; samen ook iets uit de numerologie.""",
@@ -281,7 +283,7 @@ van een astroloog; namen staan alleen in de vaste inspiratiebronnen.
     richting"), 4 elementkaarten, 10 reflectievragen, 7 praktijken, 6 AI-prompts,
     8 Inner Permissions, 6 kalendermaanden met per transit één korte betekeniszin.
 11. Tot slot: "Misschien ben je [X] én [Y] tegelijk." (EN: "Perhaps you are [X] and [Y]
-    at once."). Achterkant: twee alinea's, samen 60 tot 80 woorden, met de naam.
+    at once."). Achterkant: twee alinea's, samen 45 tot 80 woorden, met de naam.
 12. Geen zin van 14 woorden of meer uit een andere Blueprint. Schrijf elke klant opnieuw.
 13. Signatuur "Remember who you are." Nooit "Je was nooit verloren…" of
     "110 Life & Business Awareness".
@@ -299,9 +301,9 @@ van een astroloog; namen staan alleen in de vaste inspiratiebronnen.
     geen levensgebieden; de kernzin zonder Ascendant. Cadeau via route B: schaduwkanten
     nog zachter.
 18. Praktijken: minstens één voor het zwakste element, één voor de Noordknoop, één voor
-    het ontbrekende getal. Prompts: drie astrologie (drieluik, nauwste spanning,
-    knopenas), drie schaduwwerk (prompt 06 met Maker, Uitdager of Coach), alleen de
-    voornaam. Inner Permissions: twee per element. Per inspiratiebron één zin "Past bij …".
+    het ontbrekende getal. Prompts: drie astrologie (drieluik, knopenas en een vrij
+    onderwerp, zoals de nauwste spanning of de yod), drie schaduwwerk (prompt 06 met
+    Maker, Uitdager of Coach), alleen de voornaam. Inner Permissions: twee per element. Per inspiratiebron één zin.
 19. Verder uit sectie 6: een teken alleen bij zijn eigen element; Mars is geen zware
     planeet; "vlak bij elkaar" alleen binnen ongeveer 8°; controleer elke "ook" en
     "net als"; Jupiter heeft een cyclus van ongeveer twaalf jaar; geen leeftijdsfasen als
@@ -597,7 +599,7 @@ def opdracht(groep, f, kern=None):
     # onbekende tijd: 12:00 is alleen de rekentijd; in prompt 01 zou een chatbot er alsnog huizen mee uitrekenen
     tijd = ('time of birth unknown' if LANG == 'en' else 'geboortetijd onbekend') if f.get('tijd_onbekend') else f['geboortetijd']
     vals = dict(FR, R=f['roepnaam'], geboortedatum=f['geboortedatum'], geboortetijd=tijd, geboorteplaats=f['geboorteplaats'],
-                een_zin=FR['een_zin'].format(R=f['roepnaam']), ik_ben=FR['ik_ben'].format(R=f['roepnaam']),
+                een_zin=FR['een_zin'].format(R=f['roepnaam']), ik_ben=FR['ik_ben'].format(R=f['roepnaam']), samengevat=FR['samengevat'].format(R=f['roepnaam']),
                 shift1=FR['shifts'][0], shift2=FR['shifts'][1], shift3=FR['shifts'][2],
                 **{k: ', '.join(FR[k]) for k in ('ritme', 'tikkun', 'gaven', 'rijen', 'bronnen')},
                 naam_pre=' / '.join(f'"{x}"' for x in FR['naam_pre']))
@@ -679,7 +681,7 @@ AANTAL = {'A': [('karakter', 6), ('valkuilen', 6), ('talenten', 6), ('elementen.
           'B': [('opvalt', 5), ('patroonkaarten', 2), ('knopen', 2), ('tikkun', 4), ('overzicht.rijen', 9)],
           'C': [('num.lp', 2), ('num.pj', 2), ('flow.kaarten', 3), ('flow.vragen', 5), ('reflectie', 10), ('ritme.kaarten', 6)],
           'D': [('integratie.gaven', 6), ('integratie.praktijken', 7), ('integratie.prompts', 6), ('integratie.maanden', 6)],
-          'E': [('schaduw', 3), ('permissions', 8), ('bijzonderheden.punten', 4), ('tot_slot', 2), ('inspiratie', 8), ('achterkant', 2), ('gedachten', 7)]}
+          'E': [('schaduw', 3), ('permissions', 8), ('bijzonderheden.punten', 5), ('tot_slot', 2), ('inspiratie', 8), ('achterkant', 2), ('gedachten', 7)]}
 
 
 STOP = set("""ander zijn wordt worden heeft hebben kunnen zoals omdat terwijl wanneer waarin welke andere anderen altijd eigen eerst samen tussen zonder
@@ -899,7 +901,7 @@ def vormcontrole(groepen, f, leesbaar=True):
             for pad, t in (('num.lp[0]', (c['num']['lp'] or [''])[0]), ('num.pj[0]', (c['num']['pj'] or [''])[0]), ('flow.alinea', c['flow']['alinea']),
                            ('ritme.alinea', c['ritme']['alinea']), ('deel3_quote', c['deel3_quote'])):
                 _begint(p, pad, t, f'{R}, ')
-            _begint(p, 'num.samengevat', c['num']['samengevat'], FR['samengevat'])
+            _begint(p, 'num.samengevat', c['num']['samengevat'], FR['samengevat'].format(R=R))
             labels = {x.lower() for x in FR['ritme']}
             if any(x['titel'].strip().lower() in labels for x in c['ritme']['kaarten']):
                 p.append('ritme.kaarten: titel is een eigen korte kop (bv. "Eerst landen"), niet het label zelf')
@@ -935,16 +937,15 @@ def vormcontrole(groepen, f, leesbaar=True):
             for pad, t in (('zin_mee', c['zin_mee']), ('bijzonderheden.intro', c['bijzonderheden']['intro']), ('achterkant[0]', (c['achterkant'] or [''])[0])):
                 _begint(p, pad, t, f'{R}, ')
             pt = c['bijzonderheden']['punten']
-            if len(pt) == 4 and (pt[2]['kop'].strip() != FR['knopenas'] or pt[3]['kop'].strip() != FR['moment']):
-                p.append(f'bijzonderheden.punten: kop 3 is precies "{FR["knopenas"]}" en kop 4 precies "{FR["moment"]}"')
+            if len(pt) == 5 and (pt[3]['kop'].strip() != FR['knopenas'] or pt[4]['kop'].strip() != FR['moment']):
+                p.append(f'bijzonderheden.punten: kop 4 is precies "{FR["knopenas"]}" en kop 5 precies "{FR["moment"]}"')
             n = sum(_woorden(x) for x in c['achterkant'])
-            if not 60 <= n <= 80:
-                p.append(f'achterkant: {n} woorden; de twee alinea\'s samen 60 tot 80 woorden')
+            if not 45 <= n <= 80:
+                p.append(f'achterkant: {n} woorden; de twee alinea\'s samen 45 tot 80 woorden')
             p += [f'permissions[{k}] moet beginnen met "{FR["permissie"]}"' for k, x in enumerate(c['permissions']) if not x['tekst'].startswith(FR['permissie'])]
             p += _gebied_fout(c['permissions'], f)
             if [x['element'] for x in c['permissions']] != ['vuur', 'vuur', 'aarde', 'aarde', 'lucht', 'lucht', 'water', 'water']:
                 p.append('permissions: twee per element, in de volgorde vuur, vuur, aarde, aarde, lucht, lucht, water, water')
-            p += [f'inspiratie[{k}] moet beginnen met "{FR["past_bij"]}"' for k, x in enumerate(c['inspiratie']) if not x.startswith(FR['past_bij'])]
         if p:
             fouten[g] = p
     if leesbaar and set(groepen) == set(GROEPEN):   # refrein: dezelfde 5 woorden op meer dan 4 plekken in het boek
