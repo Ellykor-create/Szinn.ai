@@ -234,6 +234,11 @@ MANDALA_ONDERSCHRIFT_ONBEKEND = ("Aries on the left, signs running anticlockwise
 MANDALA_LEAD = 'Every planet on this circle stands where it stood at that moment. In the centre of the circle lies the Merkaba along your nodal axis, with gold towards your North Node in {nk} and amethyst towards your South Node in {zk}.'
 MANDALA_LEAD_ONBEKEND = 'Your time of birth is not known; that is why Aries is on the left and no houses are drawn. Every planet on this circle stands where it stood at 12:00 noon; the Moon has no connecting lines, because the position of the Moon depends on your time of birth. In the centre of the circle lies the Merkaba along your nodal axis, with gold towards your North Node in {nk} and amethyst towards your South Node in {zk}.'   # vertaald
 
+# Yod (03, "What stands out"): fixed sentence; "the figure in which two planets point together at a third" is literal from an EN example.
+YOD_ZIN = dict(yod='Your chart has a yod, the figure in which two planets point together at a third.',
+               ruim='Your chart has a wide yod, the figure in which two planets point together at a third, with a little more margin.',
+               geen='Your chart has no yod, the figure in which two planets point together at a third.')
+
 # EN: de voorbeelden zijn niet eenduidig ("See it as an invitation, not a task." / "Take it as an invitation rather than a task." / geen), dus geen vaste zin.
 PJ_SLOT = ''
 

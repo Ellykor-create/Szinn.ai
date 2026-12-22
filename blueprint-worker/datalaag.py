@@ -31,6 +31,11 @@ GEBIED = {'nl': {1: 'hoe je binnenkomt en je laat zien', 2: 'wat je waardevol vi
                  4: 'home, roots, your inner world', 5: 'pleasure, creativity, love, play', 6: 'your daily rhythm, work and health',
                  7: 'relationships and working together, the other person', 8: 'intimacy, sharing, deep change', 9: 'meaning, travel, belief, bigger thinking',
                  10: 'work, calling, how the world sees you', 11: 'friends, groups, your picture of the future', 12: 'silence, the unconscious, what happens behind the scenes'}}
+# Korte benaming per huis: de koppen van HUIZEN in 03 (szinn_vast), voor de Inner Permissions ("…, in het huis van relaties.", Elly 12)
+GEBIED_KORT = {'nl': {1: 'identiteit en lichaam', 2: 'waarden', 3: 'communicatie', 4: 'thuis en wortels', 5: 'creativiteit', 6: 'werk en gezondheid',
+                      7: 'relaties', 8: 'transformatie', 9: 'zingeving', 10: 'roeping', 11: 'gemeenschap', 12: 'het verborgen leven'},
+               'en': {1: 'identity and body', 2: 'values', 3: 'communication', 4: 'home and roots', 5: 'creativity', 6: 'work and health',
+                      7: 'relationships', 8: 'transformation', 9: 'meaning', 10: 'calling', 11: 'community', 12: 'the hidden life'}}
 # vaste Levenspad-titels (§4.2), zelfde als LP_NAAM in szinn_vast(_en).py; hier los zodat de datalaag niet van de vaste teksten afhangt
 LP_TITEL = {'nl': {1: 'De Pionier', 2: 'De Diplomaat', 3: 'De Schepper', 4: 'De Bouwer', 5: 'De Avonturier', 6: 'De Verzorger', 7: 'De Zoeker',
                    8: 'De Manifestator', 9: 'De Weldoener', 11: 'De Intuïtieve', 22: 'De Meesterbouwer', 33: 'De Meesterleraar'},
@@ -59,8 +64,9 @@ def run_chart(job_dir, datum, tijd, tz, lat, lon, bestand='klant_chart.json'):
     return json.load(open(out)), r.stdout
 
 
-def run_transits(chart_path, jaar, maand, n=6, tz='Europe/Amsterdam'):
-    """transits.py ongewijzigd draaien en de uitvoer per kalendermaand groeperen. tz = IANA-zone van de woonplaats."""
+def run_transits(chart_path, jaar, maand, n=6, tz='Europe/Amsterdam', vanaf=None):
+    """transits.py ongewijzigd draaien en de uitvoer per kalendermaand groeperen. tz = IANA-zone van de woonplaats.
+    vanaf (date): momenten vóór die dag (de dag van generatie) vallen weg; ze zijn bij levering al voorbij."""
     r = subprocess.run([py(), os.path.join(SCRIPTS, 'transits.py'), chart_path, f'{jaar}-{maand:02d}', str(n), tz],
                        capture_output=True, text=True, check=True)
     per = {}
@@ -69,6 +75,8 @@ def run_transits(chart_path, jaar, maand, n=6, tz='Europe/Amsterdam'):
         if not m or line.startswith('=='):
             continue
         d, mo, y = map(int, m.groups())
+        if vanaf and date(y, mo, d) < vanaf:
+            continue
         # v5.0 #20: datum = lokale datum van het exacte moment; het tijdstip zelf laten we weg, zodat 00:45 op de 16e
         # niet als "de avond van de 15e" gelezen wordt
         tekst = re.sub(r'^\S+ \d\d:\d\d\s+', f'{d} {MAANDEN[mo - 1]} · ', line.strip())
@@ -205,7 +213,7 @@ def bouw(order, vandaag=None):
     chart, chart_out = run_chart(job, order['datum'], order['tijd'], tz, order['lat'], order['lon'])
     # masterprompt v4.9 A: kalender in de tijdzone van de woonplaats, nooit die van de geboorteplaats
     woonplaats_tz = order.get('woonplaats_tz') or 'Europe/Amsterdam'
-    trans, trans_out = run_transits(os.path.join(job, 'klant_chart.json'), vandaag.year, vandaag.month, 6, woonplaats_tz)
+    trans, trans_out = run_transits(os.path.join(job, 'klant_chart.json'), vandaag.year, vandaag.month, 6, woonplaats_tz, vanaf=vandaag)
 
     y, mo, d = map(int, order['datum'].split('-'))
     naam = order['geboortenaam']
@@ -328,8 +336,8 @@ def v7(f, order, chart, tz, onbekend):
     f['lp_titel'] = LP_TITEL[LANG][f['levenspad']]
     pos = chart['pos']
     for n, p in f['planeten'].items():
-        p['gebied'] = G[p['huis']]
-    f['zuidknoop']['gebied'] = G[f['zuidknoop']['huis']]
+        p['gebied'], p['gebied_kort'] = G[p['huis']], GEBIED_KORT[LANG][p['huis']]
+    f['zuidknoop']['gebied'], f['zuidknoop']['gebied_kort'] = G[f['zuidknoop']['huis']], GEBIED_KORT[LANG][f['zuidknoop']['huis']]
     # tijd in wereldtijd (UT) en of de zomertijd gold (voor de geboortetijdnoot)
     geb = datetime.strptime(f"{order['datum']} {order['tijd']}", '%Y-%m-%d %H:%M')
     utd = geb - timedelta(minutes=round(tz * 60))
@@ -355,6 +363,10 @@ def v7(f, order, chart, tz, onbekend):
             or ('None of the ten planets' if en else 'Geen van de tien planeten')
         k['status'] = ('missing' if en else 'ontbreekt') if k['aantal'] == 0 else ('little' if en else 'weinig') if k['aantal'] == 1 \
             else (('the least' if en else 'het minst') if k['aantal'] == laagste and k['aantal'] < max(x['aantal'] for x in f['el_kaarten']) else '')
+    punten = [(n, pos[n]['sign']) for n in ('Noordknoop', 'Chiron')] + [('Zuidknoop', sign(chart['sn']))] \
+        + ([] if onbekend else [('Ascendant', sign(chart['asc'])), ('Midhemel', sign(chart['mc']))])
+    f['ip_bronnen'] = {e: dict(planeten=[f"{nm(n)} in {nm(pos[n]['sign'])}" for n in TIEN if pos[n]['sign'] in EL[e]],
+                               punten=[f"{nm(n)} in {nm(t)}" for n, t in punten if t in EL[e]]) for e in EL}
     naam_el = {'vuur': 'fire', 'lucht': 'air', 'water': 'water', 'aarde': 'earth'} if en else {e: e for e in EL}
     telling = _lijst([f"{tw[k['aantal']]} in {naam_el[k['element']]}" for k in f['el_kaarten'] if k['aantal']], EN_)
     zin = [f'Your ten planets are spread like this: {telling}.' if en else f'Je tien planeten verdelen zich zo: {telling}.']

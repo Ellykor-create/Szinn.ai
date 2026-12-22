@@ -262,6 +262,13 @@ MANDALA_ONDERSCHRIFT_ONBEKEND = ("Ram links, tekens tegen de klok in · Flower o
 MANDALA_LEAD = 'Elke planeet staat op deze cirkel op de plek van dat moment. Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in {nk} en amethist naar je Zuidknoop in {zk}.'
 MANDALA_LEAD_ONBEKEND = 'Je geboortetijd is niet bekend; daarom staat Ram links en zijn er geen huizen getekend. Elke planeet staat op deze cirkel op de plek van 12:00 uur; de Maan heeft geen verbindingslijnen, omdat de plek van de Maan van je geboortetijd afhangt. Midden in de cirkel ligt de Merkaba langs je knopenas, met goud naar je Noordknoop in {nk} en amethist naar je Zuidknoop in {zk}.'
 
+# Yod in "Wat opvalt" (03): vaste uitlegzin in Elly's woorden. "de figuur die ook wel de vinger van God heet" staat letterlijk in een
+# NL-voorbeeld zonder yod ("Een yod, de figuur die ook wel de vinger van God heet, komt in jouw kaart niet voor."); "de vinger van God"
+# in twee NL-voorbeelden, "two planets point together at a third" in een EN-voorbeeld. De AI schrijft alleen het persoonlijke deel.
+YOD_ZIN = dict(yod='Je kaart heeft een yod, de figuur die ook wel de vinger van God heet: twee planeten wijzen samen naar een derde.',
+               ruim='In je kaart staat een ruime yod, de figuur die ook wel de vinger van God heet: twee planeten wijzen samen naar een derde, met iets meer speling.',
+               geen='Een yod, de figuur die ook wel de vinger van God heet, komt in jouw kaart niet voor.')
+
 # Persoonlijk Jaar (05, eerste alinea): slotzin letterlijk in alle drie de NL-decembervoorbeelden; het bouwscript zet hem erachter.
 PJ_SLOT = 'Zie het als uitnodiging, niet als opdracht.'
 

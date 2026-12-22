@@ -235,9 +235,24 @@ noot_html = ''
 if noot:
     noot_html = f'<p class="small"><b>{KOP["geboortetijdnoot"]}:</b> {e(noot)}' + (f' {GEBOORTETIJDNOOT_SLOT_ONBEKEND}' if ONB else '') + '</p>'
 pkaarten = cards([f'<div class="lab">{e(x["label"])}</div>{h3(e(x["titel"]))}<p>{e(x["tekst"])}</p>' for x in C['patroonkaarten']], eq=True)
+# Yod (Elly 12): vaste uitlegzin vóór het persoonlijke deel van de AI; zonder yod alleen de vaste zin aan het eind van alinea 4.
+_v = ' '.join(map(str, F.get('verdieping') or []))
+YOD = 'yod' if re.search(r'(?<!ruime )(?<!wide )\byod:', _v) else 'ruim' if re.search(r'\b(ruime|wide) yod:', _v) else 'geen'
+opvalt = [str(x).strip() for x in C['opvalt'] if str(x).strip()]
+_eigen = re.compile(r'\b(heeft|has) (geen |no )?(een |a )?(ruime |wide )?yod\b|\bstaat (er )?(geen|een) (ruime )?yod\b|\b(geen|no) yod\b', re.I)   # eigen uitleg van de AI
+for i, x in enumerate(opvalt):
+    if re.search(r'\byod\b', x, re.I):
+        opvalt[i] = ' '.join(z for z in re.split(r'(?<=[.!?])\s+', x) if not _eigen.search(z))
+k = next((i for i, x in enumerate(opvalt) if re.search(r'\byod\b', x, re.I)), None)
+if YOD == 'geen':
+    k = min(3, len(opvalt) - 1) if k is None else k
+    opvalt[k] = (opvalt[k] + ' ' + YOD_ZIN['geen']).strip()
+else:
+    k = min(3, len(opvalt) - 1) if k is None else k
+    opvalt[k] = (YOD_ZIN[YOD] + ' ' + opvalt[k]).strip()
 add(sec(KOP['astro_kicker'], KOP['astro_titel'].format(naam=NAAM), tech,
         ASTRO_INTRO + (TIJD_ONBEKEND_ZIN if ONB else f'<h2>{KOP["huizen_kop"]}</h2>' + HUIZEN) + ASPECT_INTRO + ptab
-        + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(C['opvalt']) + noot_html + pkaarten, id='s03'))
+        + f'<h2>{KOP["opvalt_kop"]}</h2>' + ps(opvalt) + noot_html + pkaarten, id='s03'))
 
 # 04 Noord- & Zuidknoop
 CHI = PL['Chiron']
@@ -277,7 +292,8 @@ def opsom(xs):   # Elly 12: "6, 7 en 8", "2, 3, 6 and 8"
     return ', '.join(xs[:-1]) + X['en'] + xs[-1] if len(xs) > 1 else ''.join(xs)
 # Elly 12: "19 · in je Levenspad", "13 en 16 · in je Uitdrukking en je Zielenurge" (EN "in your Life Path and your Expression")
 _je = 'your ' if EN else 'je '
-ret_kop = (opsom(G['returning'].values()) + ' · ' + ('in ' + _je + (X['en'] + _je).join(KL[k] for k in G['returning']))) if G['returning'] else X['geen']
+# komma's en één "en": "14, 13 en 19 · in je Geboortedag, je Levenspad, je Uitdrukking en je Persoonlijkheid" (elk getal één keer)
+ret_kop = (opsom(dict.fromkeys(G['returning'].values())) + ' · in ' + opsom([_je + KL[k] for k in G['returning']])) if G['returning'] else X['geen']
 voor_stap = ' · '.join(f'{KL[k]} {v}' for k, v in G['samengesteld'].items())
 key = opsom(G['keynote'])
 gcards = cards([
