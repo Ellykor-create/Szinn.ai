@@ -408,6 +408,7 @@ def v7(f, order, chart, tz, onbekend):
             w['gebied_van'], w['gebied_naar'] = G[w['van']], G[w['naar']]
     f['geboortetijdnoot_v7'] = tijdnoot_v7(f, order)
     f['hemel'] = None if onbekend else hemel(chart, order['tijd'])
+    f['gebieden'] = {h: [G[h], GEBIED_KORT[LANG][h]] for h in G}   # audit.py: levensgebied in de tekst -> huis
 
 
 TAL = {'nl': ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien',

@@ -248,10 +248,20 @@ def groepen_voor(fout, groepen):
                        ('prompts', 'D'), ('kalendermaanden', 'D'), ('kalender', 'D'), ('calendar', 'D'), ('Inner Permissions', 'E')):
         if sleutel in fout:
             return [g]
-    m = re.search(r'naam van een andere klant in het document: (\w+)', fout)
-    if m:
-        return [g for g, t in teksten.items() if m.group(1) in t] or list(groepen)
+    if 'naam van een andere klant' in fout:   # audit.py noemt de naam niet (privacy): zelf zoeken in de voornamen uit het corpus
+        namen = {m.group(1) for fp in glob.glob(os.path.join(CORPUS, '*')) for m in [re.search(r'Blueprint_([A-Za-zÀ-ÿ]+)_', os.path.basename(fp))] if m}
+        return [g for g, t in teksten.items() if any(re.search(rf'\b{re.escape(n)}\b', t) for n in namen)] or list(groepen)
     return list(groepen)
+
+
+def naam_hint(fout, groep):
+    """Alleen voor de AI (niet in rapport of log): welk woord in deze groep de voornaam van een andere klant is."""
+    if 'naam van een andere klant' not in fout:
+        return ''
+    t = json.dumps(groep, ensure_ascii=False)
+    namen = {m.group(1) for fp in glob.glob(os.path.join(CORPUS, '*')) for m in [re.search(r'Blueprint_([A-Za-zÀ-ÿ]+)_', os.path.basename(fp))] if m}
+    hit = sorted(n for n in namen if re.search(rf'\b{re.escape(n)}\b', t))
+    return f' (in deze groep: {", ".join(hit)}; gebruik dat woord niet)' if hit else ''
 
 
 def samenvoegen(groepen):
@@ -356,7 +366,7 @@ def genereer(job):
         per = {}
         for fout in laatste:
             for g in groepen_voor(fout, groepen):
-                per.setdefault(g, []).append(fout)
+                per.setdefault(g, []).append(fout + naam_hint(fout, groepen[g]))
         groepen.update(writer.schrijf(f, intake, list(per), groepen, per, log=lambda m: log(oid, m)))
     else:   # nooit tegenhouden: laatste versie opleveren, open punten staan in het auditrapport voor Elly
         content = samenvoegen(groepen)

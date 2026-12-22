@@ -100,6 +100,27 @@ for mm in HM.finditer(T_lopend):
     for n in (g.group(1) for g in gev):
         nh+=1
         if HUIS_V[namen[n]] not in hs: hb.append(f'{n} (huis {HUIS_V[namen[n]]}): "{(seg+mm.group(0)).strip()}"')
+# v7.1: een huis heet in de tekst een levensgebied ("Voor Mars in Ram, hoe je binnenkomt", "Chiron in Tweelingen, in het huis van relaties").
+# Herkend: planeet (of rijtje planeten) in teken, dan direct het levensgebied; of "planeet staat in het levensgebied van ...". Stukken die bij
+# meer huizen horen ("werk": 6 en 10) gelden voor al die huizen. ponytail: alleen deze twee zinsvormen; vrije omschrijvingen vangt hij niet.
+GEB={}
+for h,(lang,kort) in ((FACTS or {}).get('gebieden') or {}).items():
+    for st in [kort]+[x for x in re.split(r',| en | and ',lang)]+[lang]:
+        st=st.strip().lower()
+        if len(st)>=4: GEB.setdefault(st,set()).add(int(h))
+if GEB:
+    GEB_RX='|'.join(map(re.escape,sorted(GEB,key=len,reverse=True)))
+    TK_ALL='|'.join(map(re.escape,sorted({vertaal(x) for x in S}|set(S),key=len,reverse=True)))
+    PL_LIJST=r'((?:'+NM_RX+r')(?:(?:, | en | and )(?:je |jouw |your )?(?:'+NM_RX+r'))*)'
+    VORMEN=[PL_LIJST+r' (?:staat |staan |is |are |stands )?in (?:'+TK_ALL+r'),? (?:in |with |at |around )?(?:(?:het |the )?(?:levensgebied|gebied|huis|area|house) (?:van |of )(?:je |jouw |your )?)?('+GEB_RX+r')\b',
+            PL_LIJST+r' (?:staat |staan |is |are |stands |ligt |lies )?in (?:het |the )?(?:levensgebied|huis|area|house) (?:van |of )(?:je |jouw |your )?('+GEB_RX+r')\b']
+    for rx in VORMEN:
+        for mm in re.finditer(rx,T_lopend,flags=re.I):
+            hs=GEB[mm.group(2).lower()]
+            for n in re.findall(NM_RX,mm.group(1)):
+                if n not in namen: continue
+                nh+=1
+                if HUIS_V[namen[n]] not in hs: hb.append(f'{n} (huis {HUIS_V[namen[n]]}) in het levensgebied van huis {"/".join(map(str,sorted(hs)))}: "{mm.group(0)}"')
 print(f'   huisvermeldingen gecontroleerd: {nh}')
 for x in dict.fromkeys(hb): fail(f'huis klopt niet met de datalaag: {x}')
 pts={n:v['lon'] for n,v in ch['pos'].items()}; pts.update(Ascendant=ch['asc'],Midhemel=ch['mc'],Zuidknoop=ch['sn'])
@@ -121,6 +142,17 @@ for mm in re.finditer(r'\b('+PT_RX+r')\b(?:[^.;:()·]{0,40}?\b(?:een|an?|in)\b)?
     if x==y or vertaal(x)==vertaal(y): continue
     no+=1; real=abs(abs((pts[x]-pts[y]+180)%360-180)-AW[tp])
     if real>ORB_GRENS+0.05: ob.append(f'{x} {tp} {y}: orb {real:.1f}° (grens {ORB_GRENS:g}°) in "{mm.group(0)}"')
+# v7.1: aspecten staan in woorden ("Je Maan steunt ook je Mars", "Neptunus staat tegenover je Maan"). Het aspect moet in de kaart bestaan
+# (orb tot 6°, de grens van ALLE ASPECTEN in de feiten). Zinnen met een datum of over transits (kalender, lagen) gaan over lopende planeten.
+WOORD={'valt samen met':(0,),'steunt':(60,120),'schuurt met':(90,),'staat tegenover':(180,),'meets':(0,),'supports':(60,120),'rubs against':(90,),'is opposite':(180,)}
+WOORD_RX='|'.join(map(re.escape,WOORD)); MND_RX='|'.join(x.lower() for x in _MND[LANG])
+for z in zinsdelen(T_lopend):
+    if re.search(r'\b('+MND_RX+r'|transit\w*|diezelfde dag|that same day|nu|now|dit jaar|this year|halfjaar|half year|komende maanden|coming months)\b',z,flags=re.I): continue
+    for mm in re.finditer(r'\b('+PT_RX+r')\b(?: (?!en\b|and\b)\w+)? ('+WOORD_RX+r')\b(?: (?:ook|bijna|also|nearly|almost))?(?: (?:je|jouw|your))?(?: (?:eigen|own|natale|natal))? ('+PT_RX+r')\b',z):
+        x,w,y=mm.groups()
+        if x==y or vertaal(x)==vertaal(y): continue
+        no+=1; real=abs((pts[x]-pts[y]+180)%360-180)
+        if min(abs(real-h) for h in WOORD[w])>6.05: ob.append(f'{x} {w} {y}: zo\'n aspect staat niet in de kaart (hoek {real:.1f}°) in "{mm.group(0)}"')
 print(f'   aspecten in de lopende tekst gecontroleerd: {no}')
 for x in dict.fromkeys(ob): fail(f'aspect buiten de orbgrens: {x}')
 # 1f · kalender tegen een nieuwe run van transits.py (v4.9 A en C1): elke datum, elk "exact" en elk huis
@@ -269,6 +301,13 @@ blokken=[b for b in (plain(x) for x in re.split(r'</p>|</div>|</li>|</td>|</h[1-
 def woorden(t): return re.findall(r"[a-zà-ÿ0-9']+",unicodedata.normalize('NFC',t.lower()))
 FAIL_N, WARN_N = 14, 9   # 14+ woorden letterlijk gelijk = overname (fout); 9-13 = sjabloonzin (waarschuwing)
 eerste=a.naam.split()[0]
+# Vaste beginwoorden en sjabloonzinnen met voor iedereen gelijke feiten tellen niet als overname: het begin van elke permission, de vaste
+# prompt-opening en een lunatie ("op 24 december is er een volle maan in kreeft in ..."): die datum en dat teken heeft elke klant van die maand.
+MND_A='|'.join(x.lower() for x in _MND[LANG]); TK_A='|'.join(vertaal(x).lower() for x in S)
+SJABLOON=re.compile(r"ik geef mezelf toestemming om|i give myself permission to|ik ben \w+|i am \w+|"
+    r"(?:op |on )?(?:\d{1,2} (?:"+MND_A+r")|(?:"+MND_A+r") \d{1,2})(?: is| valt| brings| there is)?(?: er)?(?: een| a)? (?:nieuwe|volle|new|full) (?:maan|moon)(?: (?:in|valt in|vlak bij|bij|close to|near))?(?: (?:"+TK_A+r"))?(?: in| into)?")
+def sjabloon_rest(r): return len(SJABLOON.sub(' ',r).split())
+TEST_BESTAND=re.compile(r'_(?:Test|TEST)_|_TEST-|Blueprint_Test\b')   # testorders in het corpus doen niet mee
 def runs(own, other_ng, excl, n):
     out=[]; i=0
     while i<=len(own)-n:
@@ -281,12 +320,13 @@ def runs(own, other_ng, excl, n):
     return out
 if a.andere and os.path.isdir(a.andere):
     import pymupdf
-    namen=set(); bestanden=glob.glob(os.path.join(a.andere,'*'))
+    namen=set(); bestanden=sorted(fp for fp in glob.glob(os.path.join(a.andere,'*')) if not TEST_BESTAND.search(os.path.basename(fp)))
+    anoniem={fp:f'eerdere Blueprint #{i+1}' for i,fp in enumerate(bestanden)}   # nooit voornaam of ordernummer van een andere klant in rapport of log
     schrijf=[woorden(t) for t in teksten(json.load(open(a.schrijftekst)))] if a.schrijftekst else None
     base_txt=' '.join(plain(getattr(szinn_vast,k)) for k in dir(szinn_vast) if isinstance(getattr(szinn_vast,k),str))+' '+' '.join(std)
     for fp in bestanden:
-        base=os.path.basename(fp)
-        mt=re.search(r'Blueprint_([A-Za-zÀ-ÿ]+)',base)
+        base=anoniem[fp]
+        mt=re.search(r'Blueprint_([A-Za-zÀ-ÿ]+)',os.path.basename(fp))
         if mt and mt.group(1)!=eerste: namen.add(mt.group(1))
         if fp.lower().endswith('.pdf'): tx=' '.join(p.get_text() for p in pymupdf.open(fp))
         elif fp.lower().endswith(('.html','.htm','.txt','.md')): tx=plain(open(fp,errors='ignore').read())
@@ -302,12 +342,13 @@ if a.andere and os.path.isdir(a.andere):
                         for k in range(i,i+6): cov[k]=True
                 if sum(cov)>=0.8*len(rw): continue   # vrijwel volledig vaste/sjabloontekst
                 if sum(w.isdigit() or len(w)==1 for w in rw)>=0.5*len(rw): continue   # rekentabel van de eigen naam/datum, geen tekst
+                if sjabloon_rest(r)<n: continue   # zonder vaste beginwoorden of lunatie-sjabloon blijft er te weinig over
                 if soort=='fout': fail(f'{len(r.split())} woorden letterlijk gelijk aan {base}: "{r[:120]}…"')
                 elif len(r.split())<FAIL_N: print(f'   ! sjabloonzin ook in {base} (herschrijf bij voorkeur): "{r}"')
-    print(f'   vergeleken met {len(bestanden)} eerdere Blueprints')
+    print(f'   vergeleken met {len(bestanden)} eerdere Blueprints (testorders niet meegeteld)')
     for n in sorted(namen):
         if re.search(r'\b'+re.escape(n)+r'\b',base_txt): continue   # naam uit de vaste tekst (de facilitator), geen andere klant
-        if re.search(r'\b'+re.escape(n)+r'\b',T): fail(f'naam van een andere klant in het document: {n}')
+        if re.search(r'\b'+re.escape(n)+r'\b',T): fail(f'naam van een andere klant in het document ({len(n)} letters, begint met {n[0]})')
 else:
     print('   geen --andere map opgegeven: overname-controle NIET uitgevoerd (verplicht vóór oplevering)'); fail('overname-controle niet uitgevoerd')
 # andere voornamen dan de klant in persoonlijke tekst
@@ -401,7 +442,7 @@ for z in (z for b in bron for z in zinsdelen(re.sub(r'["“][^"”]*["”]','',b
     if KRUIS and re.search(r't-kruis|t-square',zl): fail(f'de datalaag geeft een groot kruis, de tekst noemt het T-kruis in {q}')   # v5.0 #8
     if re.search(r'zware plane(et|ten)|heavy planets?',zl) and re.search(r'\b(Mars|Venus|Mercurius|Mercury|Zon|Sun|Maan|Moon)\b',z):   # v5.0 #9
         print(f'   ! "zware planeet" in een zin met een persoonlijke planeet (zwaar = Jupiter t/m Pluto): {q}')
-    if re.search(r'vlak ?bij|dicht ?bij|naast elkaar|close to|close together|right next to|side by side',zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal',zl):   # v5.0 #10 (alleen de geboortekaart)
+    if re.search(r'vlak ?bij|dicht ?bij|naast elkaar|close to|close together|right next to|side by side',zl) and not re.search(r'maan valt|volle maan|nieuwe maan|full moon|new moon|transit|natale|natal|keert (dan )?om|turns? (back|around)|diezelfde dag|that same day|\b\d{1,2} ('+'|'.join(x.lower() for x in _MND[LANG])+r')\b',zl):   # kalender: lopende planeet die nadert en omkeert   # v5.0 #10 (alleen de geboortekaart)
         ns=list(dict.fromkeys(m.group(1) for m in re.finditer(r'\b('+PT_RX+r')\b',z)))
         af=[abs((pts[x]-pts[y]+180)%360-180) for x,y in itertools.combinations(ns,2)]
         af and min(af)>8 and print(f'   ! "vlak bij" bij {min(af):.0f}° afstand (alleen binnen ongeveer 8°): {q}')
