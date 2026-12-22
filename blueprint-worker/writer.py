@@ -807,9 +807,8 @@ SECTIES = (('schaduw', 3, 'spanning'), ('patroon', 3, 'spanning'), ('talenten', 
            ('ritme', 3, 'harmonisch'), ('gedachten', 4, 'spanning'))
 
 
-def bronverdeling(f):
-    """{sectie: [bron, ...]} zo gekozen dat elke sectie bij een andere bron begint en een bron hooguit twee keer in het hele
-    boek de eerste bron van een sectie is (round robin over bronnen())."""
+def _bronverdeling_eenvoudig(f):
+    """De verdeling van test 6 (round robin over bronnen()), zonder de wensen van test 7: de terugval als de verfijning faalt."""
     b = [n for n, _ in bronnen(f)]
     if not b:
         return {}
@@ -817,41 +816,75 @@ def bronverdeling(f):
     for sectie, n, _ in SECTIES:
         uit[sectie] = [b[(start + i) % len(b)] for i in range(min(n, len(b)))]
         start += n
-    # test 7: Zon, Maan en Ascendant (of het stellium waar ze in staan) elk in minstens twee secties; vervang zo nodig de laatste
-    # bron van een sectie zonder dat punt, bij voorkeur de bron die het vaakst voorkomt
-    naam_van = {}
-    tien, _ = _per_teken(f)
-    for n_, p_ in bronnen(f):
-        if p_:
-            naam_van[p_] = n_
+    return uit
+
+
+def _bronverdeling_verfijnd(f):
+    """Round robin plus de wensen van test 7: Zon, Maan en Ascendant (of hun stellium) elk in minstens twee secties, en een
+    planeet (ook via een aspect) in hooguit drie secties. Wensen, geen eisen: zijn ze niet tegelijk haalbaar, dan blijft de best
+    haalbare verdeling staan. Geen next() zonder standaardwaarde, geen index op een mogelijk lege lijst."""
+    bron = bronnen(f)
+    b = [n for n, _ in bron]
+    uit = _bronverdeling_eenvoudig(f)
+    if not uit:
+        return {}
+    naam_van = {p_: n_ for n_, p_ in bron if p_}
+    pl = lambda x: set(PLANEET_RX.findall(x))
     for p_ in ('Zon', 'Maan', 'Ascendant'):
-        t_ = (f.get('asc') if p_ == 'Ascendant' else (f.get('planeten') or {}).get(p_) or {}).get('teken') if (p_ != 'Ascendant' or not f.get('tijd_onbekend')) else None
+        if p_ == 'Ascendant' and f.get('tijd_onbekend'):
+            continue
+        d_ = f.get('asc') if p_ == 'Ascendant' else (f.get('planeten') or {}).get(p_)
+        t_ = (d_ or {}).get('teken')
         n_ = naam_van.get(p_) or next((x for x in b if t_ and nm(t_) in x and ('planeten' in x or 'planets' in x)), None)
         if not n_:
             continue
         tel = Counter(x for xs in uit.values() for x in xs)
-        for sectie in [s_ for s_, _, _ in SECTIES]:
+        for sectie, _, _ in SECTIES:
             if sum(n_ in xs for xs in uit.values()) >= 2:
                 break
-            if n_ not in uit[sectie] and uit[sectie]:
-                j = max(range(len(uit[sectie])), key=lambda i: tel[uit[sectie][i]])
-                uit[sectie][j] = n_
-    # test 7: een planeet (ook via een aspect) in hooguit drie secties; vervang het overschot door de minst gebruikte bron
-    pl = lambda x: set(PLANEET_RX.findall(x))
-    beschermd = {naam_van.get(p_) for p_ in ('Zon', 'Maan', 'Ascendant')}
-    for _ in range(30):
-        per = Counter(p_ for xs in uit.values() for p_ in set().union(*map(pl, xs)) if xs)
+            xs = uit.get(sectie) or []
+            if xs and n_ not in xs:
+                j = max(range(len(xs)), key=lambda i: tel[xs[i]])
+                xs[j] = n_
+    beschermd = {naam_van.get(p_) for p_ in ('Zon', 'Maan', 'Ascendant')} - {None}
+    for _ in range(40):
+        per = Counter(p_ for xs in uit.values() if xs for p_ in set().union(*map(pl, xs)))
         te_veel = [p_ for p_, n in per.items() if n > 3]
         if not te_veel:
             break
-        p_ = te_veel[0]
-        sectie = next(s_ for s_, xs in reversed(list(uit.items())) if any(p_ in pl(x) for x in xs) and any(p_ in pl(x) and x not in beschermd for x in xs))
-        j = next(i for i, x in enumerate(uit[sectie]) if p_ in pl(x) and x not in beschermd)
-        kand = [x for x in b if x not in uit[sectie] and not pl(x) & {q for q, n in per.items() if n >= 3}]
-        if not kand:
+        gewijzigd = False
+        for p_ in te_veel:
+            for sectie in reversed([s_ for s_, _, _ in SECTIES]):
+                xs = uit.get(sectie) or []
+                j = next((i for i, x in enumerate(xs) if p_ in pl(x) and x not in beschermd), None)
+                if j is None:
+                    continue
+                vol = {q for q, n in per.items() if n >= 3}
+                kand = [x for x in b if x not in xs and not pl(x) & vol]
+                if not kand:
+                    continue
+                xs[j] = min(kand, key=lambda x: sum(x in ys for ys in uit.values()))
+                gewijzigd = True
+                break
+            if gewijzigd:
+                break
+        if not gewijzigd:   # niet tegelijk haalbaar: de best haalbare verdeling blijft staan
             break
-        uit[sectie][j] = min(kand, key=lambda x: sum(x in xs for xs in uit.values()))
     return uit
+
+
+def bronverdeling(f, log=None):
+    """{sectie: [bron, ...]}: de verfijnde verdeling; faalt die onverwacht, dan de eenvoudige van test 6 met een logregel
+    (nooit een uitzondering naar de generatie, nooit een halve verdeling)."""
+    try:
+        return _bronverdeling_verfijnd(f)
+    except Exception as e:  # noqa: BLE001
+        (log or print)(f'bronverdeling: terugval op de eenvoudige verdeling ({e.__class__.__name__}: {e})')
+        try:
+            return _bronverdeling_eenvoudig(f)
+        except Exception as e2:  # noqa: BLE001
+            (log or print)(f'bronverdeling: ook de eenvoudige verdeling faalde ({e2.__class__.__name__}); zonder verdeling verder')
+            return {}
 
 
 ASPECT_WOORD = {'nl': {'conjunct': 'valt samen met', 'sextiel': 'steunt', 'driehoek': 'steunt', 'vierkant': 'schuurt met', 'oppositie': 'staat tegenover'},

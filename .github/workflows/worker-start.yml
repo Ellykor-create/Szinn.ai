@@ -14,7 +14,7 @@ permissions:
 jobs:
   start:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,3 +26,19 @@ jobs:
       # Zelfde invoer als de runner: importeert alles wat worker.py bij het opstarten nodig heeft.
       - run: python -c "import writer, datalaag; print('worker start ok')"
         working-directory: blueprint-worker
+      # Zelftests zonder sleutel en zonder netwerk (test 7: een rode zelftest werd gemist omdat hij alleen lokaal draaide).
+      # Elke stap faalt bij een niet-nul exitcode; test_robuust.py draait de datalaag en alles zonder AI op willekeurige kaarten.
+      - name: zelftests NL en EN
+        working-directory: blueprint-worker
+        run: |
+          set -eo pipefail
+          for L in nl en; do
+            for s in datalaag.py writer.py verdieping.py test_schrijflaag.py; do
+              echo "== $L $s"; BLUEPRINT_LANG=$L python $s | tail -3
+            done
+          done
+      - name: robuustheid (willekeurige kaarten, NL en EN)
+        working-directory: blueprint-worker
+        run: |
+          set -eo pipefail
+          for L in nl en; do BLUEPRINT_LANG=$L ROBUUST_N=8 python test_robuust.py; done
