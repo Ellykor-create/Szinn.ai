@@ -105,7 +105,12 @@ km = writer.kalender_naar_d({'maanden': [{'titel': 't', 'vraagt': 'v', 'transits
 assert km[0]['transits'] == 'Op 5 april a. Dit kan b. Op 9 april c. Dit mag d. Op 17 april valt de nieuwe maan.', km
 # 9: per prompt een plaatsing, deterministisch
 pp = writer.prompt_plaatsingen(F, {'skelet': {'valkuilen': [{'label': 'Mars in Ram · haast'}, {'label': 'Saturnus in Schorpioen'}]}})
-assert len(pp) == 6 and pp[3] == 'Mars in Ram' and pp[4] == 'Saturnus in Schorpioen' and writer.nm('Zuidknoop') in pp[5] and 'yod' in ' '.join(pp), pp
+assert len(pp) == 6 and pp[3] == 'Mars in Ram' and pp[4] == 'Saturnus in Schorpioen' and 'yod' in ' '.join(pp), pp
+# test 6: 02 (knopenas), 04, 05, 06 vier verschillende bronnen; 06 is niet de Zuidknoop
+kn = pp[1] if writer.LANG == 'nl' else pp[2]
+assert len({kn, pp[3], pp[4], pp[5]}) == 4 and writer.nm('Zuidknoop') not in pp[5], pp
+pp2 = writer.prompt_plaatsingen(F, {'skelet': {'valkuilen': [{'label': 'Zuidknoop in Schorpioen'}, {'label': 'Mars in Ram'}, {'label': 'Mars in Ram · haast'}]}})
+assert len({pp2[3], pp2[4], pp2[5]}) == 3 and 'Zuidknoop' not in pp2[3] + pp2[4], pp2
 assert 'PLAATSING PER PROMPT' in next(a['tekst'] for a in rest if a['soort'] == 'D')
 # 5, 6, 10b, 10d in de vormcontrole
 vv = lambda g, c: ' | '.join(writer._vaste_vormen({g: c}, F).get(g, []))
@@ -176,15 +181,42 @@ kaarten = {'stellium': F,
            'tijd onbekend': kaart(datum='1978-11-30', tijd='12:00', lat=50.85, lon=4.35, tz='Europe/Brussels', tijd_status='onbekend')}
 for lab, fk in kaarten.items():
     bv = writer.bronverdeling(fk)
-    assert set(bv) == {s_ for s_, _ in writer.SECTIES}, bv
+    assert set(bv) == {s_ for s_, _, _ in writer.SECTIES}, bv
     eerste = Counter(xs[0] for xs in bv.values())
     assert max(eerste.values()) <= 2, (lab, eerste)
     for sectie, xs in bv.items():
         assert max(Counter(xs).values()) <= 2, (lab, sectie, xs)
+    secties_per_bron = Counter(x for xs in bv.values() for x in set(xs))   # test 6: geen bron in meer dan drie secties
+    assert max(secties_per_bron.values()) <= 3, (lab, secties_per_bron)
+    # test 6: tweede plaatsing alleen met passend aspect (steunend bij talenten/praktijken/ritme, schurend bij schaduw/patroon/gedachten)
+    for regel in writer.bronverdeling_tekst(fk).splitlines()[1:]:
+        sectie, rest_ = regel.strip().split(': ', 1)
+        for deel in rest_.split('; '):
+            if ' + ' in deel:
+                asp = deel.split(' + ')[1].split()[1]
+                goed = writer.HARMONISCH if sectie in ('talenten', 'praktijken', 'ritme') else writer.SPANNING
+                assert asp in goed, (lab, sectie, deel)
+    pt = writer.prompt_plaatsingen(fk, {'skelet': {'valkuilen': [{'label': 'Zuidknoop in Ram'}, {'label': f"{writer.nm('Saturnus')} in Ram"}, {'label': f"{writer.nm('Mars')} in Ram"}]}})
+    kn = pt[1] if writer.LANG == 'nl' else pt[2]
+    assert len({kn, pt[3], pt[4], pt[5]}) == 4, (lab, pt)
     if lab == 'stellium':
         assert any(('planeten in' in n or 'planets in' in n) for n, _ in writer.bronnen(fk)), writer.bronnen(fk)
     assert 'BRONVERDELING PER SECTIE' in writer.feiten_tekst(fk)
 # 4c: hooguit twee items per sectie met dezelfde bron
+# 8: hooguit twee karaktertrekken uit één teken (stellium + Ascendant = één bron)
+kar = [dict(titel='t', label=l, tekst='x') for l in (f"{writer.nm('Mercurius')} in {writer.nm('Ram')}", f"{writer.nm('Venus')} in {writer.nm('Ram')}", 'Ascendant', f"{writer.nm('Zon')} in {writer.nm('Vissen')}")]
+assert any('karaktertrekken uit' in x for x in writer._vaste_vormen({'A': {'karakter': kar}}, F).get('A', []))
+assert not any('karaktertrekken uit' in x for x in writer._vaste_vormen({'A': {'karakter': kar[1:]}}, F).get('A', []))
+# 11: openers
+kar2 = [dict(titel='t', label='l', tekst=('When ' if writer.LANG == 'en' else 'Jij ') + 'x') for _ in range(3)]
+assert any('kaarten beginnen met' in x for x in writer._vaste_vormen({'A': {'karakter': kar2}}, F).get('A', []))
+# 10: retrograde geen patroon; 9: prompt titel = tekst; 5: natale; 6: jaartal bij de datum
+vf6 = writer._vaste_vormen({'B': {'patroonkaarten': [dict(label='Venus retrograde', titel='t', tekst='x')]},
+                            'D': {'integratie': {'prompts': [dict(onderwerp=f"{writer.nm('Mars')}", tekst='Ik ben x.')],
+                                                 'maanden': [{'transits': 'Op 8 mei 2027 steunt Jupiter je natale Uranus. Dat mag.'}]}}}, F)
+assert any('geen patroon' in x for x in vf6['B']) and any('dezelfde bron' in x for x in vf6['D'])
+assert any('natale' in x for x in vf6['D']) and any('zonder jaartal' in x for x in vf6['D']), vf6
+assert 'natale' not in writer.feiten_tekst(F)
 sch = [dict(titel='t', eruitzien='e', themas=f'{writer.nm("Mars")} in Ram.', kracht='k', anker='a')] * 3
 assert any('schaduw: 3 items met' in x for x in writer._vaste_vormen({'E': {'schaduw': sch}}, F).get('E', []))
 # 5: Wat opvalt noemt bij een aspect beide planeten
