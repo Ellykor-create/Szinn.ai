@@ -261,6 +261,47 @@ if writer.LANG == 'nl':
     for z in goed7:
         assert not writer.feit_fouten({'E': {'x': z}}, F), (z, writer.feit_fouten({'E': {'x': z}}, F))
     assert writer.feit_fouten({'E': {'x': 'Rond 1 januari keert Pluto exact terug op zijn eigen plek.'}}, F) or not any('Pluto vierkant' in t for m in F['maanden'] for t in m['transits'])
+# ---- test 10 ----
+if writer.LANG == 'nl':
+    f10 = dict(F, retrograde=['Venus', 'Saturnus', 'Pluto'], retro_sinds={'Venus': 1, 'Saturnus': 7, 'Pluto': 37})
+    r10 = lambda t: [x for x in writer._vaste_vormen({'B': {'retrograde': t}}, f10).get('B', []) if 'die dag' in x]
+    assert r10('Bij jouw geboorte gingen Venus, Saturnus en Pluto achteruit. Ook Saturnus keerde die dag naar binnen.')
+    assert not r10('Bij jouw geboorte gingen Venus, Saturnus en Pluto achteruit. Venus keerde die dag om.')   # Venus: binnen een dag
+    assert not r10('Bij jouw geboorte gingen Venus, Saturnus en Pluto achteruit. Ook Saturnus liep rond die tijd naar binnen.')
+    assert 'liep rond die tijd al achteruit' in writer.feiten_tekst(dict(F, retrograde=['Saturnus'], retro_sinds={'Saturnus': 7}))
+    nf = lambda t: writer.naam_fouten({'A': {'x': t}}, F).get('A', [])
+    for goed_ in ('Sanne, jij gaat vooruit.', 'Daar heb je weinig van, Sanne, dus je voelt meer.', 'Herken je dit, Sanne?', 'Ik ben Sanne (14 maart).',
+                  'Je hoeft niet te kiezen, Sanne; je mag allebei.', 'Sanne: een felle vonk.'):
+        assert not nf(goed_), goed_
+    for fout_ in ('Bij Sanne werken vuur en water samen als een stille motor.', 'Sannes kracht zit in haar tempo.', 'Dit is voor Sanne.', 'Sanne groeit door los te laten.'):
+        assert nf(fout_), fout_
+    # 3/4: aspectwoord bij de juiste planeet in een zin met twee transits; de juiste zin telt en is goed, met "steunt" fout
+    f3 = dict(F, maanden=[dict(transits=['3 april · Saturnus conjunct natale Ascendant · exact · transit', '5 april · Jupiter driehoek natale Ascendant · exact · transit'])])
+    t3 = lambda t: writer.feit_fouten({'D': {'lagen': t}}, f3).get('D', [])
+    assert not t3('Begin april valt Saturnus samen met je Ascendant, een pittig moment, en Jupiter steunt die plek vanuit plezier.')
+    assert t3('Begin april steunt Saturnus je Ascendant, een pittig moment.')
+    assert not t3('In april valt Saturnus samen met je Ascendant.')
+# 5: de vaste maanfasezin blijft altijd onder de zinsgrens, de duiding is een eigen zin
+for fk in kaarten.values():
+    for feit, maan in writer.kalender_feiten(fk):
+        for z in feit + maan:
+            assert len(re.findall(r"[\wà-ÿ']+", z)) <= writer.MAX_ZIN, z
+km5 = writer.kalender_naar_d({'maanden': [dict(f_maand(m), maan=['Tijd voor iets nieuws.'] * len(m.get('maanfasen') or [])) for m in F['maanden']]}, F)
+assert all('. Tijd voor iets nieuws.' in m['transits'] for m, mf in zip(km5, F['maanden']) if mf.get('maanfasen'))
+# 6: openers: lidwoord/je/jij geen opener (jij pas bij 4), inhoudswoord of twee woorden wel bij 3
+op6 = lambda ws: [x for x in writer._vaste_vormen({'A': {'talenten': [dict(titel='t', label='l', tekst=w) for w in ws]}}, F).get('A', []) if 'beginnen met' in x]
+if writer.LANG == 'nl':
+    assert not op6(['Jij x.', 'Jij y.', 'Jij z.', 'Een a.', 'Een b.', 'Een c.'])
+    assert op6(['Jij x.', 'Jij y.', 'Jij z.', 'Jij q.', 'Een b.', 'De c.'])
+    assert op6(['Moed a.', 'Moed b.', 'Moed c.', 'x', 'y', 'z']) and op6(['Een gevoel a.', 'Een gevoel b.', 'Een gevoel c.'])
+# 7: een planeet in hooguit drie secties van het hele boek, vaste promptbronnen meegeteld
+for lab, fk in kaarten.items():
+    bv10 = writer.bronverdeling(fk)
+    tel10 = Counter(p_ for xs in bv10.values() for p_ in set().union(*(set(writer.PLANEET_RX.findall(x)) for x in xs))) + writer.vaste_bronnen(fk)
+    plekken = sum(n for _, n, _ in writer.SECTIES) + sum(writer.vaste_bronnen(fk).values())
+    haalbaar = 3 * len(writer.bronnen(fk)) >= plekken + 3   # een wens: bij te weinig bronnen de best haalbare verdeling
+    assert max(tel10.values() or [0]) <= (3 if haalbaar else 4), (lab, tel10, len(writer.bronnen(fk)), plekken)
+print('test 10 ok: retrograde zonder "die dag", voornaam alleen als aanspreekvorm, aspectwoord per deelzin, korte maanfasezin, openers, bron in hooguit 3 secties')
 # 4c: hooguit twee items per sectie met dezelfde bron
 # 8: hooguit twee karaktertrekken uit één teken (stellium + Ascendant = één bron)
 kar = [dict(titel='t', label=l, tekst='x') for l in (f"{writer.nm('Mercurius')} in {writer.nm('Ram')}", f"{writer.nm('Venus')} in {writer.nm('Ram')}", 'Ascendant', f"{writer.nm('Zon')} in {writer.nm('Vissen')}")]

@@ -417,7 +417,12 @@ for blok in bron:
         # test 7/8: alleen als het echt over de klant kan gaan; bij twijfel niet melden ("het stelt haar alleen uit" = de wond,
         # "details ... op het moment dat ze nuttig zijn" = meervoud). Afkeuren bij: de voornaam in de zin; of zij/ze/she/he als
         # onderwerp met een enkelvoudig werkwoord direct na een zin met de voornaam; of (EN) een zin die met She/He/Her/His begint.
+        # test 10: de voornaam alleen als aanspreekvorm ("Sanne, …", "…, Sanne, …", "…, Sanne?"); elders (onderwerp, na een voorzetsel,
+        # bezittelijk "Sannes") is het derde persoon, ook zonder ze/haar
         naam=bool(a.voornaam and re.search(r'\b'+re.escape(a.voornaam)+r'\b',z))
+        if a.voornaam and any(not (re.search(r'\b(ik ben|i am)\s*$',z[:m.start()],flags=re.I) or ((not z[:m.start()].strip() or z[:m.start()].rstrip()[-1:] in ',;:(') and (m.group(0)==a.voornaam) and (not z[m.end():].strip() or z[m.end():].lstrip()[:1] in ',?!.:;')))
+                              for m in re.finditer(r"\b"+re.escape(a.voornaam)+r"(?:'?s)?\b",z)):
+            derde.append(z); vorige_naam=True; continue
         ev=re.search(r'\b(zij|ze)\s+(is|was|heeft|had|kan|kon|wil|zal|zou|mag|moet|wordt|werd|\w+t)\b(?!\s+(?:zijn|worden|hebben))',z,flags=re.I) if not EN else \
             re.search(r'\b(she|he)\s+(is|was|has|had|can|could|will|would|may|might|must|should|does|did|\w+s)\b',z,flags=re.I)
         begin=EN and re.match(r'\s*(She|He|Her|His)\b',z)
@@ -480,22 +485,26 @@ print(f'   feitencontrole geschreven tekst (verjaardag/PJ, element, telling, ont
 # "keert terug op zijn eigen plek" alleen bij een conjunctie, "tegenover" bij een oppositie, "steunt" bij sextiel/driehoek, "schuurt" bij vierkant/oppositie
 _c=json.load(open(a.schrijftekst)) if a.schrijftekst else {}
 KAL_ZIN={plain(z).strip() for m in ((_c.get('integratie') or {}).get('maanden') or []) for z in zinsdelen(plain(str(m.get('transits',''))))}
-TWOORD=[(r'(?<!niet )(?<!verder niet )keert (?:\w+ ){0,3}terug op|terugkeert op|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt samen|staat op|meets|sits on','conjunct'),
-        (r'tegenover|opposite|opposes','oppositie'),(r'steunt|werkt mee|supports|works with','sextiel driehoek'),(r'schuurt|botst|wringt|rubs|clash','vierkant oppositie')]
+TWOORD=[(r'(?<!niet )(?<!verder niet )keert (?:\w+ ){0,3}terug op|terugkeert op|op (?:zijn|haar) eigen plek|return(?:s|ing)? to its own|valt (?:\w+ ){0,2}samen|staat (?:\w+ ){0,2}op (?:je|jouw|zijn)|meets|sits on','conjunct'),
+        (r'staat (?:\w+ ){0,2}tegenover|tegenover|opposite|opposes','oppositie'),(r'steunt|werkt mee|supports|works with','sextiel driehoek'),(r'schuurt|botst|wringt|rubs|clash','vierkant oppositie')]
 nt=0
 if 'TR' in dir() and TR:
     TPN={**{p:p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')},**{vertaal(p):p for p in ('Jupiter','Saturnus','Uranus','Neptunus','Pluto','Chiron')}}
     for z in (z for b in bron for z in zinsdelen(b)):
         if not re.search(r'\b(transit\w*|'+MND_RX+r'|dit halfjaar|this half year|terug op|keert)\b',z,flags=re.I): continue
         if plain(z).strip() in KAL_ZIN: continue   # test 7: kalenderzin: die controleert 1f al tegen transits.py
-        for tp in re.findall(r'\b('+'|'.join(TPN)+r')\b',z):
-            tn=TPN[tp]; eigen=re.search(r'eigen plek|own place|eigen '+re.escape(tp)+r'|own '+re.escape(tp)+r'|its own',z,flags=re.I)
-            nat=[NM[m] for m in re.findall(r'\b(?:je|jouw|your)\s+(?:eigen\s+|own\s+)?('+NM_RX+r')\b',z)]
+        tps=list(re.finditer(r'\b('+'|'.join(TPN)+r')\b',z))
+        for i_,mt in enumerate(tps):
+            # test 10: elk aspectwoord hoort bij de transitplaneet van zijn eigen deelzin: van het einde van de vorige transitplaneet
+            # tot het begin van de volgende ("valt Saturnus samen met je Ascendant, … en Jupiter steunt die plek")
+            stuk=z[(tps[i_-1].end() if i_ else 0):(tps[i_+1].start() if i_+1<len(tps) else len(z))]
+            tp=mt.group(1); tn=TPN[tp]; eigen=re.search(r'eigen plek|own place|eigen '+re.escape(tp)+r'|own '+re.escape(tp)+r'|its own',stuk,flags=re.I)
+            nat=[NM[m] for m in re.findall(r'\b(?:je|jouw|your)\s+(?:eigen\s+|own\s+)?('+NM_RX+r')\b',stuk)]
             doel=tn if eigen else (nat[0] if nat else None)
             echt={x[2] for x in TR if x[1]==tn and x[3]==doel}
             if not doel or not echt: continue
             for rx,soort in TWOORD:
-                if re.search(rx,z,flags=re.I):
+                if re.search(rx,stuk,flags=re.I):
                     nt+=1
                     if not echt & set(soort.split()): fail(f'transit {vertaal(tn)} → {vertaal(doel)}: de tekst zegt {soort.split()[0]}, transits.py geeft {", ".join(sorted(echt))} in "{z[:110]}"')
                     break

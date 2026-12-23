@@ -377,11 +377,12 @@ def genereer(job):
     log(oid, f"datalaag klaar (LP {f['levenspad']}, PJ {f['pj']}, tijdnoot {f['tijdnoot_nodig']})")
 
     groepen = writer.schrijf(f, intake, log=lambda m: log(oid, m))
-    laatste, uitvoer, ok, vorm_open = [], '', False, []
+    laatste, uitvoer, ok, vorm_open, vorm_ooit = [], '', False, [], []
     for ronde in range(1, MAX_RONDES + 1):
         writer.zonder_aanhalingstekens(groepen)
         vorm = writer.vormcontrole(groepen, f, leesbaar=ronde <= 2)
         vorm_open = sum(vorm.values(), [])
+        vorm_ooit += [x for x in vorm_open if x not in vorm_ooit]   # test 10: voor het rapport (open of opgelost)
         if vorm:
             log(oid, f'ronde {ronde}: vormcontrole {vorm}')
             if ronde < MAX_RONDES:
@@ -419,8 +420,9 @@ def genereer(job):
         if not ok:
             uitvoer = (f'! Na {ronde} ronde(s) toch opgeleverd. Open punten:\n' + '\n'.join(f'✗ {x}' for x in laatste) + f'\n\nLaatste audit:\n{uitvoer}')
             log(oid, f'na {ronde} ronde(s) toch opgeleverd: {laatste}')
-    if vorm_open:   # opgegeven vormpunten: blokkeren niet, wel in het rapport en in audit_open
-        uitvoer = '! Open vormpunten (de schrijflaag gaf ze op; geen feitfout):\n' + '\n'.join(f'- {x}' for x in vorm_open) + '\n\n' + uitvoer
+    if vorm_ooit:   # test 10: alle vormpunten van de run, open (blokkeren niet, ook in audit_open) of opgelost
+        uitvoer = ('## Vormpunten tijdens de run\n' + '\n'.join(f"- {'OPEN' if x in vorm_open else 'opgelost'}: {x}" for x in vorm_ooit)
+                   + '\n\n' + uitvoer)
     eis_audit(job_dir, bestanden)   # test 9: geen oplevering zonder audit op precies deze tekst, in alle edities
 
     log(oid, writer.tokenregel())   # tokens van de hele run (per aanroep staan ze hierboven)

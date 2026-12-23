@@ -72,7 +72,7 @@ res = worker.genereer({'orderId': 'TEST-9', 'order': {}})
 r = lees_rapport(res)
 assert tel['audits'] >= 2, tel   # eerst de A4 Digitaal, daarna alle edities
 assert res['ok'] and VORMPUNT in res['audit_open'], res.get('audit_open')
-assert r.count('RESULTAAT: OK') == len(worker.EINDE) and 'Open vormpunten' in r and VORMPUNT in r, r[:600]
+assert r.count('RESULTAAT: OK') == len(worker.EINDE) and 'Vormpunten tijdens de run' in r and f'OPEN: {VORMPUNT}' in r, r[:600]
 print('lus ok: vormpunt open → audit draait toch op alle', len(worker.EINDE), 'edities, rapport volledig, vormpunt in audit_open')
 
 # (2) geen audit op de eindtekst -> harde fout, geen oplevering

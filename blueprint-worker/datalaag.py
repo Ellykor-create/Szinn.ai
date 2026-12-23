@@ -312,6 +312,7 @@ def bouw(order, vandaag=None):
         pj2=PJ2, pj2_jaar=vandaag.year + 1, pj2_stappen=datum_stappen(d, mo, vandaag.year + 1)[0],
         ondertoon=ondertoon, naamgetallen=naamgetallen, groei=groeigetallen(naam, d, mo, y), maanden=maanden,
         retrograde=[n for n in TIEN + ['Chiron'] if pos[n]['rx']], verdieping=verdieping(chart, vandaag, onbekend),
+        retro_sinds={n: dagen_sinds_station(chart['jd_ut'], n) for n in TIEN + ['Chiron'] if pos[n]['rx'] and 'jd_ut' in chart},
     )
     # Engels: termen in de berekende tekst vertalen; sleutels (planeten, aspecten, elementen) blijven Nederlands
     nl_verdieping = list(facts['verdieping'])   # vóór de vertaling: Nederlandse puntnamen, zoals planeten/asc/mc
@@ -430,6 +431,25 @@ def yod_uit(verdieping):
             m = re.search(rx, v)
             if m:
                 return dict(soort=soort, a=m.group(1), b=m.group(2), apex=m.group(3))
+    return None
+
+
+SWE_ID = dict(Zon=swe.SUN, Maan=swe.MOON, Mercurius=swe.MERCURY, Venus=swe.VENUS, Mars=swe.MARS, Jupiter=swe.JUPITER, Saturnus=swe.SATURN,
+              Uranus=swe.URANUS, Neptunus=swe.NEPTUNE, Pluto=swe.PLUTO, Chiron=swe.CHIRON)
+
+
+def dagen_sinds_station(jd, naam, max_dagen=400):
+    """Test 10: hoeveel dagen vóór de geboorte de planeet stationair werd en retrograde ging (snelheid wisselt van teken).
+    None als het niet binnen max_dagen te vinden is (of de planeet onbekend is)."""
+    p = SWE_ID.get(naam)
+    if p is None:
+        return None
+    try:
+        for d in range(0, max_dagen):
+            if swe.calc_ut(jd - d, p, swe.FLG_SPEED)[0][3] >= 0:
+                return d
+    except Exception:  # noqa: BLE001 — een ontbrekend ephemeris-bestand mag de datalaag niet laten vallen
+        return None
     return None
 
 
